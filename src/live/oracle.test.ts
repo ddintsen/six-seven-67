@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import type { ChainMarket } from './gno.ts';
 import { canonicalJson, decide, evidenceHash, realmAddress, type ClobRead } from './oracle.ts';
 import { bindingHash, fetchClob } from './polymarket.ts';
-import { readAgreedSettlement, readSettlement, type PolygonRead } from './polygon.ts';
+import { ethCall, readAgreedSettlement, readSettlement, type PolygonRead } from './polygon.ts';
 
 const REALM = 'gno.land/r/nym-sixseven067/markets';
 const NOW = 1_790_000_000;
@@ -162,4 +162,48 @@ test('the Polymarket reader validates the market and reads the midpoint only whi
   await assert.rejects(fetchClob(condition, '111', async () => respond(market({ condition_id: '0x' + 'cd'.repeat(32) }))), /another market/);
   await assert.rejects(fetchClob(condition, '111', async () => respond(market({ tokens: [{ token_id: '111', outcome: 'Yes', winner: true }, { token_id: '222', outcome: 'No', winner: false }] }))), /contradictory/);
   await assert.rejects(fetchClob(condition, '111', async () => new Response('nope', { status: 503 })), /503/);
+});
+
+// The status page reads every market; public RPCs then answer 429 now and then.
+test('an eth_call answered 429 waits and tries again', async () => {
+  const real = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = (async () => {
+    calls++;
+    return calls === 1 ? new Response('slow down', { status: 429 }) : new Response(JSON.stringify({ jsonrpc: '2.0', id: 1, result: '0x01' }), { status: 200 });
+  }) as typeof fetch;
+  try {
+    assert.equal(await ethCall('https://rpc.example', '0xdd34de67'), 1n);
+    assert.equal(calls, 2);
+  } finally {
+    globalThis.fetch = real;
+  }
+});
+
+test('a settled condition is read from the network once; an unresolved one every time', async () => {
+  const real = globalThis.fetch;
+  let calls = 0;
+  let denominator = '0x1';
+  globalThis.fetch = (async (_url: unknown, init?: RequestInit) => {
+    calls++;
+    const data: string = JSON.parse(String(init?.body)).params[0].data;
+    const result = data.startsWith('0xd42dc0c2') ? '0x2' : data.startsWith('0xdd34de67') ? denominator : data.endsWith('0'.repeat(64)) ? '0x1' : '0x0';
+    return new Response(JSON.stringify({ jsonrpc: '2.0', id: 1, result }), { status: 200 });
+  }) as typeof fetch;
+  try {
+    const settledId = '0x' + '5e'.repeat(32);
+    const first = await readAgreedSettlement(settledId);
+    assert.equal(first.settlement?.state, 'Yes');
+    const after = calls;
+    assert.equal((await readAgreedSettlement(settledId)).settlement?.state, 'Yes');
+    assert.equal(calls, after);
+    denominator = '0x0';
+    const openId = '0x' + '6f'.repeat(32);
+    assert.equal((await readAgreedSettlement(openId)).settlement?.state, 'unresolved');
+    const before = calls;
+    await readAgreedSettlement(openId);
+    assert.ok(calls > before);
+  } finally {
+    globalThis.fetch = real;
+  }
 });
