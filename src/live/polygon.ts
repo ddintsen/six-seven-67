@@ -19,19 +19,26 @@ export interface PolygonRead { settlement: Settlement | null; agreed: string[]; 
 
 type Call = (rpc: string, data: string) => Promise<bigint>;
 
+const pause = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
+// Public RPCs answer 429 when a page reads many markets at once; wait and try
+// again a couple of times before counting the RPC as failed.
 export const ethCall: Call = async (rpc, data) => {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 8000);
-  try {
-    const response = await fetch(rpc, {
-      method: 'POST', headers: { 'content-type': 'application/json' }, signal: controller.signal,
-      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_call', params: [{ to: CONDITIONAL_TOKENS, data }, 'latest'] }),
-    });
-    const json = await response.json() as { result?: unknown; error?: unknown };
-    if (json.error || typeof json.result !== 'string' || !/^0x[0-9a-fA-F]{1,64}$/.test(json.result)) throw new Error('bad eth_call result');
-    return BigInt(json.result);
-  } finally {
-    clearTimeout(timer);
+  for (let attempt = 0; ; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    try {
+      const response = await fetch(rpc, {
+        method: 'POST', headers: { 'content-type': 'application/json' }, signal: controller.signal,
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_call', params: [{ to: CONDITIONAL_TOKENS, data }, 'latest'] }),
+      });
+      if (response.status === 429 && attempt < 2) { await pause(700 * (attempt + 1) + Math.random() * 300); continue; }
+      const json = await response.json() as { result?: unknown; error?: unknown };
+      if (json.error || typeof json.result !== 'string' || !/^0x[0-9a-fA-F]{1,64}$/.test(json.result)) throw new Error('bad eth_call result');
+      return BigInt(json.result);
+    } finally {
+      clearTimeout(timer);
+    }
   }
 };
 
@@ -60,7 +67,21 @@ export async function readSettlement(conditionId: string, rpc: string, call: Cal
 
 // Two independent RPCs must return the same settlement; otherwise nothing is
 // trusted and the market waits.
+// Reported payouts never change, so an agreed settlement read from the network
+// is kept for the session; only unresolved conditions are read again.
+const settled = new Map<string, PolygonRead>();
+
 export async function readAgreedSettlement(conditionId: string, rpcs: string[] = POLYGON_RPCS, call: Call = ethCall): Promise<PolygonRead> {
+  const cacheable = call === ethCall && rpcs === POLYGON_RPCS;
+  const known = cacheable ? settled.get(conditionId) : undefined;
+  if (known) return known;
+  const read = await readAgreedOnce(conditionId, rpcs, call);
+  const state = read.settlement?.state;
+  if (cacheable && (state === 'Yes' || state === 'No' || state === 'void' || state === 'invalid')) settled.set(conditionId, read);
+  return read;
+}
+
+async function readAgreedOnce(conditionId: string, rpcs: string[], call: Call): Promise<PolygonRead> {
   const seen: { rpc: string; key: string; settlement: Settlement }[] = [];
   const failed: string[] = [];
   for (const rpc of rpcs) {

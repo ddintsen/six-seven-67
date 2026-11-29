@@ -26,6 +26,16 @@ let refreshing: Promise<void> | null = null;
 const listeners = new Set<() => void>();
 const publish = (next: StatusLoad) => { state = next; listeners.forEach(listener => listener()); };
 
+// Runs f over items with at most `limit` calls in flight, keeping the order.
+export async function mapLimit<T, R>(items: T[], limit: number, f: (item: T) => Promise<R>): Promise<R[]> {
+  const out = new Array<R>(items.length);
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (next < items.length) { const i = next++; out[i] = await f(items[i]); }
+  }));
+  return out;
+}
+
 async function fetchPending(): Promise<string | null> {
   const raw = await qevalRaw(CHAIN.rpcUrl, CHAIN.realm, 'PendingAdministrator()');
   return raw.match(/g1[0-9a-z]{38}/)?.[0] ?? null;
@@ -54,10 +64,12 @@ export function refreshStatus(): Promise<void> {
       const v2 = REALMS.find(r => r.version === 2) ?? null;
       const [administrator, pending, rolesV2] = await Promise.all([fetchAdministrator(CHAIN.rpcUrl, CHAIN.realm), fetchPending().catch(() => null),
         v2 && markets.some(m => m.version === 2) ? fetchRolesV2(CHAIN.rpcUrl, v2.path).catch(() => null) : Promise.resolve(null)]);
-      const rows = await Promise.all(markets.map(async m => {
+      // A few markets at a time: all of them at once made the public Polygon RPCs
+      // answer 429, and without two agreeing RPCs no result could be signed.
+      const rows = await mapLimit(markets, 6, async m => {
         const [clob, polygon] = await Promise.all([fetchClob(m.conditionId, m.yesTokenId).catch(() => null), readAgreedSettlement(m.conditionId)]);
         return decide(m.realm, m, chain.blockTime, clob, polygon);
-      }));
+      });
       const banks = await Promise.all(REALMS.filter(r => r.version === 1 || markets.some(m => m.realm === r.path)).map(async (r): Promise<Bank> => {
         const address = await realmAddress(r.path);
         const owed = markets.filter(m => m.realm === r.path).reduce((sum, m) => sum + m.escrowUgnot + m.feesUgnot, 0n);
