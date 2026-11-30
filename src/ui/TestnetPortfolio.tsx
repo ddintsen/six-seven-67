@@ -1,6 +1,7 @@
 import EmptyState from './EmptyState';
 import { FIRST_POSITION, POSITIONS_LOCKED } from '../brand/scenes';
 import { useEffect, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { adenaActions, useAdenaWallet } from '../adena';
 import { CHAIN, REALMS, explorerTxUrl } from '../live/config';
 import { fetchPositions, formatUgnot, SCALE } from '../live/gno';
@@ -151,10 +152,19 @@ export default function TestnetPortfolio({ live, markets, onConnect }: { live: L
   const counts: Record<Group, number> = { Open: 0, 'Awaiting outcome': 0, Claimable: 0, Settled: 0 };
   rows.forEach(row => { counts[row.group] += 1; });
   const visible = rows.filter(row => filter === 'All' || row.group === filter);
-  const openCost = rows.filter(row => row.group !== 'Settled').reduce((sum, row) => sum + row.position.spentUgnot - row.position.paidUgnot, 0n);
+  const paidInto = (group: Group) => rows.filter(row => row.group === group).reduce((sum, row) => sum + row.position.spentUgnot - row.position.paidUgnot, 0n);
   const openValue = rows.reduce((sum, row) => sum + (row.value ?? 0n), 0n);
   const claimable = rows.filter(row => row.group === 'Claimable').reduce((sum, row) => sum + row.payout, 0n);
   const claimed = rows.reduce((sum, row) => sum + row.position.paidUgnot, 0n);
+  // Each total shows only when it counts something, and cost sits beside the
+  // value of the same positions: open ones, which have a quote. Realm v2
+  // removes a position once it is claimed, so Claimed can count only v1 ones.
+  const totals: [string, bigint][] = [
+    ...(counts.Open > 0 ? [['Open cost', paidInto('Open')], ['Open value at current quotes', openValue]] as [string, bigint][] : []),
+    ...(counts['Awaiting outcome'] > 0 ? [['Awaiting outcome', paidInto('Awaiting outcome')]] as [string, bigint][] : []),
+    ...(counts.Claimable > 0 ? [['Ready to claim', claimable]] as [string, bigint][] : []),
+    ...(claimed > 0n ? [['Claimed', claimed]] as [string, bigint][] : []),
+  ];
 
   if (!connected || !owner) {
     return (
@@ -179,16 +189,9 @@ export default function TestnetPortfolio({ live, markets, onConnect }: { live: L
             {load?.status === 'error' && load.observedAt && <span className="venue-meta caution">Showing positions read at {formatClock(load.observedAt / 1000)} UTC</span>}</p>
         </div>
       </div>
-      {/* Until there is a position, the four position totals would all read
-          zero: show only the balance. */}
-      <dl className={`summary ${rows.length > 0 ? 'summary-5' : 'summary-1'}`} aria-label="Portfolio summary">
+      <dl className={`summary ${totals.length > 0 ? 'summary-n' : 'summary-1'}`} style={{ '--totals': totals.length } as CSSProperties} aria-label="Portfolio summary">
         <div><dt>Wallet balance</dt><dd>{wallet.balanceGnot} <span>GNOT</span></dd></div>
-        {rows.length > 0 && <>
-          <div><dt>Open cost</dt><dd>{formatUgnot(openCost)} <span>GNOT</span></dd></div>
-          <div><dt>Open value at current quotes</dt><dd>{formatUgnot(openValue)} <span>GNOT</span></dd></div>
-          <div><dt>Ready to claim</dt><dd>{formatUgnot(claimable)} <span>GNOT</span></dd></div>
-          <div><dt>Claimed</dt><dd>{formatUgnot(claimed)} <span>GNOT</span></dd></div>
-        </>}
+        {totals.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{formatUgnot(value)} <span>GNOT</span></dd></div>)}
       </dl>
       <p className={notice ? 'inline-notice success' : 'sr-only'} role="status">{notice && <span>Claimed {formatUgnot(notice.amount)} GNOT from “{notice.question}”.{noticeUrl && <> <a className="text-link" href={noticeUrl} target="_blank" rel="noopener noreferrer">View transaction<span className="sr-only"> (opens in a new tab)</span></a></>}</span>}</p>
       <div className="tabs" role="group" aria-label="Portfolio view">

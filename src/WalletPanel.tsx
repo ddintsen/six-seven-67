@@ -57,7 +57,7 @@ export default function WalletPanel({ expectedChainId }: { expectedChainId?: str
     {wallet.status === 'connected' ? <>
       <dl className="adena-account"><div><dt>Account</dt><dd className="adena-address">{wallet.account.address}</dd></div><div><dt>Network</dt><dd>{wallet.network.networkName} <span>({wallet.network.chainId})</span></dd></div><div><dt>Wallet balance</dt><dd className="adena-balance">{wallet.balanceGnot} <span>GNOT</span></dd></div></dl>
       {expectedChainId && wallet.network.chainId !== expectedChainId && <p className="adena-network-notice" role="status">67 is being prepared for {expectedChainId}. Switch networks in Adena to use that network.</p>}
-      <p className="adena-note">Read-only connection. No transaction has been signed. This GNOT balance is separate from demo credits.</p>
+      <p className="adena-note">Read-only connection. No transaction has been signed.</p>
       <div className="adena-actions"><button ref={primaryRef} className="button" onClick={event => act(event.currentTarget, adenaActions.refresh)}>Refresh account</button><button className="text-button" onClick={event => act(event.currentTarget, adenaActions.disconnect)}>Disconnect Adena</button></div>
     </> : <>
       <p role={wallet.status === 'error' ? 'alert' : 'status'}>{wallet.message}</p>

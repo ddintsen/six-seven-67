@@ -1,3 +1,4 @@
+import EntryStrip from './ui/EntryStrip';
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import type { Category } from './domain';
@@ -149,6 +150,7 @@ export default function App() {
   return (
     <div className={`app-shell is-${active}`}>
       <a className="skip-link" href="#main-content" onClick={event => { event.preventDefault(); document.getElementById('main-content')?.focus(); }}>Skip to content</a>
+      <EntryStrip />
       <Header marketsHref={marketsHref} active={active} route={route} wallet={wallet} onOpenWallet={() => walletDialog.current?.showModal()} />
       <main id="main-content" tabIndex={-1}>
         {page}

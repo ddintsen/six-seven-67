@@ -113,6 +113,19 @@ main:focus, h1:focus, h2:focus { outline: none; }
 .skip-link:focus { transform: none; }
 
 /* Shell */
+/* The entry strip above every page: what 67 is part of, in one quiet line.
+   The two squares are the Yes and No of the mark. */
+.entry-strip {
+  width: 100vw; margin-left: calc(50% - 50vw); min-height: 32px; padding: 6px var(--margin);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 10px;
+  background: #101513; border-bottom: 1px solid #1C2421; font-size: 13px; line-height: 1.4; color: var(--muted);
+}
+.entry-strip a { color: var(--ink); text-underline-offset: 3px; }
+.entry-strip a:hover { text-decoration: underline; }
+.entry-mark { flex: none; width: 12px; height: 6px; background: linear-gradient(90deg, var(--yes) 50%, var(--no) 50%); }
+.entry-dot { color: var(--quiet); }
+@media (max-width: 480px) { .entry-host { display: none; } }
+
 .app-shell { max-width: 1440px; margin: 0 auto; padding: 0 var(--margin); min-height: 100vh; display: flex; flex-direction: column; }
 main { flex: 1; padding-bottom: 72px; }
 
@@ -526,8 +539,7 @@ main { flex: 1; padding-bottom: 72px; }
 /* One figure leads: the balance you can spend, set like the price numerals;
    the rest read as its context. */
 .summary { align-items: end; }
-.summary.summary-4 { grid-template-columns: minmax(0, 1.7fr) repeat(3, minmax(0, 1fr)); }
-.summary.summary-5 { grid-template-columns: minmax(0, 1.7fr) repeat(4, minmax(0, 1fr)); }
+.summary.summary-n { grid-template-columns: minmax(0, 1.7fr) repeat(var(--totals), minmax(0, 1fr)); }
 .summary.summary-1 { grid-template-columns: minmax(0, 1fr); }
 .summary > div:first-child > dd:not(.summary-note) { font-family: var(--display-family); font-variation-settings: var(--display-axes); font-weight: var(--display-weight); font-size: 64px; line-height: .95; letter-spacing: 0; }
 .summary > div:first-child > dd:not(.summary-note) span { font-family: var(--text-family); font-variation-settings: normal; font-size: 15px; }
@@ -690,7 +702,7 @@ a.activity-time { text-decoration: underline; text-underline-offset: 3px; }
   .ledger-values dt { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; font-size: 12.5px; color: var(--muted); }
   .claim { justify-items: start; }
   .identifiers dl div { grid-template-columns: 1fr; gap: 2px; }
-  .summary, .summary.summary-4, .summary.summary-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .summary, .summary.summary-n { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .summary > div:first-child { grid-column: 1 / -1; }
   .summary { align-items: start; }
 }
@@ -727,7 +739,7 @@ a.activity-time { text-decoration: underline; text-underline-offset: 3px; }
   .chart-head { flex-direction: column; align-items: flex-start; }
   .chart-plot { height: 200px; }
   .ticket { padding: 22px 16px; margin: 0 -4px; border-radius: 14px; }
-  .summary, .summary.summary-4, .summary.summary-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; padding-bottom: 20px; }
+  .summary, .summary.summary-n { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; padding-bottom: 20px; }
   .summary dd { font-size: 22px; }
   .summary > div:first-child > dd:not(.summary-note) { font-size: 52px; }
   .portfolio .page-head { padding-bottom: 12px; }
