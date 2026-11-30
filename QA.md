@@ -1,6 +1,6 @@
 # Verification record
 
-Date: 2026-10-12, newest sections 2026-11-28 (Claude sessions). The commands table directly below is the 12 October baseline; each dated section after it records its own round. Scope: V6 (dark glass palette, cube mark, split header and menu sheet, night forest hero, How it works and Contract pages) on top of the V5 exchange, realm and chain layer. Earlier records (Codex, 2026-10-10/11) are in the previous source archive (`_to_delete/previews-v4/67-source.zip`).
+Date: 2026-10-12, newest sections 2026-11-30 (Claude sessions). The commands table directly below is the 12 October baseline; each dated section after it records its own round. Scope: V6 (dark glass palette, cube mark, split header and menu sheet, night forest hero, How it works and Contract pages) on top of the V5 exchange, realm and chain layer. Earlier records (Codex, 2026-10-10/11) are in the previous source archive (`_to_delete/previews-v4/67-source.zip`).
 
 Environment: Linux x64 cloud workspace; Node 22.22; npm 10.9; Playwright 1.64 with Chromium 1194 (SwiftShader software GL); gno, gnoland and gnokey v1.5.0; gnomcp 0.12.0.
 
@@ -18,6 +18,16 @@ Environment: Linux x64 cloud workspace; Node 22.22; npm 10.9; Playwright 1.64 wi
 | Standalone | `STANDALONE=1` build, `scripts/package-standalone.mjs` produced `67.html` (1.17 MB, 3D and still picture inlined) and `67-source.zip` (100 files, archive folders excluded); `scripts/verify-standalone.mjs` passed at 1440 and 390: default Testnet venue reads only the Onyx RPC and indexer, practice purchase and reload persistence, no local file requests, no horizontal overflow. |
 | axe-core (WCAG 2.0/2.1/2.2 A and AA tags) | No violations on home, markets, market, portfolio, how it works and contract, both venues, at 390 and 1440 (the scrollable code excerpt was made keyboard-focusable after the first run flagged it). |
 | Contrast on the real colours | Every text pair at least 4.5:1: ink on ground 16.5, muted on ground 7.7 and on hover 5.8, Yes on its tint 8.6, No on its tint 7.4, white on selected Yes 5.2 and No 6.4, ground on flint 16.5, caution 9.3, alert 7.2, code comments 4.6. Menu notes were moved from the quiet tone (4.4) to muted. |
+
+## The status page under throttling, and the first payout (November 29–30, 2026, Windows device)
+
+| Check | Observed result |
+| --- | --- |
+| Why "Results to sign" emptied on 29 November | The page read Polygon for all 115 markets at once; drpc and 1rpc answered 429 for 77 of them, fewer than two RPCs agreed, and a Node replay of the page's load gave 0 `finalize` actions |
+| Fix `9dd8be2` | Six markets at a time, a 429 retried twice, a settled condition kept for the session. Replay: 12 `finalize` actions. 93 unit tests, the six status e2e tests and CI pass; deployment 18 `dpl_G4mNSGK3a8PVwocqVdheN9NSKS6r` lists the 12 results live |
+| The owner's signature | One transaction from the owner oracle, block 1,495,084: 9 `FinalizeByOracle` on v1 and 3 `ProposeOutcome` on v2 |
+| 76ers vs. Rockets, purchase to payout | Bought both sides (blocks 1,479,719 and 1,479,730), robot oracle's proposal Rockets (1,491,872), `Finalize` from a robot run triggered at 04:46 UTC on 30 November (1,516,388), the holder's `Claim` (1,517,295) with `payoutUgnot` 2435960 |
+| `ops/watcher/onyx-evidence.ts market nba-phi-hou-2026-11-28` | `verified`; five receipts, each checked against its transaction bytes; phase "Payout recorded"; the record is the fourth in `docs/ONYX-V2-EVIDENCE.json`, and the recompute command prints all four on-chain hashes |
 
 ## A market to buy again: the near-term slot (November 28, 2026, 16:40 UTC, Windows device)
 

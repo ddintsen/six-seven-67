@@ -1,6 +1,6 @@
 # 67 roadmap
 
-Updated 28 November 2026.
+Updated 30 November 2026.
 
 67 offers prediction markets with published quotes, collateral checks and verifiable outcome evidence on Gno.land. The next step is a reproducible live Onyx lifecycle, then a pilot for additional resolution sources and community-proposed markets.
 
@@ -8,13 +8,14 @@ Updated 28 November 2026.
 
 - Markets v2 is live on Onyx at `gno.land/r/nym-sixseven067/markets/v2`, beside the earlier Markets v1 and 67's own pages in Gno.
 - Panthers vs. Eagles has a verified purchase (block 432,668) and an oracle proposal (block 1,442,078) whose evidence hash recomputes from Polygon. The robot finalized it on 28 November 2026 (block 1,467,383) after the 24-hour review; the holder's claim completes the lifecycle.
+- 76ers vs. Rockets completed the whole cycle on 30 November: two purchases, the robot oracle's proposal, finalization after the review and a claim paying 2.43596 test GNOT. [Receipts](ONYX-EVIDENCE.md).
 - Sabres vs. Maple Leafs finalized with a winner and India vs. West Indies as Void. Neither had trades. [Receipts and the verifier command](ONYX-EVIDENCE.md).
 
 ## Before the Gnome Tavern deadline (18 December 2026)
 
 | Deliverable | Evidence |
 | --- | --- |
-| One market from purchase to payout | `Bought`, `OutcomeProposed`, `Finalized` and `Claimed` under the Panthers market ID, with the claimed amount equal to the shares bought |
+| One market from purchase to payout | `Bought`, `OutcomeProposed`, `Finalized` and `Claimed` under one market ID, with the claimed amount equal to the winning shares. Done on 30 November with 76ers vs. Rockets |
 | Markets open for trading during judging, 18–21 December | A fresh wallet buys at the reviewed price on Markets v2 |
 | Automated checks on the submitted revision | Realm and web tests run on every push to the default branch |
 
