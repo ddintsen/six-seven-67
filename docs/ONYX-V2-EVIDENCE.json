@@ -85,5 +85,34 @@
       "https://polygon-bor-rpc.publicnode.com",
       "https://polygon.drpc.org"
     ]
+  },
+  {
+    "evidenceHash": "fc5b8f89b353290701f18c3b1bb4e64c04e16713b4849e4735d7c32bc6fa2a00",
+    "record": {
+      "domain": "six-seven.oracle-evidence",
+      "version": 2,
+      "binding": {
+        "realm": "gno.land/r/nym-sixseven067/markets/v2",
+        "marketId": "nba-phi-hou-2026-11-28",
+        "conditionId": "0xc0314ef22bcc412b2445a83109b3274429e4f6c68d0117e61819463ad9c5d286",
+        "rulesHash": "d06d21a0e2c01cde663b33416473a239a8263f3c394cd9b740bf89f0ef704c0d",
+        "yesTokenId": "52440721695233975255682661073311521230840521536094809699935913709464802871399",
+        "noTokenId": "2639853395220534912938491705123209917956605873560793994674526124627835106451"
+      },
+      "polygon": {
+        "chainId": 137,
+        "contract": "0x4D97DCd97eC945f40cF65F87097ACe5EA0476045",
+        "payoutNumerators": [
+          "0",
+          "1"
+        ],
+        "payoutDenominator": "1"
+      },
+      "winner": "No"
+    },
+    "matchingRpc": [
+      "https://polygon-bor-rpc.publicnode.com",
+      "https://polygon.drpc.org"
+    ]
   }
 ]
