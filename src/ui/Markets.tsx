@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import EmptyState from './EmptyState';
 import { PLOT_WAITING } from '../brand/scenes';
 import type { Category } from '../domain';
@@ -63,8 +63,21 @@ function VenueNote({ load, chain, count }: { load: Load<ChainMarket[]>; chain: C
   );
 }
 
+// Finished questions are a record, not the offer: every open market shows, the
+// rest of a list shows its first few and one button opens it all. Kept for the
+// session, so coming back from a market finds its row where it was.
+const FIRST_ROWS = 6;
+const openedLists: Record<string, boolean> = {};
+
 export default function Markets({ markets, load, chain, query, category, onCategory, onClear, onQuery }: Props) {
   const [sort, setSort] = useState('listed');
+  const [opened, setOpened] = useState<Record<string, boolean>>(() => ({ ...openedLists }));
+  const focusAfterOpen = useRef<string | null>(null);
+  useEffect(() => {
+    if (!focusAfterOpen.current) return;
+    document.querySelector<HTMLElement>(`[data-market-id="${CSS.escape(focusAfterOpen.current)}"]`)?.focus();
+    focusAfterOpen.current = null;
+  }, [opened]);
   const all = markets ?? [];
   const imageOf = useMarketImages(all.map(m => m.chain.conditionId));
   const filtered = all.filter(market => (category === 'All' || market.category === category) && market.question.toLowerCase().includes(query.toLowerCase()));
@@ -84,10 +97,18 @@ export default function Markets({ markets, load, chain, query, category, onCateg
   const earlier = rest.filter(m => m.readOnly);
   const filtering = Boolean(query) || category !== 'All';
 
-  const rowsOf = (list: MarketView[]) => (
+  const rowsOf = (list: MarketView[], key: string) => {
+    const limit = filtering || opened[key] ? list.length : list.filter(canTrade).length + FIRST_ROWS;
+    const shown = list.slice(0, limit);
+    const openAll = () => {
+      focusAfterOpen.current = list[limit]?.id ?? null;
+      openedLists[key] = true;
+      setOpened({ ...openedLists });
+    };
+    return <>
     <div className="rows rows-testnet">
       <div className="rows-head" aria-hidden="true"><span>Question</span><span>Closes</span><span>Volume</span><span>{list.some(canTrade) ? 'Buy' : 'State'}</span></div>
-      {list.map(market => (
+      {shown.map(market => (
         <article key={market.id} className="row">
           <div className="row-copy">
             <MarketThumb src={imageOf(market.chain.conditionId)} />
@@ -101,7 +122,9 @@ export default function Markets({ markets, load, chain, query, category, onCateg
         </article>
       ))}
     </div>
-  );
+    {shown.length < list.length && <button type="button" className="button catalogue-more" onClick={openAll}>Show all {list.length}</button>}
+    </>;
+  };
 
   let body;
   if (!markets) {
@@ -171,7 +194,7 @@ export default function Markets({ markets, load, chain, query, category, onCateg
               </select>
             </label>
           </div>
-          {rowsOf(current)}
+          {rowsOf(current, 'current')}
         </section>
       )}
 
@@ -181,7 +204,7 @@ export default function Markets({ markets, load, chain, query, category, onCateg
             <h2 id="earlier-contract">Earlier contract <span className="count">{earlier.length}</span></h2>
           </div>
           <p className="earlier-note">Markets v1, 67’s first contract on {CHAIN.chainName}, kept for its record. Its quotes do not expire, so these markets are read only here. Holders still claim their payouts in Portfolio.</p>
-          {rowsOf(earlier)}
+          {rowsOf(earlier, 'earlier')}
         </section>
       )}
     </>;
