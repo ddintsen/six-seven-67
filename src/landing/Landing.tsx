@@ -55,16 +55,14 @@ function Stage({ yes }: { yes: number }) {
   );
 }
 
-// The four calls, one per viewport. Titles are broken by meaning, so each
-// line can rise through its own mask.
+// The four calls. Titles are broken by meaning, so each line can rise
+// through its own mask.
 const MOVES: { call: string; title: [string, string]; text: string; scene: SceneData }[] = [
   { call: 'CreateMarket', scene: QUESTION_FROZEN, title: ['The question', 'is fixed.'], text: 'Question and rules are copied word for word and frozen in the realm. Nothing can edit them.' },
   { call: 'Buy', scene: BUY_DROP, title: ['You pay the price', 'you reviewed.'], text: 'The realm refuses any other price, any other amount, and any purchase the market cannot cover.' },
   { call: 'FinalizeByOracle', scene: ORACLE_RESULT, title: ['The oracle records', 'the result.'], text: 'Only the oracle pinned to the market can, once, with the full source binding. Trading stops at once.' },
   { call: 'Claim', scene: CLAIM_PAYOUT, title: ['A winning share', 'pays 1 GNOT.'], text: 'Straight from the market’s own collateral to your address. A second claim is refused.' },
 ];
-// The title page, then one page per call.
-const PAGES = MOVES.length + 1;
 const stateOf = (index: number, page: number) => (index === page ? 'active' : index < page ? 'past' : 'next');
 
 function Lines({ lines }: { lines: readonly string[] }) {
@@ -72,19 +70,44 @@ function Lines({ lines }: { lines: readonly string[] }) {
   return <>{lines.map((line, index) => <Fragment key={index}>{index > 0 && ' '}<span className="story-line" style={{ '--i': index } as CSSProperties}><span>{line}</span></span></Fragment>)}</>;
 }
 
-// "Four calls settle a market" as one pinned, full-screen scene: the plot of
-// the night forest plays each call while the page scrolls under it, and the
-// type changes page by page, at display size, through masks. Scrolling back
-// plays everything in reverse. Without a GPU the plot becomes each call's
-// block picture.
+// "Four calls settle a market": the plot of the night forest stays in view
+// beside the text (above it on portrait screens) and plays each call while
+// that call's text rises to the reading line. The text keeps its natural
+// height, so every bit of scroll moves the page; scrolling back plays the
+// calls in reverse. Without a GPU the plot becomes each call's block picture.
+const PORTRAIT = '(max-width: 1023px) and (max-aspect-ratio: 1/1)';
+
+// Where the text is read: below the plot on portrait screens, the whole
+// height beside it otherwise. `held` is the plot's height, which is where
+// the section's bottom edge is when the plot lets go.
+function readingArea(stage: HTMLElement | null) {
+  const view = window.innerHeight;
+  const held = stage?.offsetHeight ?? view;
+  const top = window.matchMedia(PORTRAIT).matches ? held : 0;
+  return { top, area: Math.max(1, view - top), held };
+}
+
 function Story() {
   const section = useRef<HTMLElement>(null);
-  const pin = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
+  const panels = useRef<(HTMLElement | null)[]>([]);
   const handle = useRef<StoryHandle | null>(null);
   // Devices that cannot run the scene get the pictures from the first paint.
   const [mode, setMode] = useState<'idle' | 'ready' | 'flat'>(() => (canRun3D() ? 'idle' : 'flat'));
   const [page, setPage] = useState(0);
+  // One bit per panel: its title has come into view and risen through its masks.
+  const [seen, setSeen] = useState(0);
+  const names = useRef<HTMLOListElement>(null);
+
+  // On narrow screens the four names scroll sideways; the one playing stays in view.
+  useEffect(() => {
+    const list = names.current;
+    const current = list?.querySelector<HTMLElement>('[aria-current="step"]');
+    if (!list || !current || list.scrollWidth <= list.clientWidth) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    list.scrollTo({ left: current.offsetLeft - (list.clientWidth - current.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
+  }, [page]);
 
   useEffect(() => {
     const node = section.current;
@@ -102,17 +125,35 @@ function Story() {
     }, { rootMargin: '600px 0px' });
     near.observe(node);
 
+    // Each title rises once, as its panel comes into view.
+    const enter = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const index = Number((entry.target as HTMLElement).dataset.page);
+        setSeen(bits => bits | (1 << index));
+        enter.unobserve(entry.target);
+      }
+    }, { rootMargin: '0px 0px -8% 0px' });
+    for (const panel of panels.current) if (panel) enter.observe(panel);
+
     let ticking = false;
     function update() {
       ticking = false;
-      const rect = node!.getBoundingClientRect();
-      const pinHeight = pin.current?.offsetHeight ?? window.innerHeight;
-      const pageSize = Math.max(1, (rect.height - pinHeight) / PAGES);
-      const pages = Math.min(PAGES - 0.0001, Math.max(0, -rect.top / pageSize));
-      const current = Math.floor(pages);
-      // A call plays over the first two thirds of its page, then holds while
-      // it is read.
-      const progress = current === 0 ? 0 : current - 1 + Math.min(1, (pages - current) / 0.66);
+      const { top, area, held } = readingArea(stage.current);
+      const bottom = node!.getBoundingClientRect().bottom;
+      let progress = 0;
+      let current = 0;
+      panels.current.forEach((panel, index) => {
+        if (!panel) return;
+        const at = panel.getBoundingClientRect().top;
+        if (at <= top + area * 0.5) current = index;
+        if (index === 0) return;
+        // A call plays while its text rises from the middle of the reading
+        // area to near its top, and is done before the plot lets go.
+        const end = Math.max(top + area * 0.12, held - (bottom - at));
+        const start = Math.max(top + area * 0.6, end + area * 0.25);
+        progress += Math.min(1, Math.max(0, (start - at) / (start - end)));
+      });
       handle.current?.setProgress(progress);
       setPage(current);
     }
@@ -123,6 +164,7 @@ function Story() {
     return () => {
       cancelled = true;
       near.disconnect();
+      enter.disconnect();
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
       handle.current?.dispose();
@@ -130,45 +172,46 @@ function Story() {
     };
   }, []);
 
-  // The index jumps to a call's page.
+  // The index scrolls to where a call has just finished playing, never past
+  // the point where the plot lets go.
   function jump(index: number) {
     const node = section.current;
-    if (!node) return;
-    const pinHeight = pin.current?.offsetHeight ?? window.innerHeight;
-    const pageSize = (node.offsetHeight - pinHeight) / PAGES;
-    const top = node.getBoundingClientRect().top + window.scrollY + index * pageSize + 2;
+    const panel = panels.current[index];
+    if (!node || !panel) return;
+    const { top, area, held } = readingArea(stage.current);
+    const target = panel.getBoundingClientRect().top + window.scrollY - (top + area * 0.1);
+    const last = node.getBoundingClientRect().bottom + window.scrollY - held;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
+    window.scrollTo({ top: Math.min(target, last), behavior: reduce ? 'auto' : 'smooth' });
   }
 
+  const risen = (index: number) => (seen & (1 << index) ? '' : undefined);
   return (
-    <section ref={section} className={`moves story is-${mode}`} aria-labelledby="moves-title" style={{ '--pages': PAGES } as CSSProperties}>
-      <div className="story-pin" ref={pin}>
-        <div className="story-stage" aria-hidden="true">
-          <div className="story-host" ref={host} />
-          {mode === 'flat' && MOVES.map((move, index) => (
-            <div key={move.call} className="story-picture" data-state={stateOf(index + 1, Math.max(1, page))}><Scene scene={move.scene} /></div>
-          ))}
+    <section ref={section} className={`moves story is-${mode}`} aria-labelledby="moves-title">
+      <div className="story-copy">
+        <div className="story-panel" ref={element => { panels.current[0] = element; }} data-page={0} data-state={stateOf(0, page)} data-seen={risen(0)}>
+          <h2 id="moves-title" className="story-title"><Lines lines={['Four calls', 'settle a market.']} /></h2>
+          <p>No server decides a payout. Each step is a public function of the 67 realm, and each one checks its own rules.</p>
         </div>
-        <div className="story-copy">
-          <div className="story-panel" data-state={stateOf(0, page)}>
-            <h2 id="moves-title" className="story-title"><Lines lines={['Four calls', 'settle a market.']} /></h2>
-            <p>No server decides a payout. Each step is a public function of the 67 realm, and each one checks its own rules.</p>
-          </div>
+        {MOVES.map((move, index) => (
+          <article key={move.call} ref={element => { panels.current[index + 1] = element; }} className="story-panel" data-page={index + 1} data-state={stateOf(index + 1, page)} data-seen={risen(index + 1)} aria-labelledby={`move-${move.call}`}>
+            <h3 id={`move-${move.call}`} className="story-title"><Lines lines={move.title} /></h3>
+            <p>{move.text}</p>
+          </article>
+        ))}
+      </div>
+      <div className="story-stage" ref={stage}>
+        <div className="story-host" ref={host} aria-hidden="true" />
+        {mode === 'flat' && MOVES.map((move, index) => (
+          <div key={move.call} className="story-picture" aria-hidden="true" data-state={stateOf(index + 1, Math.max(1, page))}><Scene scene={move.scene} /></div>
+        ))}
+        <ol className="story-index" ref={names} aria-label="The four calls">
           {MOVES.map((move, index) => (
-            <article key={move.call} className="story-panel" data-state={stateOf(index + 1, page)} aria-labelledby={`move-${move.call}`}>
-              <h3 id={`move-${move.call}`} className="story-title"><Lines lines={move.title} /></h3>
-              <p>{move.text}</p>
-            </article>
+            <li key={move.call}>
+              <button type="button" aria-current={page === index + 1 ? 'step' : undefined} onClick={() => jump(index + 1)}><code>{move.call}</code></button>
+            </li>
           ))}
-          <ol className="story-index" aria-label="The four calls">
-            {MOVES.map((move, index) => (
-              <li key={move.call}>
-                <button type="button" aria-current={page === index + 1 ? 'step' : undefined} onClick={() => jump(index + 1)}><code>{move.call}</code></button>
-              </li>
-            ))}
-          </ol>
-        </div>
+        </ol>
       </div>
     </section>
   );
