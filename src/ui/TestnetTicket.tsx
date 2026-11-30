@@ -256,7 +256,9 @@ export default function TestnetTicket({ market, outcome, onOutcome, onOpenWallet
           </div>
         </div>
         <p id="trade-amount-help" className="field-help">
-          {connected ? <>Balance {formatUgnot(balance)} GNOT. Market capacity on {name(outcome)}: {formatUgnot(limit.costUgnot, 2)} GNOT.</> : 'Connect Adena to trade with test GNOT.'}
+          {!connected ? 'Connect Adena to trade with test GNOT.'
+            : !onNetwork ? `Adena is on ${wallet.network.networkName || wallet.network.chainId}. Switch it to ${CHAIN.chainName} to trade here.`
+              : <>Balance {formatUgnot(balance)} GNOT. Market capacity on {name(outcome)}: {formatUgnot(limit.costUgnot, 2)} GNOT.</>}
         </p>
         <div className="quick-amounts" role="group" aria-label="Set GNOT amount">
           {['0.5', '1', '5'].map(value => <button type="button" key={value} onClick={() => { setAmount(value); setValidation(''); }}>{value}</button>)}

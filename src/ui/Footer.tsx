@@ -1,3 +1,4 @@
+import { ENTRY_URL } from './EntryStrip';
 import { CHAIN } from '../live/config';
 import type { ChainStatus } from '../live/gno';
 import { BrandMark } from '../brand/BrandMark';
@@ -21,6 +22,7 @@ export default function Footer({ chain }: { chain: ChainStatus | null }) {
         <div>
           <h2>Elsewhere</h2>
           <a href="https://gno.land" target="_blank" rel="noopener noreferrer">Built on Gno.land<span className="sr-only"> (opens in a new tab)</span></a>
+          <a href={ENTRY_URL} target="_blank" rel="noopener noreferrer">Gnome Tavern entry on DoraHacks<span className="sr-only"> (opens in a new tab)</span></a>
           {CHAIN.explorerUrl && <a href={`${CHAIN.explorerUrl}/${CHAIN.realm.replace(/^gno\.land\//, '').replace(/\/markets$/, '/home')}`} target="_blank" rel="noopener noreferrer">67 on gno.land<span className="sr-only"> (opens in a new tab)</span></a>}
           {CHAIN.faucetUrl && <a href={CHAIN.faucetUrl} target="_blank" rel="noopener noreferrer">Test GNOT faucet<span className="sr-only"> (opens in a new tab)</span></a>}
         </div>
