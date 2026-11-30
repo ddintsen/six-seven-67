@@ -808,8 +808,8 @@ a.activity-time { text-decoration: underline; text-underline-offset: 3px; }
 .scale-picker button:hover { background: var(--control-hover); color: var(--ink); }
 .scale-picker button[aria-pressed='true'] { background: var(--flint); color: var(--on-flint); }
 
-/* Home: below the hero every section is one screen with one dominant. One
-   display size for every title below the hero; it grows with the text column
+/* Home: below the hero every section has one dominant and its natural
+   height, so tall screens get no empty bands. One display size for every title below the hero; it grows with the text column
    so the longest story line ("The oracle records", 6.15em) always fits it. */
 .landing { --landing-display: calc(clamp(36px, 5.9vw - 7px, 77px) * var(--display-scale)); }
 .landing .section-title, .landing .section-head h2 {
@@ -819,50 +819,53 @@ a.activity-time { text-decoration: underline; text-underline-offset: 3px; }
 .landing .section-head { display: block; margin-bottom: 48px; }
 .landing .section-head p { margin-top: 24px; max-width: 40ch; font-size: clamp(17px, 1rem + .3vw, 20px); }
 .landing .section-head .text-link { display: inline-block; margin-top: 20px; }
-.landing .landing-markets, .landing .source { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-block: 10svh; }
+.landing .landing-markets, .landing .source { display: flex; flex-direction: column; padding-block: clamp(96px, 14svh, 168px); }
 
-/* Home: the four calls as one pinned, full-screen scene. The section is its
-   pages plus one screen tall; the frame stays while the pages scroll under
-   it. Each title line rises through its own mask, the leaving page's lines
-   go up and out, and the plot plays the call. */
-.story { --page: 90svh; position: relative; height: calc(var(--pages) * var(--page) + 100svh); }
-.story-pin {
+/* Home: the four calls. The plot stays in view beside the text and plays
+   each call while that call's text rises to the reading line; the text keeps
+   its natural height, so every scroll moves the page. Each title rises
+   through its masks once, as it comes into view. */
+.story {
   --gutter: max(var(--margin), calc((100vw - 1440px) / 2 + var(--margin)));
-  position: sticky; top: 0; height: 100svh; width: 100vw; margin-left: calc(50% - 50vw); padding: 0 var(--gutter);
-  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 24px; overflow: hidden;
+  position: relative; width: 100vw; margin-left: calc(50% - 50vw); padding: 0 var(--gutter);
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 24px; align-items: start;
 }
-.story-stage { grid-column: 6 / -1; grid-row: 1; position: relative; margin-right: calc(var(--gutter) * -1); }
+.story-copy { grid-column: 1 / span 5; grid-row: 1; display: flex; flex-direction: column; gap: clamp(88px, 15svh, 168px); padding: clamp(96px, 22svh, 240px) 0 30svh; }
+.story-stage { grid-column: 6 / -1; grid-row: 1; position: sticky; top: 0; height: 100svh; margin-right: calc(var(--gutter) * -1); }
 .story-host { position: absolute; inset: 0; }
 .story-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 700ms var(--ease); }
 .story.is-ready .story-canvas { opacity: 1; }
-.story-copy { grid-column: 1 / span 5; grid-row: 1; position: relative; }
-.story-panel { position: absolute; left: 0; right: 0; top: 27svh; }
+.story-panel { transition: opacity 400ms var(--ease); }
+.story-panel:not([data-state='active']) { opacity: .34; }
 .story-title {
   font-family: var(--display-family); font-weight: var(--display-weight); font-variation-settings: var(--display-axes); letter-spacing: var(--display-tracking);
   font-size: var(--landing-display); line-height: .92; color: var(--ink);
 }
 .story-line { display: block; overflow: hidden; padding: .04em 0 .14em; margin: -.04em 0 -.14em; }
-.story-line > span { display: block; transform: translateY(118%); transition: transform 1s var(--ease-out-expo) calc(var(--i) * 80ms); }
-.story-panel[data-state='active'] .story-line > span { transform: none; }
-.story-panel[data-state='past'] .story-line > span { transform: translateY(-135%); transition: transform 520ms cubic-bezier(.76, 0, .24, 1) calc(var(--i) * 40ms); }
-.story-panel p { margin-top: 32px; max-width: 30ch; font-size: clamp(18px, 1rem + .45vw, 23px); line-height: 1.45; color: #C9D2CE; opacity: 0; transform: translateY(16px); transition: opacity 300ms var(--ease), transform 300ms var(--ease); }
-.story-panel[data-state='active'] p { opacity: 1; transform: none; transition: opacity 700ms var(--ease) 260ms, transform 1s var(--ease-out-expo) 220ms; }
-/* The four functions, in order: where the reader is, and a way to jump. */
-.story-index { position: absolute; left: 0; bottom: max(28px, 6svh); display: flex; gap: 0 28px; white-space: nowrap; }
-.story-index button { min-height: 44px; padding: 0; background: none; color: var(--quiet); transition: color 200ms var(--ease); }
-.story-index button:hover { color: var(--muted); }
-.story-index button[aria-current='step'] { color: var(--ink); }
-.story-index code { font-size: 14px; }
+.story-line > span { display: block; transition: transform 1s var(--ease-out-expo) calc(var(--i) * 80ms); }
+.story-panel:not([data-seen]) .story-line > span { transform: translateY(118%); }
+.story-panel p { margin-top: 32px; max-width: 30ch; font-size: clamp(18px, 1rem + .45vw, 23px); line-height: 1.45; color: #C9D2CE; transition: opacity 700ms var(--ease) 260ms; }
+.story-panel:not([data-seen]) p { opacity: 0; }
+/* The four functions over the plot: the one it is playing, and a way to jump. */
+.story-index { position: absolute; left: 0; bottom: max(28px, 6svh); display: flex; gap: 6px; max-width: calc(100% - var(--gutter)); overflow-x: auto; scrollbar-width: none; }
+.story-index::-webkit-scrollbar { display: none; }
+.story-index li { flex: none; }
+.story-index button { min-height: 40px; padding: 0 14px; border-radius: 20px; background: rgba(26, 32, 30, .86); color: var(--muted); transition: background-color 200ms var(--ease), color 200ms var(--ease); }
+.story-index button:hover { background: var(--control-hover); color: var(--ink); }
+.story-index button[aria-current='step'] { background: var(--flint); color: var(--on-flint); }
+.story-index code { font-size: 13.5px; }
 /* Without a GPU: each call's block picture in place of the plot. */
 .story-picture { position: absolute; inset: 0; display: grid; place-items: center; --cube: 22px; opacity: 0; transition: opacity 600ms var(--ease); }
 .story-picture[data-state='active'] { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
-  .story-line > span, .story-panel p, .story-picture { transition: none; }
+  .story-panel, .story-line > span, .story-panel p, .story-picture { transition: none; }
+  .story-panel:not([data-seen]) .story-line > span { transform: none; }
+  .story-panel:not([data-seen]) p { opacity: 1; }
 }
 
 /* Home: who does what. The diagram names every party and call; the copy
    says what holds the money. */
-.landing .parties { min-height: 100svh; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 40px 24px; align-content: center; align-items: center; padding-block: 10svh; }
+.landing .parties { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 40px 24px; align-items: center; padding-block: clamp(96px, 14svh, 168px); }
 .parties-copy { grid-column: 1 / span 4; }
 .parties-copy .section-title { white-space: nowrap; }
 .parties-copy p { margin-top: 28px; max-width: 36ch; font-size: clamp(17px, 1rem + .3vw, 20px); color: var(--muted); }
@@ -1081,26 +1084,26 @@ a.activity-time { text-decoration: underline; text-underline-offset: 3px; }
   .functions-aside { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* The four calls on portrait screens: the plot holds the top half of the
-   pinned screen and the text the bottom half. */
+/* The four calls on portrait screens: the plot holds the top of the screen
+   and the text scrolls up under it, fading at the plot's edge. */
 @media (max-width: 1023px) and (max-aspect-ratio: 1/1) {
-  .story-pin { grid-template-columns: minmax(0, 1fr); grid-template-rows: 50svh minmax(0, 1fr); }
-  .story-stage { grid-column: 1; grid-row: 1; margin: 0 calc(var(--gutter) * -1); }
-  .story-copy { grid-column: 1; grid-row: 2; }
-  .story-panel { top: 8px; }
+  .story { display: flex; flex-direction: column; align-items: stretch; }
+  .story-stage { order: -1; z-index: 1; height: 46svh; margin: 0 calc(var(--gutter) * -1); background: var(--ground); }
+  .story-stage::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 28px; background: linear-gradient(var(--ground), transparent); pointer-events: none; }
+  .story-copy { padding: 40px 0 48px; gap: clamp(56px, 9svh, 96px); }
   .story-panel p { margin-top: 16px; max-width: 34ch; font-size: clamp(16px, .9rem + .5vw, 20px); }
   .landing { --landing-display: calc(clamp(40px, 7.4vw + 1rem, 72px) * var(--display-scale)); }
-  .story-index { right: 0; bottom: max(14px, 2.5svh); flex-wrap: wrap; gap: 0 18px; }
-  .story-index code { font-size: 12.5px; }
+  .story-index { left: var(--gutter); bottom: 12px; gap: 4px; max-width: calc(100% - var(--gutter) * 2); }
+  .story-index button { padding: 0 10px; }
+  .story-index code { font-size: 12px; }
   .story-picture { --cube: 14px; }
 }
 
-/* Short landscape screens (phones on their side): the panel rides higher so
-   the text clears the index. */
+/* Short landscape screens (phones on their side): less air around the text. */
 @media (max-height: 560px) and (min-aspect-ratio: 1/1) {
-  .story-panel { top: max(16px, 10svh); }
+  .story-copy { padding: 15svh 0 25svh; gap: 64px; }
   .story-panel p { margin-top: 14px; font-size: 16px; }
-  .story-index { bottom: 4px; }
+  .story-index { bottom: 8px; }
 }
 
 /* Prices set in the display face, like a scoreboard. */
