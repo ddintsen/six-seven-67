@@ -72,7 +72,7 @@ export default function Catalogue({ topic, query, listed }: Props) {
       <div className="list-heading">
         <h2 id="catalogue-heading">{searching ? 'Matching on Polymarket' : 'More on Polymarket'} {items.length > 0 && <span className="count">{items.length}</span>}</h2>
       </div>
-      <p className="catalogue-note">Polymarket’s open markets, live. Prices here are Polymarket’s. A market can be traded on 67 once it is listed in the 67 contract.</p>
+      <p className="catalogue-note">Polymarket’s own prices. Tradable here once listed.</p>
       {items.length > 0 && (
         <div className="rows rows-catalogue">
           <div className="rows-head" aria-hidden="true"><span>Question</span><span>Ends</span><span>Volume</span><span>On Polymarket</span></div>

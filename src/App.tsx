@@ -129,11 +129,11 @@ export default function App() {
   if (isHow) {
     page = <HowPage />;
   } else if (isContract) {
-    page = <ContractPage load={live.markets} chain={live.chain} />;
+    page = <ContractPage load={live.markets} />;
   } else if (isStatus) {
     page = <StatusPage />;
   } else if (isLanding) {
-    page = <Landing markets={markets} load={live.markets} chain={live.chain} />;
+    page = <Landing markets={markets} load={live.markets} />;
   } else if (isMarkets) {
     page = <Markets markets={markets} load={live.markets} chain={live.chain} query={query} category={category}
       onCategory={value => updateFilters(query, value)} onClear={() => updateFilters('', 'All')} onQuery={value => updateFilters(value, category)} />;
@@ -150,7 +150,7 @@ export default function App() {
   } else {
     page = marketId
       ? <EmptyState level={1} scene={NOT_FOUND} title="Question not found" action={<a className="button primary" href="#/markets">Explore markets</a>}>There is no market at this address on 67.</EmptyState>
-      : <EmptyState level={1} scene={NOT_FOUND} title="Page not found" action={<a className="button primary" href="#/">Go home</a>}>There is nothing at this address. The markets and the guide are in the menu.</EmptyState>;
+      : <EmptyState level={1} scene={NOT_FOUND} title="Page not found" action={<a className="button primary" href="#/">Go home</a>}>There is nothing at this address.</EmptyState>;
   }
 
   const active: Section = isLanding ? 'home' : isHow ? 'how' : isContract ? 'contract' : isStatus ? 'status' : isPortfolio ? 'portfolio' : isMarkets ? 'markets' : marketId || polymarketId ? 'market' : 'other';
@@ -164,7 +164,7 @@ export default function App() {
         {compact && isGuide(active) && <GuideTabs active={active} />}
         {page}
       </main>
-      {(!compact || isGuide(active)) && <Footer chain={live.chain} />}
+      {!compact && <Footer />}
       {compact && <TabBar active={active} marketsHref={marketsHref} />}
       <WalletDialog ref={walletDialog} />
     </div>

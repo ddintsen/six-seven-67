@@ -17,7 +17,7 @@ import { seamOf } from './Board';
 import { useCompact } from './compact';
 import { useMarketImages } from '../live/images';
 import { usePolymarketHistory } from '../live/history';
-import { formatClock, formatDay, formatPrice } from './format';
+import { formatClock, formatDay } from './format';
 
 export const categories: Category[] = ['All', 'Politics', 'World', 'Economy', 'Crypto', 'Technology', 'Science', 'Culture', 'Sports'];
 
@@ -42,25 +42,30 @@ function OutcomeLinks({ market, size = 'row' }: { market: MarketView; size?: 'ro
           : market.trading === 'open' ? 'Quote unavailable' : 'Trading closed';
     return <p className={`outcome-closed outcome-closed-${size}`}>{text}</p>;
   }
+  // The lead states both chances in its big figures, so its buttons only act; a
+  // row says the chance on the button. The price of a share is in the ticket.
+  const yes = Math.round(priceOf(market, 'Yes') * 100);
   return (
     <div className={`outcome-links outcome-links-${size}${market.chain.labels.Yes !== 'Yes' ? ' named' : ''}`}>
-      <a className="outcome-link yes" href={`#/market/${market.id}?outcome=Yes`} aria-label={`${market.chain.labels.Yes} ${formatPrice(priceOf(market, 'Yes'))}`}>
-        <span>{market.chain.labels.Yes}</span><strong>{formatPrice(priceOf(market, 'Yes'))}</strong>
-      </a>
-      <a className="outcome-link no" href={`#/market/${market.id}?outcome=No`} aria-label={`${market.chain.labels.No} ${formatPrice(priceOf(market, 'No'))}`}>
-        <span>{market.chain.labels.No}</span><strong>{formatPrice(priceOf(market, 'No'))}</strong>
-      </a>
+      {(['Yes', 'No'] as const).map(side => {
+        const label = market.chain.labels[side];
+        const chance = side === 'Yes' ? yes : 100 - yes;
+        return (
+          <a key={side} className={`outcome-link ${side.toLowerCase()}`} href={`#/market/${market.id}?outcome=${side}`}
+            aria-label={size === 'lead' ? undefined : `${label} ${chance}%`}>
+            {size === 'lead' ? <span>Buy {label}</span> : <><span>{label}</span><strong>{chance}%</strong></>}
+          </a>
+        );
+      })}
     </div>
   );
 }
 
-function VenueNote({ load, chain, count }: { load: Load<ChainMarket[]>; chain: ChainStatus | null; count: number }) {
+function VenueNote({ load, count }: { load: Load<ChainMarket[]>; count: number }) {
   const retained = load.status === 'error' && load.data;
   return (
     <p className="venue-note">
-      <span className="venue-mark testnet">{CHAIN.chainName}</span>
-      {load.status === 'error' && !load.data ? <span>Contract unavailable.</span> : 'data' in load && load.data ? <span>{count} {count === 1 ? 'market' : 'markets'} {CHAIN.realmV2 ? 'across Markets v1 and v2' : 'on the 67 contract'}, priced in test GNOT.</span> : <span>Reading the 67 contract.</span>}
-      {chain && !retained && <span className="venue-meta">Block {chain.height.toLocaleString('en-US')}</span>}
+      {load.status === 'error' && !load.data ? <span>Contract unavailable.</span> : 'data' in load && load.data ? <span>{count} {count === 1 ? 'market' : 'markets'}, priced in test GNOT.</span> : <span>Reading the 67 contract.</span>}
       {retained && load.observedAt && <span className="venue-meta caution">Showing data read at {formatClock(load.observedAt / 1000)} UTC</span>}
     </p>
   );
@@ -111,7 +116,7 @@ export default function Markets({ markets, load, chain, query, category, onCateg
     };
     return <>
     <div className="rows rows-testnet">
-      <div className="rows-head" aria-hidden="true"><span>Question</span><span>Closes</span><span>Volume</span><span>{list.some(canTrade) ? 'Buy' : 'State'}</span></div>
+      <div className="rows-head" aria-hidden="true"><span>Question</span><span>Closes</span><span>{shown.some(m => m.chain.volumeUgnot > 0n) ? 'Volume' : ''}</span><span>{list.some(canTrade) ? 'Buy' : 'State'}</span></div>
       {shown.map(market => (
         <article key={market.id} className="row">
           <div className="row-copy">
@@ -121,7 +126,7 @@ export default function Markets({ markets, load, chain, query, category, onCateg
             </a>
           </div>
           <p className="row-date"><span className="row-label">Closes </span>{formatDay(market.closesAt)}</p>
-          <p className="row-volume">{market.stats ? <><span className="row-label">Volume </span>{market.stats.volume} GNOT</> : null}</p>
+          <p className="row-volume">{market.stats && market.chain.volumeUgnot > 0n ? <><span className="row-label">Volume </span>{market.stats.volume} GNOT</> : null}</p>
           <OutcomeLinks market={market} />
         </article>
       ))}
@@ -140,7 +145,7 @@ export default function Markets({ markets, load, chain, query, category, onCateg
         </EmptyState>
         : <section className="page-state"><h2>Markets could not be read</h2><p>{load.message}</p><button type="button" className="button" onClick={() => void refreshMarkets()}>Try again</button></section>;
     } else {
-      body = <section className="page-state" aria-busy="true"><h2>Reading markets from {CHAIN.chainName}</h2><p>Questions, quotes and volume come straight from the 67 contract.</p></section>;
+      body = <section className="page-state" aria-busy="true"><h2>Reading markets from {CHAIN.chainName}</h2></section>;
     }
   } else if (sorted.length === 0 && filtering) {
     // Polymarket's own markets follow below, so a short line is enough here.
@@ -168,15 +173,15 @@ export default function Markets({ markets, load, chain, query, category, onCateg
               <OutcomeLinks market={lead} size="lead" />
               <dl className="lead-facts">
                 <div><dt>Trading closes</dt><dd>{formatDay(lead.closesAt)}</dd></div>
-                {lead.stats && <div><dt>Volume</dt><dd>{lead.stats.volume} GNOT</dd></div>}
-                {lead.stats && <div><dt>Trades</dt><dd>{lead.stats.trades}</dd></div>}
+                {lead.stats && lead.chain.volumeUgnot > 0n && <div><dt>Volume</dt><dd>{lead.stats.volume} GNOT</dd></div>}
+                {lead.stats && lead.stats.trades > 0 && <div><dt>Trades</dt><dd>{lead.stats.trades}</dd></div>}
               </dl>
             </div>
           </div>
           <div className="lead-quote">
             <div>
               <p className="quote-label">{lead.chain.labels.Yes} price</p>
-              <p className="quote-sub">{formatPrice(lead.yesPrice)} {lead.unit} per share{change !== 0 && <>, {change > 0 ? 'up' : 'down'} {Math.abs(change)} {Math.abs(change) === 1 ? 'point' : 'points'} since listing</>}</p>
+              {change !== 0 && <p className="quote-sub">{change > 0 ? 'Up' : 'Down'} {Math.abs(change)} {Math.abs(change) === 1 ? 'point' : 'points'} since listing</p>}
               <QuoteFreshness market={lead} />
             </div>
             <PriceChart question={lead.question} points={lead.history} unit={lead.unit} until={chain?.blockTime} reference={leadReference} compact />
@@ -185,7 +190,7 @@ export default function Markets({ markets, load, chain, query, category, onCateg
       ) : (
         <section className="page-state compact" aria-labelledby="none-open">
           <h2 id="none-open">{filtering ? 'Nothing here is open for trading right now' : 'No market is open for trading right now'}</h2>
-          <p>New matches open on Markets v2 as they are listed. Results and earlier markets are below.</p>
+          <p>New matches open as they are listed.</p>
         </section>
       )}
 
@@ -209,9 +214,9 @@ export default function Markets({ markets, load, chain, query, category, onCateg
       {earlier.length > 0 && (
         <section className="market-list earlier" aria-labelledby="earlier-contract">
           <div className="list-heading">
-            <h2 id="earlier-contract">Earlier contract <span className="count">{earlier.length}</span></h2>
+            <h2 id="earlier-contract">Earlier markets <span className="count">{earlier.length}</span></h2>
           </div>
-          <p className="earlier-note">Markets v1, 67’s first contract on {CHAIN.chainName}, kept for its record. Its quotes do not expire, so these markets are read only here. Holders still claim their payouts in Portfolio.</p>
+          <p className="earlier-note">Read only. Holders still claim in Portfolio.</p>
           {rowsOf(earlier, 'earlier')}
         </section>
       )}
@@ -223,7 +228,7 @@ export default function Markets({ markets, load, chain, query, category, onCateg
       <div className="page-head">
         <div className="page-title">
           <h1>{compact ? 'Markets' : 'Big questions. Questionable confidence.'}</h1>
-          <VenueNote load={load} chain={chain} count={all.length} />
+          <VenueNote load={load} count={all.length} />
         </div>
         <div className="page-tools">
           {/* Search and topics appear only when there is something to narrow. */}

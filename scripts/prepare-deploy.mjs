@@ -30,6 +30,11 @@ const config = {
   // fallback and did not take effect on that alias. Browsers keep the #route.
   redirects: [
     { source: '/:path*', has: [{ type: 'host', value: 'six-seven-67-phi.vercel.app' }], destination: 'https://the67.click/:path*', permanent: true },
+    // The app routes by hash. A typed or guessed path still lands on its screen;
+    // anything else gets public/404.html instead of the host's plain error.
+    ...['markets', 'portfolio', 'how', 'contract', 'status'].map(page => ({ source: `/${page}`, destination: `/#/${page}`, permanent: false })),
+    { source: '/market/:id', destination: '/#/market/:id', permanent: false },
+    { source: '/polymarket/:id', destination: '/#/polymarket/:id', permanent: false },
   ],
   // Market pictures come from Polymarket's upload bucket at full size (about
   // 120 KB each); Vercel resizes them to thumbnails (src/ui/MarketThumb.tsx).

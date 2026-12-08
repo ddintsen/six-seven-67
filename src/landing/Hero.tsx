@@ -12,7 +12,7 @@ import { refreshMarkets } from '../live/store';
 import type { Load } from '../live/store';
 import { canTrade, priceOf } from '../view';
 import type { MarketView } from '../view';
-import { formatDayTime, formatPrice } from '../ui/format';
+import { formatDayTime } from '../ui/format';
 import { useAdenaWallet } from '../adena';
 import { useCannotSign, useCompact } from '../ui/compact';
 import { canRun3D } from './gpu';
@@ -181,9 +181,7 @@ export default function Hero({ markets, load, children }: Props) {
         <span className="side-name">{label}</span>
         <span className="side-price">
           {/* A settled market states the result, not a chance. */}
-          {settled ? <><strong>{settled.finalOutcome === side ? 'Won' : 'Lost'}</strong><span>last at {formatPrice(priceOf(settled, side))}</span></>
-            : market ? <><strong>{side === 'Yes' ? percent : 100 - percent!}%</strong><span>at {formatPrice(priceOf(market, side))}</span></>
-              : <strong>&nbsp;</strong>}
+          <strong>{settled ? (settled.finalOutcome === side ? 'Won' : 'Lost') : market ? `${side === 'Yes' ? percent : 100 - percent!}%` : '\u00a0'}</strong>
         </span>
         <Plus />
         <span className="sr-only">, add a preview share</span>
@@ -224,7 +222,7 @@ export default function Hero({ markets, load, children }: Props) {
           <span>Your call</span>
           <input type="range" min={1} max={99} value={call ?? percent ?? 50} disabled={percent === null}
             aria-valuetext={`${call ?? percent ?? 50}% ${name('Yes')}`} onChange={event => choose(Number(event.target.value))} />
-          <output>{call === null ? 'one block is 1%' : `${call}%`}</output>
+          <output>{call === null ? '' : `${call}%`}</output>
         </label>
 
         <div className="hero-ticket">
@@ -232,22 +230,19 @@ export default function Hero({ markets, load, children }: Props) {
             <div className="scale-caption">
               {settled && <p className="scale-venue">No market is open for trading right now</p>}
               <a className="scale-question" href={`#/market/${market.id}`}>{market.question}</a>
-              <p className="scale-venue">{live ? `Trading closes ${formatDayTime(live.closesAt)}` : `Last settled on ${CHAIN.chainName}: ${name(market.finalOutcome!)} won`}</p>
+              {live && <p className="scale-venue">Trading closes {formatDayTime(live.closesAt)}</p>}
             </div>
           ) : (
             <div className="scale-caption"><p className="scale-venue">{load.status === 'error' ? 'Markets could not be read' : markets ? 'No market is open for trading right now' : `Reading ${CHAIN.chainName}`}</p></div>
           )}
           <p className={`hero-readout${mine ? '' : ' is-idle'}`} aria-live="polite">
-            {!market ? 'A prediction exchange on Gno.land. A share that turns out right pays 1 GNOT.'
-              : !mine ? <>A prediction exchange on Gno.land. {live ? 'Press a block to make your call, or take a side: a share that turns out right pays 1 GNOT.' : 'Take a side to see what a share would have paid.'}</>
-                : live ? <>
-                  {call !== null && <>You say {call}%, the market says {percent}%. </>}
-                  <strong>{count}</strong> {one ? 'costs' : 'cost'} <strong>{formatUgnot(cost, 4)} GNOT</strong> and {one ? 'pays' : 'pay'} <strong>{mine.shares} GNOT</strong> if {name(mine.side)} wins. Preview, nothing is sent.{fits ? '' : ' This market cannot cover that many right now.'}
-                </>
-                  : <><strong>{count}</strong> {one ? 'costs' : 'cost'} <strong>{formatUgnot(cost, 4)} GNOT</strong> and paid <strong>{market.finalOutcome === mine.side ? `${mine.shares} GNOT` : 'nothing'}</strong>.</>}
+            {!mine || !market ? 'A share that turns out right pays 1 GNOT.'
+              : live ? <>
+                <strong>{count}</strong> {one ? 'costs' : 'cost'} <strong>{formatUgnot(cost, 4)} GNOT</strong> and {one ? 'pays' : 'pay'} <strong>{mine.shares} GNOT</strong> if {name(mine.side)} wins.{fits ? '' : ' This market cannot cover that many right now.'}
+              </>
+                : <><strong>{count}</strong> {one ? 'costs' : 'cost'} <strong>{formatUgnot(cost, 4)} GNOT</strong> and paid <strong>{market.finalOutcome === mine.side ? `${mine.shares} GNOT` : 'nothing'}</strong>.</>}
           </p>
           <div className="hero-actions">
-            {cannotSign && buyHref && fits && <p className="cannot-sign">Buying needs Adena, a Chrome extension on a computer.</p>}
             {buyHref && fits
               ? <a className={`button primary${mine!.side === 'No' ? ' side-no' : ''}`} href={buyHref}>{cannotSign ? 'Review the trade' : 'Review and buy'}</a>
               : compact && !market && load.status === 'error' ? <button type="button" className="button primary" onClick={() => void refreshMarkets()}>Try again</button>

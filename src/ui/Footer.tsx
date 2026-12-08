@@ -1,9 +1,8 @@
 import { ENTRY_URL } from './EntryStrip';
 import { CHAIN } from '../live/config';
-import type { ChainStatus } from '../live/gno';
 import { BrandMark } from '../brand/BrandMark';
 
-export default function Footer({ chain }: { chain: ChainStatus | null }) {
+export default function Footer() {
   return (
     <footer className="site-footer">
       <a className="footer-mark" href="#/" aria-label="67 home"><BrandMark /></a>
@@ -29,7 +28,7 @@ export default function Footer({ chain }: { chain: ChainStatus | null }) {
       </div>
       <div className="footer-fine">
         <p>Independent project. Not affiliated with Polymarket or Gno.land. Test GNOT has no value.</p>
-        <p className="footer-status">{chain ? `${CHAIN.chainName}, block ${chain.height.toLocaleString('en-US')}` : CHAIN.chainName}</p>
+        <p className="footer-status">{CHAIN.chainName}</p>
       </div>
     </footer>
   );

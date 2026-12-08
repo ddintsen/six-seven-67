@@ -26,9 +26,9 @@ test('a v2 market lists beside v1 and a purchase sends cost plus the fee to real
   await page.goto('/#/markets');
   // The only v2 market that trades leads the page.
   const row = page.locator('.lead').filter({ hasText: senate });
-  await expect(row.getByRole('link', { name: 'Yes 0.42', exact: true })).toBeVisible({ timeout: 15_000 });
-  await expect(row.getByRole('link', { name: 'No 0.60', exact: true })).toBeVisible();
-  await expect(page.getByText('5 markets across Markets v1 and v2, priced in test GNOT.')).toBeVisible();
+  await expect(row.getByRole('link', { name: 'Buy Yes', exact: true })).toBeVisible({ timeout: 15_000 });
+  await expect(row.getByRole('link', { name: 'Buy No', exact: true })).toBeVisible();
+  await expect(page.getByText('5 markets, priced in test GNOT.')).toBeVisible();
 
   await page.goto('/#/market/senate-2026');
   await connectAdena(page);
@@ -36,7 +36,6 @@ test('a v2 market lists beside v1 and a purchase sends cost plus the fee to real
   await form.getByLabel('Amount', { exact: true }).fill('1');
   await expect(value(form.locator('dl'), 'Fee')).toHaveText('0.022674 GNOT');
   await expect(value(form.locator('dl'), 'You pay')).toHaveText('1.00 GNOT');
-  await expect(form.getByText(/The fee is 0\.04 × shares × price × \(1 − price\)/)).toBeVisible();
   await form.getByRole('button', { name: 'Review trade', exact: true }).click();
   const review = dialog(page, 'Review your position');
   await expect(value(review.locator('dl'), 'Shares')).toHaveText('2.326966');
@@ -56,22 +55,22 @@ test('with Markets v2 the lead is a v2 market with a live quote and v1 is the ea
   await withV2(page);
   await page.goto('/#/markets');
   await expect(page.locator('#lead-question')).toHaveText(senate, { timeout: 15_000 });
-  const earlier = page.getByRole('region', { name: /Earlier contract/ });
-  await expect(earlier.getByText(/Markets v1, 67’s first contract on Onyx testnet, kept for its record./)).toBeVisible();
+  const earlier = page.getByRole('region', { name: /Earlier markets/ });
+  await expect(earlier.getByText('Read only. Holders still claim in Portfolio.')).toBeVisible();
   const bitcoin = earlier.getByRole('article').filter({ hasText: 'Will Bitcoin outperform Gold in 2026?' });
   await expect(bitcoin.getByText('Read only', { exact: true })).toBeVisible();
-  await expect(earlier.getByRole('link', { name: /^(Yes|No) d/ })).toHaveCount(0);
+  await expect(earlier.getByRole('link', { name: /^(Buy )?(Yes|No)\b/ })).toHaveCount(0);
   // No other v2 market, so no list of current questions under the lead.
   await expect(page.locator('#more-questions')).toHaveCount(0);
 
   // A v1 market page explains itself instead of offering a purchase.
   await page.goto('/#/market/btc-vs-gold-2026');
-  await expect(panel(page).getByRole('heading', { name: 'Earlier contract' })).toBeVisible({ timeout: 15_000 });
-  await expect(panel(page).getByText(/This market is on Markets v1, 67’s first contract. Its quotes do not expire, so it is read only here./)).toBeVisible();
+  await expect(panel(page).getByRole('heading', { name: 'Earlier market' })).toBeVisible({ timeout: 15_000 });
+  await expect(panel(page).getByText('Read only here: this market’s quotes never expire.')).toBeVisible();
   await expect(panel(page).getByRole('link', { name: 'See open markets' })).toHaveAttribute('href', '#/markets');
   await expect(page.getByRole('button', { name: 'Review trade' })).toHaveCount(0);
   await expect(page.locator('.trade-bar')).toHaveCount(0);
-  await expect(value(page.locator('.status-grid'), 'Trading')).toHaveText('Read only, on the earlier contract');
+  await expect(value(page.locator('.status-grid'), 'Trading')).toHaveText('Read only');
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
   expect(results.violations).toEqual([]);
 });
@@ -106,7 +105,8 @@ test('paused, expired, proposed and void markets explain themselves, and a void 
   await page.goto('/#/market/proposed-2026');
   await expect(panel(page).getByRole('heading', { name: 'Result proposed' })).toBeVisible({ timeout: 15_000 });
   await expect(panel(page).getByText(/The oracle proposed Yes\. Anyone can make it final from .* unless the guardian cancels it first\./)).toBeVisible();
-  await expect(page.getByText('The oracle proposes the outcome. The guardian can cancel it within 24 hours. After that window, anyone can finalize the proposal and eligible holders can claim.', { exact: true })).toBeVisible();
+  await page.getByText('Contract details', { exact: true }).click();
+  await expect(page.getByText('The oracle proposes the outcome. The guardian can cancel it within 24 hours. After that window, anyone can finalize it and holders can claim.', { exact: true })).toBeVisible();
   await page.goto('/#/market/void-2026');
   await expect(page.getByText('Every holder takes back what they paid, the fee included.').first()).toBeVisible({ timeout: 15_000 });
   await expect(panel(page).getByRole('link', { name: 'Take your refund in Portfolio' })).toHaveAttribute('href', '#/portfolio');
@@ -188,8 +188,8 @@ test('a match market names its teams everywhere and still trades and settles Yes
 
   await page.goto('/#/markets?topic=Sports');
   const row = page.getByRole('article').filter({ hasText: match }).or(page.locator('.lead').filter({ hasText: match }));
-  await expect(row.getByRole('link', { name: 'Lakers 0.55', exact: true })).toBeVisible({ timeout: 15_000 });
-  await expect(row.getByRole('link', { name: 'Celtics 0.47', exact: true })).toBeVisible();
+  await expect(row.getByRole('link', { name: /^(Buy Lakers|Lakers 55%)$/ })).toBeVisible({ timeout: 15_000 });
+  await expect(row.getByRole('link', { name: /^(Buy Celtics|Celtics 45%)$/ })).toBeVisible();
 
   await page.goto('/#/market/lakers-celtics?outcome=No');
   await connectAdena(page);

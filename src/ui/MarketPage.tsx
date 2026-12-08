@@ -16,7 +16,7 @@ import { useCompact } from './compact';
 import { isolate, openLayer } from './layers';
 import { useMarketImages } from '../live/images';
 import { usePolymarketHistory } from '../live/history';
-import { formatDayTime, formatPrice, relativeTime, shortAddress } from './format';
+import { formatDayTime, relativeTime, shortAddress } from './format';
 
 
 interface Props {
@@ -46,12 +46,12 @@ export function Rules({ text }: { text: string }) {
 function Trades({ market, live }: { market: MarketView; live: LiveState }) {
   const load = live.trades;
   const trades = 'data' in load && load.data ? load.data.filter(trade => trade.marketId === market.id).slice(0, 8) : [];
+  // No empty table: the section appears with the first trade.
+  if (!trades.length && load.status !== 'error') return null;
   return (
     <section className="detail-section" aria-labelledby="trades-heading">
       <h2 id="trades-heading">Recent trades</h2>
-      {load.status === 'loading' && !trades.length && <p className="muted" aria-busy="true">Reading trades from the indexer.</p>}
-      {load.status === 'error' && !trades.length && <p className="muted">Trade history is unavailable right now. Positions and prices above come straight from the contract.</p>}
-      {load.status === 'ready' && !trades.length && <p className="muted">No trades yet. The first position on this question sets the volume above.</p>}
+      {!trades.length && <p className="muted">Trade history is unavailable right now.</p>}
       {trades.length > 0 && (
         <table className="trades">
           <thead><tr><th scope="col">Side</th><th scope="col">Shares</th><th scope="col">Paid</th><th scope="col">Account</th><th scope="col">Time</th></tr></thead>
@@ -78,17 +78,16 @@ function ContractDetails({ market }: { market: MarketView }) {
   const realmUrl = explorerRealmUrl(chain.realm || CHAIN.realm);
   return (
     <section className="detail-section" aria-labelledby="source-heading">
-      <h2 id="source-heading">Source and contract</h2>
-      <p>This position is held on Gno.land. The contract fixes the question, rules and source at listing.</p>
-      <p>{chain.version === 2
-        ? 'The oracle proposes the outcome. The guardian can cancel it within 24 hours. After that window, anyone can finalize the proposal and eligible holders can claim.'
-        : 'The designated oracle records the final outcome on chain. Eligible holders can then claim their payout.'}</p>
+      <h2 id="source-heading" className="sr-only">Source and contract</h2>
       <div className="source-links">
         {market.sourceLink && <a className="text-link" href={market.sourceLink} target="_blank" rel="noopener noreferrer">Source market on Polymarket<span className="sr-only"> (opens in a new tab)</span></a>}
         {realmUrl && <a className="text-link" href={realmUrl} target="_blank" rel="noopener noreferrer">Contract on {CHAIN.chainName}<span className="sr-only"> (opens in a new tab)</span></a>}
       </div>
       <details className="identifiers">
-        <summary>Identifiers</summary>
+        <summary>Contract details</summary>
+        <p>{chain.version === 2
+          ? 'The oracle proposes the outcome. The guardian can cancel it within 24 hours. After that window, anyone can finalize it and holders can claim.'
+          : 'The market’s oracle records the final outcome on chain. Holders can then claim their payout.'}</p>
         <dl>
           <div><dt>Contract</dt><dd className="mono">{chain.realm || CHAIN.realm}</dd></div>
           <div><dt>Market ID</dt><dd className="mono">{chain.id}</dd></div>
@@ -130,9 +129,7 @@ export default function MarketPage({ market, backHref, initialOutcome, initialAm
   const name = (value: 'Yes' | 'No') => market.chain.labels[value]; // a match market names its teams
   const named = (value: string) => value === 'Yes' || value === 'No' ? name(value) : value;
   const voided = Boolean(chainMarket?.finalized && chainMarket.outcome === 'Void');
-  const sourceText = voided ? `Void, final on ${formatDayTime(chainMarket!.finalizedAt)}`
-    : chainMarket?.finalized ? `${named(chainMarket.winner)}, finalized on ${formatDayTime(chainMarket.finalizedAt)}`
-    : chainMarket?.state === 'proposed' ? `${named(chainMarket.outcome)} proposed by the oracle on ${formatDayTime(chainMarket.proposedAt)}; final from ${formatDayTime(chainMarket.proposedAt + DISPUTE_WINDOW)} unless the guardian cancels it`
+  const sourceText = chainMarket?.state === 'proposed' ? `${named(chainMarket.outcome)} proposed by the oracle on ${formatDayTime(chainMarket.proposedAt)}; final from ${formatDayTime(chainMarket.proposedAt + DISPUTE_WINDOW)} unless the guardian cancels it`
       : settled?.state === 'Yes' || settled?.state === 'No' ? `${name(settled.state)}, settled on Polygon. Waiting for the oracle to record it here.`
         : settled?.state === 'void' ? (chainMarket?.version === 2 ? 'Settled 50-50 on Polygon. The oracle will propose Void, which refunds every holder.' : 'Settled 50-50 on Polygon. This version of the contract cannot settle it yet.')
           : 'Not reported yet';
@@ -204,9 +201,9 @@ export default function MarketPage({ market, backHref, initialOutcome, initialAm
             <dl className="market-facts">
               <div><dt>Trading closes</dt><dd><time dateTime={new Date(market.closesAt * 1000).toISOString()}>{formatDayTime(market.closesAt)}</time></dd></div>
               {market.resolvesAt && <div><dt>Resolution target</dt><dd><time dateTime={new Date(market.resolvesAt * 1000).toISOString()}>{formatDayTime(market.resolvesAt)}</time></dd></div>}
-              {market.stats && <div><dt>Volume</dt><dd>{market.stats.volume} GNOT</dd></div>}
-              {market.stats && <div><dt>Trades</dt><dd>{market.stats.trades}</dd></div>}
-              {market.stats && <div><dt>Holders</dt><dd>{market.stats.holders}</dd></div>}
+              {market.stats && market.chain.volumeUgnot > 0n && <div><dt>Volume</dt><dd>{market.stats.volume} GNOT</dd></div>}
+              {market.stats && market.stats.trades > 0 && <div><dt>Trades</dt><dd>{market.stats.trades}</dd></div>}
+              {market.stats && market.stats.holders > 0 && <div><dt>Holders</dt><dd>{market.stats.holders}</dd></div>}
             </dl>
           </header>
 
@@ -223,30 +220,17 @@ export default function MarketPage({ market, backHref, initialOutcome, initialAm
             </div>
             <div className="chart-head">
               <div className="quote-figure">
-                {voided ? <>
-                  <div>
-                    <h2 id="quote-heading" className="quote-label">Result</h2>
-                    <p className="quote-sub">Final on {formatDayTime(chainMarket!.finalizedAt)}. Every holder takes back what they paid, the fee included.</p>
-                  </div>
-                </> : winner ? <>
-                  <div>
-                    <h2 id="quote-heading" className="quote-label">Result</h2>
-                    <p className="quote-sub">Final on {formatDayTime(chainMarket!.finalizedAt)}. A {name(winner)} share pays 1 GNOT.</p>
-                  </div>
-                </> : <>
+                {voided || winner ? <h2 id="quote-heading" className="quote-label">Final on {formatDayTime(chainMarket!.finalizedAt)}</h2> : <>
                   <div>
                     <h2 id="quote-heading" className="quote-label">{market.trading !== 'open' ? `Last ${name('Yes')} price` : `${name('Yes')} price`}</h2>
-                    <p className="quote-sub">{market.trading !== 'open' ? 'Trading is closed. Waiting for the result.' : `${formatPrice(priceOf(market, 'Yes'))} ${market.unit} per ${name('Yes')} share, ${formatPrice(priceOf(market, 'No'))} per ${name('No')} share`}</p>
+                    {market.trading !== 'open' && <p className="quote-sub">Trading is closed. Waiting for the result.</p>}
                     <QuoteFreshness market={market} />
                   </div>
                 </>}
               </div>
             </div>
             <PriceChart question={market.question} points={history} unit={market.unit} until={live.chain?.blockTime} reference={reference} />
-            <p className="chart-caption">
-              {`Quote history since listing on ${formatDayTime(market.chain.createdAt)}. Each quote holds until the operator publishes the next one.`}
-              {reference ? ' The grey line shows Polymarket’s price over the last month as a separate reference.' : ''}
-            </p>
+            {reference && <p className="chart-caption">The grey line is Polymarket’s price, for reference.</p>}
           </section>
 
           <div ref={ticketRef} className={`ticket-slot${sheetMode ? ' in-sheet' : ''}${sheetOpen ? ' is-sheet' : ''}`}>
@@ -259,15 +243,16 @@ export default function MarketPage({ market, backHref, initialOutcome, initialAm
 
           <Rules text={market.rules} />
 
-          <section className="detail-section" aria-labelledby="lifecycle-heading">
-            <h2 id="lifecycle-heading">Question status</h2>
-            <dl className="status-grid">
-              <div><dt>Trading</dt><dd>{market.readOnly && !market.chain.finalized ? 'Read only, on the earlier contract' : market.trading === 'open' ? (market.quoteAvailable ? 'Open' : 'Open, waiting for a new quote') : market.trading === 'paused' ? 'Paused' : 'Closed'}</dd></div>
-              <div><dt>Source outcome</dt><dd>{sourceText}</dd></div>
-              <div><dt>Payouts</dt><dd>{voided ? 'Refunds open in Portfolio' : market.finalOutcome ? 'Open to claim in Portfolio' : 'After the outcome is finalized'}</dd></div>
-            </dl>
-            <p className="muted">{`A winning share pays 1 GNOT. A Polymarket price near 100% is not a result; only the oracle’s finalization on ${CHAIN.chainName} is.`}</p>
-          </section>
+          {!chainMarket.finalized && (
+            <section className="detail-section" aria-labelledby="lifecycle-heading">
+              <h2 id="lifecycle-heading">Question status</h2>
+              <dl className="status-grid">
+                <div><dt>Trading</dt><dd>{market.readOnly ? 'Read only' : market.trading === 'open' ? (market.quoteAvailable ? 'Open' : 'Open, waiting for a new quote') : market.trading === 'paused' ? 'Paused' : 'Closed'}</dd></div>
+                <div><dt>Source outcome</dt><dd>{sourceText}</dd></div>
+                <div><dt>Payouts</dt><dd>After the outcome is finalized</dd></div>
+              </dl>
+            </section>
+          )}
 
           <ContractDetails market={market} />
           <Trades market={market} live={live} />
@@ -276,8 +261,8 @@ export default function MarketPage({ market, backHref, initialOutcome, initialAm
 
       {tradable && (
         <div className={`trade-bar${barHidden ? ' is-hidden' : ''}`} aria-hidden={barHidden}>
-          <button type="button" className="outcome-link yes" tabIndex={barHidden ? -1 : 0} onClick={() => chooseFromBar('Yes')}><span>Buy {name('Yes')}</span><strong>{formatPrice(priceOf(market, 'Yes'))}</strong></button>
-          <button type="button" className="outcome-link no" tabIndex={barHidden ? -1 : 0} onClick={() => chooseFromBar('No')}><span>Buy {name('No')}</span><strong>{formatPrice(priceOf(market, 'No'))}</strong></button>
+          <button type="button" className="outcome-link yes" tabIndex={barHidden ? -1 : 0} onClick={() => chooseFromBar('Yes')}><span>Buy {name('Yes')}</span></button>
+          <button type="button" className="outcome-link no" tabIndex={barHidden ? -1 : 0} onClick={() => chooseFromBar('No')}><span>Buy {name('No')}</span></button>
         </div>
       )}
     </div>

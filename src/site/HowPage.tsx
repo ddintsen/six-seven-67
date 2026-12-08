@@ -3,6 +3,8 @@ import { formatUgnot, parseGnot, quoteCost, sharesForSpend } from '../live/gno';
 import { CHAIN } from '../live/config';
 import { Scene } from '../brand/Scene';
 import type { SceneData } from '../brand/Scene';
+import Parties from '../landing/Parties';
+import { useCompact } from '../ui/compact';
 import { CLAIM_PAYOUT, COLLATERAL_VAULT, ORACLE_RESULT, PRICE_SPLIT, QUESTION_FROZEN, REVIEW_TICKET, SHARE_PAYS, UNITS_SPLIT } from '../brand/scenes';
 
 const SCALE = 1_000_000n;
@@ -27,7 +29,6 @@ function Workbench() {
     <section className="workbench" aria-labelledby={`${id}-title`}>
       <div className="workbench-head">
         <h2 id={`${id}-title`}>Work it out</h2>
-        <p>Pick a side, a price and an amount. The numbers use the realm’s own rounding, so they match what the ticket asks you to sign.</p>
       </div>
       <form className="workbench-form" onSubmit={event => event.preventDefault()}>
         <fieldset className="outcome-picker">
@@ -54,7 +55,7 @@ function Workbench() {
               onChange={event => setAmount(event.target.value)} aria-describedby={`${id}-amount-help`} />
             <span>GNOT</span>
           </div>
-          <p id={`${id}-amount-help`} className="field-help">{valid ? 'Up to six decimals.' : 'Enter an amount above zero, up to six decimals.'}</p>
+          <p id={`${id}-amount-help`} className="field-help">{valid ? '' : 'Enter an amount above zero, up to six decimals.'}</p>
         </div>
       </form>
       <div className="workbench-result" aria-live="polite">
@@ -68,39 +69,40 @@ function Workbench() {
           <div><dt>Gain if right</dt><dd>{formatUgnot(gain > 0n ? gain : 0n)} GNOT</dd></div>
           <div><dt>Loss if wrong</dt><dd>{formatUgnot(cost)} GNOT</dd></div>
         </dl>
-        <p className="result-note">Network fees are extra and paid in GNOT to the chain, not to 67.</p>
+        <p className="result-note">Network fees are extra.</p>
       </div>
     </section>
   );
 }
 
-interface Chapter { id: string; title: string; scene: SceneData; body: string[]; formula?: string[] }
+// Each chapter is a picture and one line; the rest opens on request.
+interface Chapter { id: string; title: string; line: string; scene: SceneData; body: string[]; formula?: string[] }
 
 const CHAPTERS: Chapter[] = [
   {
-    id: 'question', title: 'The question', scene: QUESTION_FROZEN,
+    id: 'question', title: 'The question', scene: QUESTION_FROZEN, line: 'Copied word for word from Polymarket, then fixed.',
     body: [
       'Every testnet question is copied word for word from a Polymarket market, rules included. When it is listed, the realm stores the question, the rules, their hash, the Polymarket condition and both outcome tokens. None of it can be edited later.',
       'Copying the words is not a link to Polymarket’s money: there is no shared order book and no shared liquidity.',
     ],
   },
   {
-    id: 'price', title: 'The price', scene: PRICE_SPLIT,
+    id: 'price', title: 'The price', scene: PRICE_SPLIT, line: '67 quotes its own price. A share at 0.42 reads as 42%.',
     body: [
-      'Prices are 67’s own fixed quotes. Every 10 minutes the operator reads Polymarket’s midpoint for the Yes token, rounds it to the cent, keeps it between 0.02 and 0.98 and publishes it if it moved. Each quote is numbered and kept in the market’s history.',
-      'Yes and No always add up to 1 GNOT, so a Yes price of 0.42 is also a 42% quote. It is a price, not a forecast.',
+      'Prices are 67’s own fixed quotes. Several times a day the operator reads Polymarket’s midpoint and publishes a new quote when it moved. Each quote is numbered and kept in the market’s history.',
+      'Yes and No add up to 1 GNOT, or a little more where a spread applies. It is a price, not a forecast.',
     ],
     formula: ['shares = floor(spend × 1,000,000 ÷ price)', 'cost   = ceil(shares × price ÷ 1,000,000)'],
   },
   {
-    id: 'review', title: 'The review', scene: REVIEW_TICKET,
+    id: 'review', title: 'The review', scene: REVIEW_TICKET, line: 'A price that moved is refused, never filled.',
     body: [
       'The ticket shows the exact ugnot you pay, the shares, the payout and the realm path. Adena then signs a call that carries that price.',
       'If the quote moved in the meantime, the realm refuses and only the network fee is spent. A purchase counts once the realm shows the position. If Adena never answers, the ticket offers to check again and never sends a second purchase on its own.',
     ],
   },
   {
-    id: 'collateral', title: 'The collateral', scene: COLLATERAL_VAULT,
+    id: 'collateral', title: 'The collateral', scene: COLLATERAL_VAULT, line: 'Every market holds enough to pay its winners.',
     body: [
       'Each market holds its own collateral: reserve funding first, then the cost of every purchase. The realm refuses any purchase after which the larger side could not be paid in full.',
       'In Markets v2, outstanding payouts and Void refunds stay reserved. After finalization, surplus can go only to the treasury fixed at listing.',
@@ -108,20 +110,20 @@ const CHAPTERS: Chapter[] = [
     formula: ['max(Yes shares, No shares) ≤ collateral   (all in ugnot)'],
   },
   {
-    id: 'result', title: 'The result', scene: ORACLE_RESULT,
+    id: 'result', title: 'The result', scene: ORACLE_RESULT, line: 'Only the market’s own oracle reports it.',
     body: [
       'Each market names its oracle at listing. For Markets v1, the oracle records the final result. For Markets v2, the oracle proposes an outcome with the full source binding and an evidence hash. Trading stops at the proposal.',
       'The guardian can cancel a v2 proposal within 24 hours. After the window, anyone can finalize it. Claims open once the result is final.',
     ],
   },
   {
-    id: 'claim', title: 'The claim', scene: CLAIM_PAYOUT,
+    id: 'claim', title: 'The claim', scene: CLAIM_PAYOUT, line: 'A winning share pays 1 GNOT to your address.',
     body: [
       'When a market is final, winning positions show Claim in Portfolio. Each winning share pays 1 GNOT from that market’s collateral, straight to your address. A losing position closes with zero, and a second claim is refused.',
     ],
   },
   {
-    id: 'testnet', title: 'Test GNOT', scene: UNITS_SPLIT,
+    id: 'testnet', title: 'Test GNOT', scene: UNITS_SPLIT, line: 'Real transactions with free test money. No selling yet.',
     body: [
       `Every trade is a real transaction on ${CHAIN.chainName}, signed in Adena and checked by the contract. It is paid with test GNOT, which is free from the faucet and has no market value.`,
       'There is no selling yet: a position is held until its market is final.',
@@ -130,15 +132,13 @@ const CHAPTERS: Chapter[] = [
 ];
 
 export default function HowPage() {
+  const compact = useCompact();
   return (
     <div className="how-page">
       <section className="doc-hero" aria-labelledby="how-title">
         <h1 id="how-title" className="display">A share pays 1 GNOT if it’s right.</h1>
-        <p className="lede">Everything else on 67 follows from that sentence: what a price means, why every market holds collateral, and when you get paid.</p>
         <div className="doc-hero-aside">
           <Scene scene={SHARE_PAYS} />
-          <p>Seven short chapters and one calculator.</p>
-          <a className="text-link" href="#/contract">Read the contract instead</a>
         </div>
       </section>
       <Workbench />
@@ -147,18 +147,22 @@ export default function HowPage() {
           <h2 id={`chapter-${chapter.id}`} className="chapter-title">{chapter.title}</h2>
           <div className="chapter-scene"><Scene scene={chapter.scene} /></div>
           <div className="chapter-body">
-            {chapter.body.map((text, index) => <p key={index}>{text}</p>)}
-            {chapter.formula && <p className="formula" aria-label="Formula">{chapter.formula.map(line => <span key={line}>{line}</span>)}</p>}
+            <p className="chapter-line">{chapter.line}</p>
+            <details className="identifiers chapter-more">
+              <summary>The details<span className="sr-only">: {chapter.title}</span></summary>
+              {chapter.body.map((text, index) => <p key={index}>{text}</p>)}
+              {chapter.formula && <p className="formula" aria-label="Formula">{chapter.formula.map(line => <span key={line}>{line}</span>)}</p>}
+            </details>
           </div>
         </section>
       ))}
-      <section className="chapter" aria-labelledby="chapter-next">
-        <h2 id="chapter-next" className="chapter-title">Next</h2>
-        <div className="chapter-body">
-          <p>Open a market, review a ticket, and decide with the exact numbers in front of you.</p>
-          <p><a className="button primary" href="#/markets">Open markets</a></p>
-        </div>
-      </section>
+      <Parties />
+      <div className="how-end">
+        <a className="button primary" href="#/markets">Open markets</a>
+        <a className="text-link" href="/entry.html">How to check it</a>
+        {/* The phone app has no footer, so the guide carries its one notice. */}
+        {compact && <p>Independent project, not affiliated with Polymarket or Gno.land. Test GNOT has no value.</p>}
+      </div>
     </div>
   );
 }

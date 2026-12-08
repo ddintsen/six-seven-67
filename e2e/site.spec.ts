@@ -77,24 +77,17 @@ test('the header stays above the home scene and its links stay clickable', async
   await expect(page).toHaveURL(/#\/how$/);
 });
 
-test('who does what reads the operator and oracle from the realm', async ({ page }) => {
+test('who does what lives in the guide, names every party and shows no address', async ({ page }) => {
   const chain = new MockChain();
-  chain.market('fed-hike-2026').finalized = true;
-  chain.market('fed-hike-2026').winner = 'No';
   await chain.install(page);
-  await page.goto('/#/');
+  await page.goto('/#/how');
   const section = page.getByRole('region', { name: 'Who does what' });
   await expect(section.getByRole('img', { name: /The operator publishes quotes, the oracle reports outcomes/ })).toBeVisible();
-  await expect(section.getByText(/g1z86x…uw9q, last quote/)).toBeVisible({ timeout: 15000 });
-  await expect(section.getByText('g1jg8m…sqf5, 1 of 4 final')).toBeVisible({ timeout: 15000 });
-});
-
-test('who does what says plainly when the realm is not live', async ({ page }) => {
-  const chain = new MockChain();
-  chain.deployed = false;
-  await chain.install(page);
+  await expect(section).not.toContainText(/g1[a-z0-9]{3}…/);
+  await expect(page.getByRole('link', { name: 'How to check it', exact: true })).toHaveAttribute('href', '/entry.html');
   await page.goto('/#/');
-  await expect(page.getByRole('region', { name: 'Who does what' }).getByText('The operator and the oracle start with the realm on Onyx testnet.')).toBeVisible();
+  await expect(page.locator('.hero')).toBeVisible();
+  await expect(page.locator('.parties, pre.code')).toHaveCount(0);
 });
 
 test('story pictures are decorative, build once on scroll and stay still under reduced motion', async ({ browser }) => {
@@ -157,7 +150,6 @@ test('decorative motion is finite: one pass per visit, done within five seconds'
   expect(signals.length).toBeGreaterThan(0);
   for (const t of signals) { expect(t.count).toBe('1'); expect(t.end).toBeLessThanOrEqual(5); }
 
-  await page.goto('/#/');
   const parties = page.locator('.parties');
   await expect(async () => {
     await parties.scrollIntoViewIfNeeded();
