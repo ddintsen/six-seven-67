@@ -197,8 +197,9 @@ test('the landing keeps the price readable without WebGL and on a phone', async 
   await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
   await open(page, chain, '/');
   await expect(page.locator('.scale-stage')).toHaveClass(/is-flat/);
-  await expect(page.locator('.scale-still')).toBeVisible();
-  expect(await page.locator('.scale-still').evaluate(node => getComputedStyle(node).backgroundImage)).toContain('scale-still');
+  // Without a GPU the hundred blocks are drawn flat, and still show the price.
+  await expect(page.locator('.blocks-flat span')).toHaveCount(100);
+  await expect(page.locator('.blocks-flat span.yes')).toHaveCount(42);
   await expect(page.locator('.hero-side.yes')).toContainText(/42%\s*at 0\.42/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await context.close();
