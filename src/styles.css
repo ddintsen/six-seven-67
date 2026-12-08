@@ -1310,5 +1310,3 @@ a.activity-time { text-decoration: underline; text-underline-offset: 3px; }
 .wall-host { position: absolute; z-index: -1; inset: 0; }
 .wall-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 500ms var(--ease); }
 .closer.is-walled .wall-canvas { opacity: 1; }
-/* One even dim layer over the whole wall, so the words read without shadows. */
-.wall-host::after { content: ''; position: absolute; inset: 0; background: rgba(7, 11, 10, .44); }

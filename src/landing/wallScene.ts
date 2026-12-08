@@ -13,7 +13,8 @@ export interface WallHandle {
   dispose(): void;
 }
 
-const TONES = { yes: ['#04412A', '#0F8050', '#57C995'], no: ['#141F6E', '#2D47B6', '#8DA2F2'] } as const;
+// Deep, saturated glass: bright edges, dark faces, so white words read on it.
+const TONES = { yes: ['#011A10', '#056B40', '#35D393'], no: ['#050A38', '#1B30A8', '#6F8CFF'] } as const;
 // A steady pseudo-random number per block, so the wall is the same every visit.
 const noise = (x: number, y: number) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); };
 
@@ -74,9 +75,9 @@ export function mountWall(container: HTMLElement, onReady: () => void): WallHand
         const x = (col - (cols - 1) / 2) * size;
         const y = ((rows - 1) / 2 - row) * size;
         // The middle lies back, where the words are; the edges stand out.
-        const out = Math.min(1, Math.hypot(x / (width * 0.5), y / (height * 0.62)));
+        const out = Math.min(1, width < 700 ? Math.abs(y) / (height * 0.5) : Math.hypot(x / (width * 0.5), y / (height * 0.62)));
         blocks.push({ x, y, z: (noise(col, row) * 2.1 * out * out + out * 0.35 - 1.1) * size, lift: 0 });
-        const shade = 0.6 + out * 0.34 + (noise(row, col) - 0.4) * 0.5 * (0.4 + out);
+        const shade = 0.34 + out * out * 0.74 + (noise(row, col) - 0.4) * 0.45 * out;
         TONES[col < seam ? 'yes' : 'no'].forEach((hex, c) => { color.set(hex).multiplyScalar(shade); colors[c].setXYZ(i, color.r, color.g, color.b); });
       }
     }
