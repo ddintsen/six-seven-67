@@ -1,3 +1,15 @@
+# Direction V8: the blocks are the interface (8 December 2026)
+
+Owner, verbatim: «надо делать как то интереснее посмотри современные интерфейсы просто на них накладывай наш дизайн стиль но чтобы прям вау был от эвордс а не просто шаблонный сайт и так же 67».
+
+References: Igloo Inc (Awwwards Site of the Year 2024) and Messenger, both by abeto: the 3D object is the thing you operate, type sits around it, one material, finite motion.
+
+**Decision.** 100 glass blocks are the market, one per percent: emerald is Yes, cobalt is No, so the price can be counted. Pressing a block says what you think the chance is (at or above the price buys Yes, below it No); the side buttons add a preview stake; a range does the same from the keyboard. On scroll the same blocks rebuild through the four calls while the text scrolls beside them. Without hardware WebGL they are a flat grid. Rendered on demand; reduced motion shows the final state.
+
+**Closing wall.** Cubes split into Yes and No along a stepped seam; the pointer lifts them. Owner: «может фон сделать тоже как в стиле кубика», then «тени с букв убери … тени не люблю грязнят интерфейс», then «или кубики более контрастные чтобы белый читался». Standing rule: no text shadows and no dimming layer for readability. Make the surface under the type deep enough instead (cubes run from deep behind the words to bright at the edges).
+
+This replaces V7's hero and closing field; V7's wall of markets, split lead market and market page stay.
+
 # Direction V7: take a side (8 December 2026)
 
 Owner, verbatim: «можешь доработать 67 и трейд виндоу чтобы они были уровня евордс как метамаск и подобные вау сервисы как мы сделали бакед и баунти ваульт интересно и круто вот хотелось достичь такого уровня». V7 supersedes V6 on the home hero, market surfaces and corner radius; V6's colour roles, type (Handjet and IBM Plex), mark and dark-only rule stay.

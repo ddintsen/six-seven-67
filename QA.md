@@ -19,6 +19,15 @@ Environment: Linux x64 cloud workspace; Node 22.22; npm 10.9; Playwright 1.64 wi
 | axe-core (WCAG 2.0/2.1/2.2 A and AA tags) | No violations on home, markets, market, portfolio, how it works and contract, both venues, at 390 and 1440 (the scrollable code excerpt was made keyboard-focusable after the first run flagged it). |
 | Contrast on the real colours | Every text pair at least 4.5:1: ink on ground 16.5, muted on ground 7.7 and on hover 5.8, Yes on its tint 8.6, No on its tint 7.4, white on selected Yes 5.2 and No 6.4, ground on flint 16.5, caution 9.3, alert 7.2, code comments 4.6. Menu notes were moved from the quiet tone (4.4) to muted. |
 
+## The redesign, V7 and V8 (December 8, 2026, Windows device)
+
+- **Tests** on `7e1b7c3`: typecheck, 94 unit tests, 54 browser tests passed and 1 skipped (the local-chain one).
+- **axe**: 0 violations on home, markets, an open and a final match at 1440 and 390 (run on `0c822e1`, before the closing wall's colours changed).
+- **Looked at**: 1440, 820, 390, 375 and 320 px; no console errors or horizontal overflow.
+- **Live, deployment 25**: eight routes at 1440 and 390 with no errors or overflow; pressing a side on the home page opens the ticket with that amount; the status page reads.
+- **Found live, deployment 24**: the two market list queries (159 KB and 277 KB, normally 2 to 6 s) ran past the 10 s limit under load and the page said "Markets could not be read". The limit itself predates the redesign. The page's read now allows 18 s, below its 20 s poll.
+- **Not verified**: a real phone, Safari, Firefox, a screen reader, 200% zoom, a real Adena signature on this build, frame rate on a weak GPU.
+
 ## The status page under throttling, and the first payout (November 29–30, 2026, Windows device)
 
 | Check | Observed result |
