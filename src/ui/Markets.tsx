@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import EmptyState from './EmptyState';
 import { PLOT_WAITING } from '../brand/scenes';
@@ -12,6 +13,7 @@ import { QuoteFreshness } from './QuoteFreshness';
 import { PriceChart } from './Chart';
 import Catalogue from './Catalogue';
 import { MarketThumb } from './MarketThumb';
+import { seamOf } from './Board';
 import { useMarketImages } from '../live/images';
 import { usePolymarketHistory } from '../live/history';
 import { formatClock, formatDay, formatPrice } from './format';
@@ -148,28 +150,32 @@ export default function Markets({ markets, load, chain, query, category, onCateg
     body = <>
       {lead ? (
         <section className="lead" aria-labelledby="lead-question">
-          <div className="lead-copy">
+          {/* Two fields meeting at the live Yes price: the same picture as the home page. */}
+          <div className="lead-field" style={{ '--at': `${seamOf(lead.yesPrice)}%` } as CSSProperties}>
             <div className="lead-title">
               <MarketThumb src={imageOf(lead.chain.conditionId)} size="lead" />
               <a href={`#/market/${lead.id}`} data-market-id={lead.id} className="question-link">
                 <h2 id="lead-question" className="lead-question" style={{ viewTransitionName: `question-${lead.id}` }}>{lead.question}</h2>
               </a>
             </div>
-            <dl className="lead-facts">
-              <div><dt>Trading closes</dt><dd>{formatDay(lead.closesAt)}</dd></div>
-              {lead.stats && <div><dt>Volume</dt><dd>{lead.stats.volume} GNOT</dd></div>}
-              {lead.stats && <div><dt>Trades</dt><dd>{lead.stats.trades}</dd></div>}
-            </dl>
-            <OutcomeLinks market={lead} size="lead" />
+            <div className="lead-figures">
+              <p><span className="lead-side">{lead.chain.labels.Yes}</span><span className="quote-number">{Math.round(lead.yesPrice * 100)}<span>%</span></span></p>
+              <p><span className="lead-side">{lead.chain.labels.No}</span><span className="quote-number">{100 - Math.round(lead.yesPrice * 100)}<span>%</span></span></p>
+            </div>
+            <div className="lead-foot">
+              <OutcomeLinks market={lead} size="lead" />
+              <dl className="lead-facts">
+                <div><dt>Trading closes</dt><dd>{formatDay(lead.closesAt)}</dd></div>
+                {lead.stats && <div><dt>Volume</dt><dd>{lead.stats.volume} GNOT</dd></div>}
+                {lead.stats && <div><dt>Trades</dt><dd>{lead.stats.trades}</dd></div>}
+              </dl>
+            </div>
           </div>
           <div className="lead-quote">
-            <div className="quote-figure">
-              <p className="quote-number">{Math.round(lead.yesPrice * 100)}<span>%</span></p>
-              <div>
-                <p className="quote-label">{lead.chain.labels.Yes} price</p>
-                <p className="quote-sub">{formatPrice(lead.yesPrice)} {lead.unit} per share{change !== 0 && <>, {change > 0 ? 'up' : 'down'} {Math.abs(change)} {Math.abs(change) === 1 ? 'point' : 'points'} since listing</>}</p>
-                <QuoteFreshness market={lead} />
-              </div>
+            <div>
+              <p className="quote-label">{lead.chain.labels.Yes} price</p>
+              <p className="quote-sub">{formatPrice(lead.yesPrice)} {lead.unit} per share{change !== 0 && <>, {change > 0 ? 'up' : 'down'} {Math.abs(change)} {Math.abs(change) === 1 ? 'point' : 'points'} since listing</>}</p>
+              <QuoteFreshness market={lead} />
             </div>
             <PriceChart question={lead.question} points={lead.history} unit={lead.unit} until={chain?.blockTime} reference={leadReference} compact />
           </div>

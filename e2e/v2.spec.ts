@@ -84,7 +84,7 @@ test('with no v2 market open, the list says so and features nothing stale', asyn
   await expect(page.getByRole('article').filter({ hasText: 'Will the quote expire?' }).getByText('Quote unavailable', { exact: true })).toBeVisible();
   await page.goto('/#/');
   await expect(page.getByText('No market is open for trading right now', { exact: true })).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByRole('heading', { name: 'Open on Onyx testnet' })).toHaveCount(0);
+  await expect(page.getByRole('list', { name: 'Open markets and latest results' })).toHaveCount(0);
 });
 
 test('paused, expired, proposed and void markets explain themselves, and a void position is refunded with its fee', async ({ page }) => {

@@ -117,7 +117,10 @@ export default function Hero({ markets, load }: Props) {
         disabled={!market} onClick={() => take(side)} onPointerEnter={event => { if (event.pointerType === 'mouse') handle.current?.nudge(side); }}>
         <span className="side-name">{label}</span>
         <span className="side-price">
-          {market ? <><strong>{side === 'Yes' ? Math.round(yes * 100) : 100 - Math.round(yes * 100)}%</strong><span>{won ? 'won, last at ' : 'at '}{formatPrice(priceOf(market, side))}</span></> : <strong>&nbsp;</strong>}
+          {/* A settled market states the result, not a chance. */}
+          {settled ? <><strong>{won ? 'Won' : 'Lost'}</strong><span>last at {formatPrice(priceOf(settled, side))}</span></>
+            : market ? <><strong>{side === 'Yes' ? Math.round(yes * 100) : 100 - Math.round(yes * 100)}%</strong><span>at {formatPrice(priceOf(market, side))}</span></>
+              : <strong>&nbsp;</strong>}
         </span>
         <Plus />
         <span className="sr-only">, put a share on the scale</span>
