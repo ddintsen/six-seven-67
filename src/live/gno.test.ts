@@ -204,3 +204,18 @@ test('a v2 market reads into the shared shape with its fee, limits, quote expiry
   const positions = parsePositions([{ marketId: 'senate-2026', position: { yesMicroShares: '1', noMicroShares: '0', spentUgnot: '1', feeUgnot: '1' } }], 'gno.land/r/x/v2', 2);
   assert.deepEqual(positions[0], { realm: 'gno.land/r/x/v2', marketId: 'senate-2026', yesMicroShares: 1n, noMicroShares: 0n, spentUgnot: 1n, feeUgnot: 1n, claimed: false, paidUgnot: 0n });
 });
+
+test('a market list read waits as long as its caller asks', async () => {
+  const original = globalThis.fetch;
+  const answer = rpcFetch(() => goQuote(JSON.stringify([marketJson()]))) as typeof fetch;
+  try {
+    globalThis.fetch = ((input, init) => new Promise((resolve, reject) => {
+      const timer = setTimeout(() => resolve(answer(input, init)), 40);
+      init?.signal?.addEventListener('abort', () => { clearTimeout(timer); reject(new Error('aborted')); });
+    })) as typeof fetch;
+    await assert.rejects(fetchMarkets('https://rpc.test', realm, undefined, 1, 5), (error: ChainError) => error.code === 'RPC_TIMEOUT');
+    assert.equal((await fetchMarkets('https://rpc.test', realm, undefined, 1, 2_000)).length, 1);
+  } finally {
+    globalThis.fetch = original;
+  }
+});

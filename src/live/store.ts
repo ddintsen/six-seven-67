@@ -31,10 +31,14 @@ function failure<T>(error: unknown, previous: Load<T>): Load<T> {
   return { status: 'error', code, message, data, observedAt };
 }
 
+// The market lists are large (v2's grows with every listing) and Onyx can take
+// more than the default 10 s under load. Stays below POLL_MS, so reads never overlap.
+const LIST_TIMEOUT_MS = 18_000;
+
 // Markets from every realm. v1 must answer; a v2 realm that is configured but
 // not deployed yet adds nothing, and any other v2 failure fails the read.
 export async function fetchAllMarkets(signal?: AbortSignal): Promise<ChainMarket[]> {
-  const lists = await Promise.all(REALMS.map(r => fetchMarkets(CHAIN.rpcUrl, r.path, signal, r.version).catch(error => {
+  const lists = await Promise.all(REALMS.map(r => fetchMarkets(CHAIN.rpcUrl, r.path, signal, r.version, LIST_TIMEOUT_MS).catch(error => {
     if (r.version === 2 && error instanceof ChainError && error.code === 'REALM_NOT_FOUND') return [];
     throw error;
   })));
