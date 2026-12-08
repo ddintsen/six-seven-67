@@ -11,6 +11,8 @@ import { canTrade } from '../view';
 import type { MarketView } from '../view';
 import { formatDayTime, formatPrice } from './format';
 import { explainFailure } from '../live/failures';
+import CopyLink from './CopyLink';
+import { useCannotSign } from './compact';
 
 // costUgnot is the price of the shares; feeUgnot the v2 service fee (0 in v1); the buyer sends both.
 interface Review { outcome: Outcome; pricePpm: bigint; quoteVersion: number; microShares: bigint; costUgnot: bigint; feeUgnot: bigint }
@@ -42,6 +44,7 @@ interface Props { market: MarketView; initialAmount?: string | null; outcome: Ou
 
 export default function TestnetTicket({ market, initialAmount, outcome, onOutcome, onOpenWallet }: Props) {
   const wallet = useAdenaWallet();
+  const cannotSign = useCannotSign(wallet);
   const chain = market.chain!;
   const [amount, setAmount] = useState(initialAmount || '1');
   const [validation, setValidation] = useState('');
@@ -226,7 +229,14 @@ export default function TestnetTicket({ market, initialAmount, outcome, onOutcom
   }
 
   let action;
-  if (!connected) action = <button ref={reviewButton} type="submit" className="button primary block">Connect Adena</button>;
+  if (cannotSign) {
+    // Never a button that cannot finish: say why, and hand this exact trade to a computer.
+    const asked = /^[0-9]{1,6}([.][0-9]{1,6})?$/.test(amount) ? `&amount=${amount}` : '';
+    action = <>
+      <p className="cannot-sign">Buying needs Adena, a Chrome extension on a computer. Nothing can be signed on this device.</p>
+      <CopyLink className="button primary block" url={`${window.location.origin}/#/market/${encodeURIComponent(chain.id)}?outcome=${outcome}${asked}`} />
+    </>;
+  } else if (!connected) action = <button ref={reviewButton} type="submit" className="button primary block">Connect Adena</button>;
   else if (!onNetwork) action = <button type="button" className="button primary block" disabled={switching === 'busy'} onClick={switchNetwork}>{switching === 'busy' ? 'Approve in Adena…' : `Switch to ${CHAIN.chainName}`}</button>;
   else action = <button ref={reviewButton} type="submit" className={`button primary block${outcome === 'No' ? ' side-no' : ''}`} disabled={Boolean(blocked) || busy}>Review trade</button>;
 
@@ -256,7 +266,8 @@ export default function TestnetTicket({ market, initialAmount, outcome, onOutcom
           </div>
         </div>
         <p id="trade-amount-help" className="field-help">
-          {!connected ? 'Connect Adena to trade with test GNOT.'
+          {cannotSign ? 'The numbers below are a preview at the current price.'
+            : !connected ? 'Connect Adena to trade with test GNOT.'
             : !onNetwork ? `Adena is on ${wallet.network.networkName || wallet.network.chainId}. Switch it to ${CHAIN.chainName} to trade here.`
               : <>Balance {formatUgnot(balance)} GNOT. Market capacity on {name(outcome)}: {formatUgnot(limit.costUgnot, 2)} GNOT.</>}
         </p>

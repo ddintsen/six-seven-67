@@ -145,16 +145,20 @@ test('a finalized winning position is claimed once and the payout is recorded', 
   await expect(page.getByText('Claimed', { exact: true }).locator('..').getByRole('definition')).toHaveText('2.00 GNOT');
 });
 
-test('on a phone the trade bar selects an outcome and hands over to the ticket', async ({ page }) => {
+test('on a phone the trade bar raises the ticket with that outcome', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const chain = new MockChain();
   await open(page, chain, '/#/market/btc-vs-gold-2026');
   const bar = page.locator('.trade-bar');
   await expect(bar).toBeVisible();
+  await expect(ticket(page)).toBeHidden();
   await bar.getByRole('button', { name: 'Buy No 0.58', exact: true }).click();
+  await expect(dialog(page, 'Buy')).toBeVisible();
   await expect(ticket(page).getByRole('radio', { name: 'No 0.58', exact: true })).toBeChecked();
-  await expect(ticket(page).getByLabel('Amount', { exact: true })).toBeFocused();
   await expect(bar).toHaveClass(/is-hidden/);
+  await page.keyboard.press('Escape');
+  await expect(ticket(page)).toBeHidden();
+  await expect(bar).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 

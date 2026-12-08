@@ -12,6 +12,8 @@ import { PriceChart } from './Chart';
 import { QuoteFreshness } from './QuoteFreshness';
 import { MarketThumb } from './MarketThumb';
 import { seamOf } from './Board';
+import { useCompact } from './compact';
+import { isolate, openLayer } from './layers';
 import { useMarketImages } from '../live/images';
 import { usePolymarketHistory } from '../live/history';
 import { formatDayTime, formatPrice, relativeTime, shortAddress } from './format';
@@ -113,6 +115,12 @@ export default function MarketPage({ market, backHref, initialOutcome, initialAm
   const ticketRef = useRef<HTMLDivElement>(null);
   const history = market.history;
   const tradable = canTrade(market);
+  // On a phone the ticket is a sheet raised by the two buy buttons.
+  const compact = useCompact();
+  const sheetMode = compact && tradable;
+  const [sheet, setSheet] = useState(false);
+  const sheetOpen = sheetMode && sheet;
+  const barHidden = compact ? sheetOpen : ticketVisible;
   const quote = Math.round(market.yesPrice * 100);
   const chainMarket = market.chain;
   const imageOf = useMarketImages([market.chain.conditionId]);
@@ -148,13 +156,34 @@ export default function MarketPage({ market, backHref, initialOutcome, initialAm
   // Arriving with an amount means the visitor is mid-purchase: on stacked
   // layouts the ticket sits under the chart, so bring it into view.
   useEffect(() => {
-    if (!initialAmount || window.matchMedia('(min-width: 1024px)').matches) return;
+    if (!initialAmount) return;
+    if (window.matchMedia('(min-width: 1024px)').matches) return;
+    setSheet(true);
     const timer = window.setTimeout(() => ticketRef.current?.scrollIntoView({ block: 'start', behavior: 'instant' }), 60);
     return () => window.clearTimeout(timer);
   }, []);
 
+  useEffect(() => { if (!sheetMode) setSheet(false); }, [sheetMode]);
+  useEffect(() => {
+    const node = ticketRef.current;
+    if (!sheetOpen || !node) return;
+    const opener = document.activeElement as HTMLElement | null;
+    const release = openLayer(node, () => { setSheet(false); return true; });
+    const restore = isolate(node);
+    node.querySelector<HTMLElement>('#trade-heading')?.focus({ preventScroll: true });
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape' && !document.querySelector('dialog[open]')) setSheet(false); };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      restore();
+      release();
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
+    };
+  }, [sheetOpen]);
+
   function chooseFromBar(next: Outcome) {
     setOutcome(next);
+    if (sheetMode) { setSheet(true); return; }
     const node = ticketRef.current;
     if (!node) return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -220,8 +249,12 @@ export default function MarketPage({ market, backHref, initialOutcome, initialAm
             </p>
           </section>
 
-          <div ref={ticketRef} className="ticket-slot">
-            <TestnetTicket key={market.id} market={market} initialAmount={initialAmount} outcome={outcome} onOutcome={setOutcome} live={live} onOpenWallet={onOpenWallet} />
+          <div ref={ticketRef} className={`ticket-slot${sheetMode ? ' in-sheet' : ''}${sheetOpen ? ' is-sheet' : ''}`}>
+            {sheetOpen && <div className="sheet-scrim" aria-hidden="true" onClick={() => setSheet(false)} />}
+            <div className="sheet-body" role={sheetMode ? 'dialog' : undefined} aria-modal={sheetMode || undefined} aria-label={sheetMode ? 'Buy' : undefined}>
+              {sheetMode && <button type="button" className="sheet-close" onClick={() => setSheet(false)}>Close</button>}
+              <TestnetTicket key={market.id} market={market} initialAmount={initialAmount} outcome={outcome} onOutcome={setOutcome} live={live} onOpenWallet={onOpenWallet} />
+            </div>
           </div>
 
           <Rules text={market.rules} />
@@ -242,9 +275,9 @@ export default function MarketPage({ market, backHref, initialOutcome, initialAm
       </div>
 
       {tradable && (
-        <div className={`trade-bar${ticketVisible ? ' is-hidden' : ''}`} aria-hidden={ticketVisible}>
-          <button type="button" className="outcome-link yes" tabIndex={ticketVisible ? -1 : 0} onClick={() => chooseFromBar('Yes')}><span>Buy {name('Yes')}</span><strong>{formatPrice(priceOf(market, 'Yes'))}</strong></button>
-          <button type="button" className="outcome-link no" tabIndex={ticketVisible ? -1 : 0} onClick={() => chooseFromBar('No')}><span>Buy {name('No')}</span><strong>{formatPrice(priceOf(market, 'No'))}</strong></button>
+        <div className={`trade-bar${barHidden ? ' is-hidden' : ''}`} aria-hidden={barHidden}>
+          <button type="button" className="outcome-link yes" tabIndex={barHidden ? -1 : 0} onClick={() => chooseFromBar('Yes')}><span>Buy {name('Yes')}</span><strong>{formatPrice(priceOf(market, 'Yes'))}</strong></button>
+          <button type="button" className="outcome-link no" tabIndex={barHidden ? -1 : 0} onClick={() => chooseFromBar('No')}><span>Buy {name('No')}</span><strong>{formatPrice(priceOf(market, 'No'))}</strong></button>
         </div>
       )}
     </div>

@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
+import { useCompact } from '../ui/compact';
 import type { CSSProperties } from 'react';
 import { CHAIN } from '../live/config';
 import type { ChainStatus } from '../live/gno';
@@ -157,13 +158,16 @@ export default function Landing({ markets, load, chain }: Props) {
   const { open, settled, finals } = boardMarkets(markets ?? []);
   const shown = [...open, ...settled].slice(0, 6);
   const last = markets ? lastSettled(markets) : undefined;
+  // On a phone home is one screen, the market itself; the rest of the story lives under Guide.
+  const compact = useCompact();
 
   return (
     <div className="landing">
       <Hero markets={markets} load={load}>
-        <Story latest={last ? `${last.chain.labels[last.finalOutcome!]} won, ${last.question}` : null} />
+        {!compact && <Story latest={last ? `${last.chain.labels[last.finalOutcome!]} won, ${last.question}` : null} />}
       </Hero>
 
+      {!compact && <>
       {shown.length > 0 && (
         <section className="landing-markets landing-board" aria-labelledby="landing-markets-title">
           <div className="section-head">
@@ -191,6 +195,7 @@ export default function Landing({ markets, load, chain }: Props) {
       </section>
 
       <Closer />
+      </>}
     </div>
   );
 }

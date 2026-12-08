@@ -40,22 +40,18 @@ test('an undeployed realm is reported on the contract page', async ({ page }) =>
   await expect(page.getByText('Not deployed yet')).toBeVisible();
 });
 
-test('the phone menu opens as a sheet, navigates and closes', async ({ browser }) => {
+test('on a phone the tab bar is the navigation', async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   await page.goto('/#/');
   const banner = page.getByRole('banner');
   await expect(banner.getByRole('navigation', { name: 'Main navigation' })).toBeHidden();
-  await banner.getByRole('button', { name: 'Menu', exact: true }).click();
-  const sheet = page.getByRole('dialog', { name: 'Menu' });
-  await expect(sheet).toBeVisible();
-  await expect(sheet.getByText('Every trade is a real transaction on Onyx testnet, paid in test GNOT through Adena.')).toBeVisible();
-  await sheet.getByRole('link', { name: /How it works/ }).click();
+  await expect(banner.getByRole('button', { name: 'Menu', exact: true })).toBeHidden();
+  const tabs = page.getByRole('navigation', { name: 'App', exact: true });
+  await expect(tabs.getByRole('link')).toHaveText(['Take a side', 'Markets', 'Portfolio', 'Guide']);
+  await tabs.getByRole('link', { name: 'Guide', exact: true }).click();
   await expect(page).toHaveURL(/#\/how$/);
-  await expect(sheet).toBeHidden();
-  await banner.getByRole('button', { name: 'Menu', exact: true }).click();
-  await page.keyboard.press('Escape');
-  await expect(sheet).toBeHidden();
+  await expect(page.getByRole('navigation', { name: 'Guide', exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await context.close();
 });
@@ -125,16 +121,17 @@ test('story pictures are decorative, build once on scroll and stay still under r
   await still.close();
 });
 
-test('the first screen holds the headline and Open markets on phones and tablets', async ({ browser }) => {
+test('the first screen holds the market and its one action on phones and tablets', async ({ browser }) => {
   test.setTimeout(90_000);
-  for (const viewport of [{ width: 375, height: 667 }, { width: 390, height: 844 }, { width: 900, height: 1000 }]) {
+  for (const viewport of [{ width: 360, height: 740 }, { width: 390, height: 844 }, { width: 768, height: 1024 }]) {
     const context = await browser.newContext({ viewport });
     const page = await context.newPage();
     await page.goto('/#/');
-    const action = page.getByRole('link', { name: 'Open markets' }).first();
+    const action = page.locator('.hero-actions .button');
     await expect(action).toBeVisible();
     const box = await action.boundingBox();
-    expect(box && box.y + box.height).toBeLessThanOrEqual(viewport.height - 16);
+    // Above the 64px tab bar, so a thumb reaches it without scrolling.
+    expect(box && box.y + box.height).toBeLessThanOrEqual(viewport.height - 64);
     await context.close();
   }
 });

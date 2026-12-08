@@ -8,10 +8,13 @@ import type { PointerEvent, ReactNode } from 'react';
 import { CHAIN } from '../live/config';
 import type { ChainMarket } from '../live/gno';
 import { feeUgnot, formatUgnot, maxPurchase, outcomePricePpm, quoteCost } from '../live/gno';
+import { refreshMarkets } from '../live/store';
 import type { Load } from '../live/store';
 import { canTrade, priceOf } from '../view';
 import type { MarketView } from '../view';
 import { formatDayTime, formatPrice } from '../ui/format';
+import { useAdenaWallet } from '../adena';
+import { useCannotSign, useCompact } from '../ui/compact';
 import { canRun3D } from './gpu';
 import type { BlocksHandle, Box, Side } from './blocksScene';
 
@@ -63,6 +66,8 @@ function storyProgress(run: HTMLElement, stage: HTMLElement, slot: HTMLElement) 
 interface Props { markets: MarketView[] | null; load: Load<ChainMarket[]>; children: ReactNode }
 
 export default function Hero({ markets, load, children }: Props) {
+  const compact = useCompact();
+  const cannotSign = useCannotSign(useAdenaWallet());
   const open = (markets ?? []).filter(canTrade);
   const [selected, setSelected] = useState<string | null>(null);
   const live = open.find(item => item.id === selected) ?? open[0];
@@ -232,7 +237,7 @@ export default function Hero({ markets, load, children }: Props) {
           ) : (
             <div className="scale-caption"><p className="scale-venue">{load.status === 'error' ? 'Markets could not be read' : markets ? 'No market is open for trading right now' : `Reading ${CHAIN.chainName}`}</p></div>
           )}
-          <p className="hero-readout" aria-live="polite">
+          <p className={`hero-readout${mine ? '' : ' is-idle'}`} aria-live="polite">
             {!market ? 'A prediction exchange on Gno.land. A share that turns out right pays 1 GNOT.'
               : !mine ? <>A prediction exchange on Gno.land. {live ? 'Press a block to make your call, or take a side: a share that turns out right pays 1 GNOT.' : 'Take a side to see what a share would have paid.'}</>
                 : live ? <>
@@ -242,11 +247,14 @@ export default function Hero({ markets, load, children }: Props) {
                   : <><strong>{count}</strong> {one ? 'costs' : 'cost'} <strong>{formatUgnot(cost, 4)} GNOT</strong> and paid <strong>{market.finalOutcome === mine.side ? `${mine.shares} GNOT` : 'nothing'}</strong>.</>}
           </p>
           <div className="hero-actions">
+            {cannotSign && buyHref && fits && <p className="cannot-sign">Buying needs Adena, a Chrome extension on a computer.</p>}
             {buyHref && fits
-              ? <a className={`button primary${mine!.side === 'No' ? ' side-no' : ''}`} href={buyHref}>Review and buy</a>
-              : <a className="button primary" href="#/markets">Open markets</a>}
-            {buyHref && fits && <a className="text-link also-markets" href="#/markets">Open markets</a>}
-            {mine ? <button type="button" className="text-button" onClick={() => setStake(null)}>Clear</button> : <a className="text-link" href="#/how">How it works</a>}
+              ? <a className={`button primary${mine!.side === 'No' ? ' side-no' : ''}`} href={buyHref}>{cannotSign ? 'Review the trade' : 'Review and buy'}</a>
+              : compact && !market && load.status === 'error' ? <button type="button" className="button primary" onClick={() => void refreshMarkets()}>Try again</button>
+              : compact && market ? <a className="button primary" href={`#/market/${market.id}`}>Open this market</a>
+                : <a className="button primary" href="#/markets">Open markets</a>}
+            {!compact && buyHref && fits && <a className="text-link also-markets" href="#/markets">Open markets</a>}
+            {mine ? <button type="button" className="text-button" onClick={() => setStake(null)}>Clear</button> : !compact && <a className="text-link" href="#/how">How it works</a>}
           </div>
           {open.length > 1 && (
             <div className="scale-picker" role="group" aria-label="Weigh another question">

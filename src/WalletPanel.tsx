@@ -1,8 +1,11 @@
 import { useLayoutEffect, useRef } from 'react';
 import { adenaActions, useAdenaWallet } from './adena';
+import CopyLink from './ui/CopyLink';
+import { useCannotSign } from './ui/compact';
 
 export default function WalletPanel({ expectedChainId }: { expectedChainId?: string }) {
   const wallet = useAdenaWallet();
+  const cannotSign = useCannotSign(wallet);
   const requiresReload = wallet.status === 'error' && wallet.code === 'RELOAD_REQUIRED';
   const sectionRef = useRef<HTMLElement>(null);
   const primaryRef = useRef<HTMLButtonElement>(null);
@@ -50,6 +53,14 @@ export default function WalletPanel({ expectedChainId }: { expectedChainId?: str
       dialog?.removeEventListener('close', releaseClosedDialog);
     };
   }, [wallet]);
+
+  if (cannotSign) {
+    return <section ref={sectionRef} className="adena-wallet read-only" aria-labelledby="adena-title">
+      <h3 id="adena-title">Adena wallet</h3>
+      <p>Adena is a Chrome extension, so signing happens on a computer. Here you can read every market, price and rule.</p>
+      <div className="adena-actions"><CopyLink className="button primary" url={window.location.href} /></div>
+    </section>;
+  }
 
   return <section ref={sectionRef} className="adena-wallet" aria-labelledby="adena-title">
     <h3 id="adena-title">Adena wallet</h3>
