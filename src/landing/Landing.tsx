@@ -7,53 +7,14 @@ import type { ChainMarket } from '../live/gno';
 import { canTrade, priceOf } from '../view';
 import type { MarketView } from '../view';
 import { formatDay, formatPrice } from '../ui/format';
-import type { ScaleHandle } from './forestScene';
 import type { StoryHandle } from './storyScene';
 import Parties from './Parties';
+import Hero from './Hero';
 import { canRun3D } from './gpu';
 import { Scene } from '../brand/Scene';
 import type { SceneData } from '../brand/Scene';
 import { BUY_DROP, CLAIM_PAYOUT, ORACLE_RESULT, QUESTION_FROZEN } from '../brand/scenes';
 import { SOURCE_EXCERPT } from '../site/contractFacts';
-
-const SHORT: Record<string, string> = {
-  'btc-vs-gold-2026': 'Bitcoin vs gold', 'starship-reusable-2026': 'Starship', 'apple-new-line-2026': 'Apple', 'fed-hike-2026': 'Fed hike',
-  'bitcoin-150k': 'Bitcoin $150k', 'ethereum-5000': 'Ethereum $5k', 'gno-mainnet': 'Gno mainnet', 'fed-rate-cut': 'Fed cut', 'euro-digital': 'Digital euro',
-};
-const shortName = (market: MarketView) => SHORT[market.id] ?? market.question.split(' ').slice(0, 3).join(' ');
-
-function Stage({ yes }: { yes: number }) {
-  const host = useRef<HTMLDivElement>(null);
-  const handle = useRef<ScaleHandle | null>(null);
-  const yesRef = useRef(yes);
-  const [mode, setMode] = useState<'flat' | 'ready'>('flat');
-  yesRef.current = yes;
-
-  useEffect(() => {
-    let cancelled = false;
-    const node = host.current;
-    if (!node) return;
-    // Without a hardware GPU the still stays and three.js is never loaded.
-    if (!canRun3D()) return;
-    import('./forestScene').then(({ mountScale }) => {
-      if (cancelled || !host.current) return;
-      handle.current = mountScale(node, { yes: yesRef.current, onReady: () => setMode('ready'), onFallback: () => setMode('flat') });
-    }).catch(() => setMode('flat'));
-    return () => {
-      cancelled = true;
-      handle.current?.dispose();
-      handle.current = null;
-    };
-  }, []);
-
-  useEffect(() => { handle.current?.setYes(yes); }, [yes]);
-
-  return (
-    // Until the scene is ready, and on devices that cannot run it, the stage
-    // shows a still of the same forest with the balance at rest.
-    <div className={`scale-stage is-${mode}`} ref={host} />
-  );
-}
 
 // The four calls. Titles are broken by meaning, so each line can rise
 // through its own mask.
@@ -122,7 +83,7 @@ function Story() {
         handle.current = mountStory(host.current, { onReady: () => setMode('ready'), onFallback: () => setMode('flat') });
         update();
       }).catch(() => setMode('flat'));
-    }, { rootMargin: '600px 0px' });
+    }, { rootMargin: '0px 0px -80px 0px' });
     near.observe(node);
 
     // Each title rises once, as its panel comes into view.
@@ -224,46 +185,11 @@ interface Props {
 }
 
 export default function Landing({ markets, load, chain }: Props) {
-  // The balance weighs a live market; until the realm answers it stays level and says so.
   const open = (markets ?? []).filter(canTrade);
-  const [selected, setSelected] = useState<string | null>(null);
-  const market = open.find(item => item.id === selected) ?? open[0];
-  const yes = market ? priceOf(market, 'Yes') : 0.5;
 
   return (
     <div className="landing">
-      <section className="hero" aria-labelledby="hero-title">
-        <figure className="hero-scene" aria-hidden="true"><Stage yes={yes} /></figure>
-        <div className="hero-copy">
-          <h1 id="hero-title" className="hero-title display"><span className="yes-text">Six.</span><span className="no-text">Seven.</span>Take a side.</h1>
-          <p className="lede">A prediction exchange on Gno.land. Buy Yes or No on real questions with test GNOT. Every price, position and payout lives in one realm anyone can read.</p>
-          <div className="hero-actions">
-            <a className="button primary" href="#/markets">Open markets</a>
-            <a className="text-link" href="#/how">How it works</a>
-          </div>
-        </div>
-        <div className="hero-market">
-          {market ? (
-            <div className="scale-caption">
-              <a className="scale-question" href={`#/market/${market.id}`}>{market.question}</a>
-              <p className="scale-prices">
-                <span className="yes-text"><strong>{Math.round(yes * 100)}%</strong> {market.chain.labels.Yes} at {formatPrice(yes)}</span>
-                <span className="no-text"><strong>{Math.round((1 - yes) * 100)}%</strong> {market.chain.labels.No} at {formatPrice(priceOf(market, 'No'))}</span>
-              </p>
-              <p className="scale-venue">Live on {CHAIN.chainName}, weighed by the balance</p>
-            </div>
-          ) : (
-            <div className="scale-caption"><p className="scale-venue">{load.status === 'error' ? 'Markets could not be read' : markets ? 'No market is open for trading right now' : `Reading ${CHAIN.chainName}`}</p></div>
-          )}
-          {open.length > 1 && (
-            <div className="scale-picker" role="group" aria-label="Weigh another question">
-              {open.slice(0, 5).map(item => (
-                <button type="button" key={item.id} aria-pressed={item.id === market?.id} onClick={() => setSelected(item.id)}>{shortName(item)}</button>
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
+      <Hero markets={markets} load={load} />
 
       <Story />
 

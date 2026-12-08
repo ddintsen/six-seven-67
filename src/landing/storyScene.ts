@@ -83,6 +83,8 @@ export function mountStory(container: HTMLElement, options: { onFallback?: () =>
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  // Synchronous shader checks stall the page for seconds on first compile.
+  renderer.debug.checkShaderErrors = false;
   const canvas = renderer.domElement;
   canvas.setAttribute('aria-hidden', 'true');
   canvas.className = 'story-canvas';
