@@ -357,6 +357,18 @@ The owner reported the four-calls plot cut off and its text animating oddly on t
 
 Not checked in this round: the pinned scroll on real phones (iOS Safari address-bar resizing of `svh`), and the scene's frame rate on a real GPU.
 
+## V7 redesign, 8 December 2026 (deployment 22)
+
+| Check | Observed result |
+| --- | --- |
+| Typecheck, `npm test` | Passed; 93 tests. |
+| `npx playwright test` | 54 passed. The landing test now follows the stake into the ticket. |
+| axe (reduced motion) | No violations on home, markets, an open match and a final one at 1440 and 390. |
+| Screenshots, looked at | 320, 375, 390, 820, 1024, 1440, 1920: no horizontal overflow, no console errors. Nothing-open state on the stand-in chain. |
+| Live | Eight routes at 1440 and 390; stake to ticket; status page; robot guard and cron jobs. |
+
+Not seen: a real phone, Safari, Firefox, a screen reader, a real Adena signature (the ticket's review and signing code did not change).
+
 ## Not verified
 
 - Deployment and trading on the shared Onyx testnet: waiting for the owner's approval.

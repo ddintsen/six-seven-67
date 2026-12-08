@@ -1,3 +1,23 @@
+# Direction V7: take a side (8 December 2026)
+
+Owner, verbatim: «можешь доработать 67 и трейд виндоу чтобы они были уровня евордс как метамаск и подобные вау сервисы как мы сделали бакед и баунти ваульт интересно и круто вот хотелось достичь такого уровня». V7 supersedes V6 on the home hero, market surfaces and corner radius; V6's colour roles, type (Handjet and IBM Plex), mark and dark-only rule stay.
+
+**Studied (8 December, screenshots):** MetaMask.com (giant condensed type, one large object, saturated fields, a rail of live products with buy buttons), BountyVault preview (saturated field, two-line headline, one glossy 3D object, every coin a real bounty, "drag the wheel, pick a coin"), Backed checkpoint (the product object is the hero: real minted passes in a wheel). The old 67 hero was the opposite: a dim forest where the balance, the only idea, was small and murky.
+
+**Idea: the screen is the market.** The first screen is two fields, emerald Yes and cobalt No, that meet exactly where the live price is. A large glass balance stands on the seam with the price weighed in glass shares. You take a side by pressing it: your own share drops into that pan, the beam answers, and the panel says what you pay and what you get. "Buy in Adena" opens the real ticket with that amount filled in. So the signature interaction is the explanation of a prediction market: one cube, one share, pays 1 GNOT.
+
+**System: the split.** Every market is drawn the same way: emerald against cobalt, divided at the price (hero, lead market, rows, market page). It is the only data picture added; no new colours, badges or icons.
+
+**Composition.** Headline two lines at poster size behind the balance (type, then object, then controls); the two side buttons in their own fields; the question and your stake in one dark ticket between them. Phone: headline, balance, ticket, two side buttons, all on the first screen.
+
+**Honesty.** Prices, names, closing times and results come from the realm. With no market open, the scale uses the last settled one and says so. A dropped cube is a preview of a stake, never a trade: the panel says "preview" until Adena signs.
+
+**Corner radius:** one value, `--radius`, for panels, buttons, fields, chips and pictures.
+
+**Built (deployment 22).** Under the hero, a wall of real markets: an open one is split at its price, a settled one is flooded by its winner ("Patriots won"), and the seams move once when first seen. The lead market and the market page use the same two fields, with white side buttons on them. A closing field ("Which side are you on?") ends the home page. A settled market in the hero says Won or Lost, never a percentage. List rows stay quiet: the fields are for one market at a time or for cards, not for a table of eighty.
+
+---
+
 # Direction V6: glass blocks at night in a voxel forest
 
 October 11–12, owner directions: replace the palette because it read as Claude (tomato on cream), build the logo from cubes and make it part of the brand, invent a non-typical style (dark theme, glass cubes), make a full site. After a first draft with a giant glass 67 in the hero: "the crane was better, 67 is everywhere", "maybe a forest background like Gno.land, think, study references", "rework everything for us, just catch the general style". V6 supersedes V5 where they differ.
