@@ -4,9 +4,8 @@ import { CHAIN } from '../live/config';
 import type { ChainStatus } from '../live/gno';
 import type { Load } from '../live/store';
 import type { ChainMarket } from '../live/gno';
-import { canTrade, priceOf } from '../view';
 import type { MarketView } from '../view';
-import { formatDay, formatPrice } from '../ui/format';
+import { BoardWall, boardMarkets } from '../ui/Board';
 import type { StoryHandle } from './storyScene';
 import Parties from './Parties';
 import Hero from './Hero';
@@ -185,36 +184,27 @@ interface Props {
 }
 
 export default function Landing({ markets, load, chain }: Props) {
-  const open = (markets ?? []).filter(canTrade);
+  const { open, settled, finals } = boardMarkets(markets ?? []);
+  const shown = [...open, ...settled].slice(0, 6);
 
   return (
     <div className="landing">
       <Hero markets={markets} load={load} />
 
+      {shown.length > 0 && (
+        <section className="landing-markets landing-board" aria-labelledby="landing-markets-title">
+          <div className="section-head">
+            <h2 id="landing-markets-title">Markets on {CHAIN.chainName}</h2>
+            <p>{open.length > 0 ? `${open.length} open for trading` : 'None open right now'}{finals > 0 ? `, ${finals} settled on chain` : ''}.</p>
+            <a className="text-link" href="#/markets">All markets</a>
+          </div>
+          <BoardWall markets={shown} label="Open markets and latest results" />
+        </section>
+      )}
+
       <Story />
 
       <Parties markets={markets} load={load} />
-
-      {open.length > 0 && (
-        <section className="landing-markets" aria-labelledby="landing-markets-title">
-          <div className="section-head">
-            <h2 id="landing-markets-title">Open on {CHAIN.chainName}</h2>
-            <a className="text-link" href="#/markets">All markets</a>
-          </div>
-          <ul className="landing-rows">
-            {open.slice(0, 4).map(item => (
-              <li key={item.id}>
-                <a className="landing-row" href={`#/market/${item.id}`}>
-                  <span className="landing-row-question">{item.question}</span>
-                  <span className="landing-row-meta">Closes {formatDay(item.closesAt)}{item.stats ? `, ${item.stats.volume} GNOT volume` : ''}</span>
-                  <span className="landing-row-price yes-text"><span>{item.chain.labels.Yes}</span> <span>{formatPrice(priceOf(item, 'Yes'))}</span></span>
-                  <span className="landing-row-price no-text"><span>{item.chain.labels.No}</span> <span>{formatPrice(priceOf(item, 'No'))}</span></span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
 
       <section className="source" id="source" aria-labelledby="source-title">
         <div className="section-head">
@@ -227,6 +217,13 @@ export default function Landing({ markets, load, chain }: Props) {
           <a className="text-link" href="#/contract">Every function of the realm</a>
           {chain && <span>Block {chain.height.toLocaleString('en-US')}</span>}
         </p>
+      </section>
+
+      {/* The page ends where it began: two fields, one choice. */}
+      <section className="closer" aria-labelledby="closer-title">
+        <h2 id="closer-title">Which side are you on?</h2>
+        <p>Paid in test GNOT, which has no market value. Adena shows every purchase before it signs.</p>
+        <a className="button" href="#/markets">See every market</a>
       </section>
     </div>
   );

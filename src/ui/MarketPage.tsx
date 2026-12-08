@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import type { Outcome } from '../domain';
 import { CHAIN, explorerRealmUrl, explorerTxUrl } from '../live/config';
@@ -10,6 +11,7 @@ import TestnetTicket from './TestnetTicket';
 import { PriceChart } from './Chart';
 import { QuoteFreshness } from './QuoteFreshness';
 import { MarketThumb } from './MarketThumb';
+import { seamOf } from './Board';
 import { useMarketImages } from '../live/images';
 import { usePolymarketHistory } from '../live/history';
 import { formatDayTime, formatPrice, relativeTime, shortAddress } from './format';
@@ -180,22 +182,29 @@ export default function MarketPage({ market, backHref, initialOutcome, initialAm
           </header>
 
           <section className="detail-chart" aria-labelledby="quote-heading">
+            {/* The price as two fields; a final market is flooded by its winner. */}
+            <div className={`split-band${voided ? ' is-void' : winner ? ' is-won' : market.trading !== 'open' ? ' is-closed' : ''}`}
+              style={{ '--at': `${winner ? (winner === 'Yes' ? 100 : 0) : seamOf(priceOf(market, 'Yes'))}%` } as CSSProperties}>
+              {voided ? <p className="quote-number result-word void-text" aria-describedby="quote-heading">Void</p>
+                : winner ? <p className="quote-number result-word" aria-describedby="quote-heading">{name(winner)}</p>
+                  : <>
+                    <p><span className="lead-side" aria-hidden="true">{name('Yes')}</span><span className="quote-number" aria-describedby="quote-heading">{quote}<span>%</span></span></p>
+                    <p aria-hidden="true"><span className="lead-side">{name('No')}</span><span className="quote-number">{100 - Number(quote)}<span>%</span></span></p>
+                  </>}
+            </div>
             <div className="chart-head">
               <div className="quote-figure">
                 {voided ? <>
-                  <p className="quote-number result-word void-text" aria-describedby="quote-heading">Void</p>
                   <div>
                     <h2 id="quote-heading" className="quote-label">Result</h2>
                     <p className="quote-sub">Final on {formatDayTime(chainMarket!.finalizedAt)}. Every holder takes back what they paid, the fee included.</p>
                   </div>
                 </> : winner ? <>
-                  <p className={`quote-number result-word ${winner === 'Yes' ? 'yes-text' : 'no-text'}`} aria-describedby="quote-heading">{name(winner)}</p>
                   <div>
                     <h2 id="quote-heading" className="quote-label">Result</h2>
                     <p className="quote-sub">Final on {formatDayTime(chainMarket!.finalizedAt)}. A {name(winner)} share pays 1 GNOT.</p>
                   </div>
                 </> : <>
-                  <p className="quote-number" aria-describedby="quote-heading">{quote}<span>%</span></p>
                   <div>
                     <h2 id="quote-heading" className="quote-label">{market.trading !== 'open' ? `Last ${name('Yes')} price` : `${name('Yes')} price`}</h2>
                     <p className="quote-sub">{market.trading !== 'open' ? 'Trading is closed. Waiting for the result.' : `${formatPrice(priceOf(market, 'Yes'))} ${market.unit} per ${name('Yes')} share, ${formatPrice(priceOf(market, 'No'))} per ${name('No')} share`}</p>
