@@ -38,12 +38,12 @@ function positionSpent(positions: ChainPosition[] | null, marketId: string, outc
   return { spent: position?.spentUgnot ?? 0n, shares: position ? (outcome === 'Yes' ? position.yesMicroShares : position.noMicroShares) : 0n };
 }
 
-interface Props { market: MarketView; outcome: Outcome; onOutcome: (outcome: Outcome) => void; live?: LiveState; onOpenWallet: () => void }
+interface Props { market: MarketView; initialAmount?: string | null; outcome: Outcome; onOutcome: (outcome: Outcome) => void; live?: LiveState; onOpenWallet: () => void }
 
-export default function TestnetTicket({ market, outcome, onOutcome, onOpenWallet }: Props) {
+export default function TestnetTicket({ market, initialAmount, outcome, onOutcome, onOpenWallet }: Props) {
   const wallet = useAdenaWallet();
   const chain = market.chain!;
-  const [amount, setAmount] = useState('1');
+  const [amount, setAmount] = useState(initialAmount || '1');
   const [validation, setValidation] = useState('');
   const [state, setState] = useState<Phase>({ phase: 'idle' });
   const [switching, setSwitching] = useState<'idle' | 'busy' | 'rejected' | 'failed'>('idle');

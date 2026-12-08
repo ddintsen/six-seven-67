@@ -167,11 +167,22 @@ test('the landing weighs the live Yes price and switches questions', async ({ pa
   await expect(page.getByRole('heading', { level: 1, name: 'Six. Seven. Take a side.' })).toBeVisible();
   const caption = page.locator('.scale-caption');
   await expect(caption.getByRole('link', { name: 'Will Bitcoin outperform Gold in 2026?' })).toBeVisible();
-  await expect(caption).toContainText('42% Yes at 0.42');
+  const yes = page.locator('.hero-side.yes');
+  const no = page.locator('.hero-side.no');
+  await expect(yes).toContainText(/Yes\s*42%\s*at 0\.42/);
   await expect(page.locator('.scale-stage')).toHaveClass(/is-ready|is-flat/);
   await page.getByRole('group', { name: 'Weigh another question' }).getByRole('button', { name: 'Fed hike', exact: true }).click();
-  await expect(caption).toContainText('75% Yes at 0.75');
-  await expect(caption).toContainText('25% No at 0.25');
+  await expect(yes).toContainText(/75%\s*at 0\.75/);
+  await expect(no).toContainText(/25%\s*at 0\.25/);
+  // Taking a side previews a stake and sends nothing; the ticket opens with it filled in.
+  await no.click();
+  await no.click();
+  await expect(page.locator('.hero-readout')).toContainText('2 No shares cost 0.50 GNOT and pay 2 GNOT if No wins. Preview, nothing is sent.');
+  await page.getByRole('link', { name: 'Review and buy' }).click();
+  await expect(page).toHaveURL(/#\/market\/fed-hike-2026\?outcome=No&amount=0\.5$/);
+  await expect(page.getByRole('radio', { name: 'No 0.25', exact: true })).toBeChecked();
+  await expect(page.getByLabel('Amount', { exact: true })).toHaveValue('0.5');
+  await page.goBack();
   await expect(page.getByRole('heading', { name: 'Four calls settle a market' })).toBeVisible();
   await expect(page.getByRole('list', { name: 'The four calls' }).locator('code')).toHaveText(['CreateMarket', 'Buy', 'FinalizeByOracle', 'Claim']);
   await page.getByRole('link', { name: 'Open markets', exact: true }).click();
@@ -186,9 +197,9 @@ test('the landing keeps the price readable without WebGL and on a phone', async 
   await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
   await open(page, chain, '/');
   await expect(page.locator('.scale-stage')).toHaveClass(/is-flat/);
-  await expect(page.locator('.scale-stage')).toBeVisible();
-  expect(await page.locator('.scale-stage').evaluate(node => getComputedStyle(node).backgroundImage)).toContain('forest-night');
-  await expect(page.locator('.scale-caption')).toContainText('42% Yes at 0.42');
+  await expect(page.locator('.scale-still')).toBeVisible();
+  expect(await page.locator('.scale-still').evaluate(node => getComputedStyle(node).backgroundImage)).toContain('scale-still');
+  await expect(page.locator('.hero-side.yes')).toContainText(/42%\s*at 0\.42/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await context.close();
 });

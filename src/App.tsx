@@ -47,6 +47,9 @@ export default function App() {
   const markets: MarketView[] | null = liveMarkets;
   const market: MarketView | undefined = marketId ? liveMarkets?.find(item => item.id === marketId) : undefined;
   const initialOutcome = params.get('outcome') === 'No' ? 'No' : 'Yes';
+  // The home page's scale can hand its preview over: only a plain GNOT amount is accepted.
+  const asked = params.get('amount') ?? '';
+  const initialAmount = /^\d{1,6}(\.\d{1,6})?$/.test(asked) && Number(asked) > 0 ? asked : null;
   const isMarkets = path === '/markets';
   const isLanding = path === '/' || path === '';
   const isPortfolio = path === '/portfolio';
@@ -135,7 +138,7 @@ export default function App() {
   } else if (isPortfolio) {
     page = <TestnetPortfolio live={live} markets={liveMarkets} onConnect={() => walletDialog.current?.showModal()} />;
   } else if (market) {
-    page = <MarketPage key={`${market.id}-${initialOutcome}`} market={market} backHref={marketsHref} initialOutcome={initialOutcome}
+    page = <MarketPage key={`${market.id}-${initialOutcome}-${initialAmount}`} market={market} backHref={marketsHref} initialOutcome={initialOutcome} initialAmount={initialAmount}
       live={live} onOpenWallet={() => walletDialog.current?.showModal()} />;
   } else if (marketId && (live.markets.status === 'loading' || live.markets.status === 'idle')) {
     page = <section className="page-state" aria-busy="true"><h1>Loading market</h1><p>Reading the question from {live.chain ? 'the chain' : 'Onyx testnet'}.</p></section>;

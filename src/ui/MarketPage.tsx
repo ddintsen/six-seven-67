@@ -19,6 +19,7 @@ interface Props {
   market: MarketView;
   backHref: string;
   initialOutcome: Outcome;
+  initialAmount?: string | null;
   live: LiveState;
   onOpenWallet: () => void;
 }
@@ -104,7 +105,7 @@ function ContractDetails({ market }: { market: MarketView }) {
   );
 }
 
-export default function MarketPage({ market, backHref, initialOutcome, live, onOpenWallet }: Props) {
+export default function MarketPage({ market, backHref, initialOutcome, initialAmount, live, onOpenWallet }: Props) {
   const [outcome, setOutcome] = useState<Outcome>(initialOutcome);
   const [ticketVisible, setTicketVisible] = useState(true);
   const ticketRef = useRef<HTMLDivElement>(null);
@@ -140,6 +141,14 @@ export default function MarketPage({ market, backHref, initialOutcome, live, onO
     observer.observe(ticket);
     if (footer) observer.observe(footer);
     return () => observer.disconnect();
+  }, []);
+
+  // Arriving with an amount means the visitor is mid-purchase: on stacked
+  // layouts the ticket sits under the chart, so bring it into view.
+  useEffect(() => {
+    if (!initialAmount || window.matchMedia('(min-width: 1024px)').matches) return;
+    const timer = window.setTimeout(() => ticketRef.current?.scrollIntoView({ block: 'start', behavior: 'instant' }), 60);
+    return () => window.clearTimeout(timer);
   }, []);
 
   function chooseFromBar(next: Outcome) {
@@ -203,7 +212,7 @@ export default function MarketPage({ market, backHref, initialOutcome, live, onO
           </section>
 
           <div ref={ticketRef} className="ticket-slot">
-            <TestnetTicket key={market.id} market={market} outcome={outcome} onOutcome={setOutcome} live={live} onOpenWallet={onOpenWallet} />
+            <TestnetTicket key={market.id} market={market} initialAmount={initialAmount} outcome={outcome} onOutcome={setOutcome} live={live} onOpenWallet={onOpenWallet} />
           </div>
 
           <Rules text={market.rules} />
