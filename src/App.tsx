@@ -19,6 +19,9 @@ import ContractPage from './site/ContractPage';
 import StatusPage from './ui/StatusPage';
 import PolymarketPage from './ui/PolymarketPage';
 import EmptyState from './ui/EmptyState';
+import TabBar, { GuideTabs, isGuide } from './ui/TabBar';
+import { COMPACT, useCompact } from './ui/compact';
+import { watchSheets } from './ui/layers';
 import { NOT_FOUND } from './brand/scenes';
 
 function readRoute() { return window.location.hash.slice(1) || '/'; }
@@ -26,6 +29,8 @@ function splitRoute(route: string) { const [path, query = ''] = route.split('?')
 
 export default function App() {
   const wallet = useAdenaWallet();
+  const compact = useCompact();
+  useEffect(() => watchSheets(() => window.matchMedia(COMPACT).matches), []);
   const [route, setRoute] = useState(readRoute);
   const { path, params } = splitRoute(route);
   const [query, setQuery] = useState(() => params.get('q') || '');
@@ -148,17 +153,19 @@ export default function App() {
       : <EmptyState level={1} scene={NOT_FOUND} title="Page not found" action={<a className="button primary" href="#/">Go home</a>}>There is nothing at this address. The markets and the guide are in the menu.</EmptyState>;
   }
 
-  const active: Section = isLanding ? 'home' : isHow ? 'how' : isContract ? 'contract' : isPortfolio ? 'portfolio' : isMarkets ? 'markets' : marketId || polymarketId ? 'market' : 'other';
+  const active: Section = isLanding ? 'home' : isHow ? 'how' : isContract ? 'contract' : isStatus ? 'status' : isPortfolio ? 'portfolio' : isMarkets ? 'markets' : marketId || polymarketId ? 'market' : 'other';
 
   return (
-    <div className={`app-shell is-${active}`}>
+    <div className={`app-shell is-${active}${compact ? ' is-app' : ''}`}>
       <a className="skip-link" href="#main-content" onClick={event => { event.preventDefault(); document.getElementById('main-content')?.focus(); }}>Skip to content</a>
       <EntryStrip />
       <Header marketsHref={marketsHref} active={active} route={route} wallet={wallet} onOpenWallet={() => walletDialog.current?.showModal()} />
       <main id="main-content" tabIndex={-1}>
+        {compact && isGuide(active) && <GuideTabs active={active} />}
         {page}
       </main>
-      <Footer chain={live.chain} />
+      {(!compact || isGuide(active)) && <Footer chain={live.chain} />}
+      {compact && <TabBar active={active} marketsHref={marketsHref} />}
       <WalletDialog ref={walletDialog} />
     </div>
   );

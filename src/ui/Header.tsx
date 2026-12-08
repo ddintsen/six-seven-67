@@ -2,8 +2,9 @@ import { useEffect, useRef } from 'react';
 import type { AdenaState } from '../adena';
 import { CHAIN } from '../live/config';
 import { BrandMark } from '../brand/BrandMark';
+import { useCannotSign } from './compact';
 
-export type Section = 'home' | 'how' | 'contract' | 'markets' | 'portfolio' | 'market' | 'other';
+export type Section = 'home' | 'how' | 'contract' | 'status' | 'markets' | 'portfolio' | 'market' | 'other';
 
 interface Props {
   marketsHref: string;
@@ -21,6 +22,7 @@ function shortAddress(address: string) { return `${address.slice(0, 5)}…${addr
 export default function Header({ marketsHref, active, route, wallet, onOpenWallet }: Props) {
   const menu = useRef<HTMLDialogElement>(null);
   const connected = wallet.status === 'connected';
+  const cannotSign = useCannotSign(wallet);
   const wrongNetwork = connected && wallet.network.chainId !== CHAIN.chainId;
   const current = (section: Section) => (active === section ? 'page' as const : undefined);
 
@@ -47,13 +49,14 @@ export default function Header({ marketsHref, active, route, wallet, onOpenWalle
           <a href="#/portfolio" aria-current={current('portfolio')}>Portfolio</a>
         </nav>
         <div className="wallet-actions">
+          <span className="header-net">{CHAIN.chainName}</span>
           {connected && !wrongNetwork && (
             <button type="button" className="balance-button" onClick={onOpenWallet} aria-label={`${wallet.balanceGnot} GNOT in Adena`}>{wallet.balanceGnot} GNOT</button>
           )}
-          <button type="button" className={`wallet-button${connected ? '' : ' primary'}${wrongNetwork ? ' caution' : ''}`}
-            aria-label={connected ? (wrongNetwork ? `Adena is on ${wallet.network.chainId}. Open wallet` : 'Open Adena wallet') : 'Connect Adena'}
+          <button type="button" className={`wallet-button${connected || cannotSign ? '' : ' primary'}${wrongNetwork ? ' caution' : ''}`}
+            aria-label={connected ? (wrongNetwork ? `Adena is on ${wallet.network.chainId}. Open wallet` : 'Open Adena wallet') : cannotSign ? 'Read only on this device' : 'Connect Adena'}
             onClick={onOpenWallet}>
-            {connected ? (wrongNetwork ? 'Wrong network' : <><span className="label-long">{shortAddress(wallet.account.address)}</span><span className="label-short">…{wallet.account.address.slice(-4)}</span></>) : <><span className="label-long">Connect Adena</span><span className="label-short">Connect</span></>}
+            {connected ? (wrongNetwork ? 'Wrong network' : <><span className="label-long">{shortAddress(wallet.account.address)}</span><span className="label-short">…{wallet.account.address.slice(-4)}</span></>) : cannotSign ? 'Read only' : <><span className="label-long">Connect Adena</span><span className="label-short">Connect</span></>}
           </button>
           <button type="button" className="menu-button" aria-haspopup="dialog" onClick={() => menu.current?.showModal()}>Menu</button>
         </div>

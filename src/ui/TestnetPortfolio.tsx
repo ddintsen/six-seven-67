@@ -3,6 +3,8 @@ import { FIRST_POSITION, POSITIONS_LOCKED } from '../brand/scenes';
 import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { adenaActions, useAdenaWallet } from '../adena';
+import CopyLink from './CopyLink';
+import { useCannotSign } from './compact';
 import { CHAIN, REALMS, explorerTxUrl } from '../live/config';
 import { fetchPositions, formatUgnot, SCALE } from '../live/gno';
 import type { ChainPosition } from '../live/gno';
@@ -137,6 +139,7 @@ function Activity({ load, markets }: { load: TradesLoad; markets: MarketView[] |
 
 export default function TestnetPortfolio({ live, markets, onConnect }: { live: LiveState; markets: MarketView[] | null; onConnect: () => void }) {
   const wallet = useAdenaWallet();
+  const cannotSign = useCannotSign(wallet);
   const [view, setView] = useState<'positions' | 'activity'>('positions');
   const [filter, setFilter] = useState<Filter>('All');
   const [notice, setNotice] = useState<{ question: string; amount: bigint; hash: string | null } | null>(null);
@@ -166,6 +169,19 @@ export default function TestnetPortfolio({ live, markets, onConnect }: { live: L
     ...(claimed > 0n ? [['Claimed', claimed]] as [string, bigint][] : []),
   ];
 
+  if (cannotSign) {
+    return (
+      <div className="portfolio">
+        <div className="page-head">
+          <div className="page-title"><h1>Your positions</h1></div>
+        </div>
+        <EmptyState scene={POSITIONS_LOCKED} title="Positions open on a computer"
+          action={<CopyLink className="button primary" url={window.location.href} />}>
+          Your address and claims live in Adena, a Chrome extension. Markets, prices and results are all readable here.
+        </EmptyState>
+      </div>
+    );
+  }
   if (!connected || !owner) {
     return (
       <div className="portfolio">

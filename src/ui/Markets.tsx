@@ -14,6 +14,7 @@ import { PriceChart } from './Chart';
 import Catalogue from './Catalogue';
 import { MarketThumb } from './MarketThumb';
 import { seamOf } from './Board';
+import { useCompact } from './compact';
 import { useMarketImages } from '../live/images';
 import { usePolymarketHistory } from '../live/history';
 import { formatClock, formatDay, formatPrice } from './format';
@@ -73,6 +74,7 @@ const openedLists: Record<string, boolean> = {};
 
 export default function Markets({ markets, load, chain, query, category, onCategory, onClear, onQuery }: Props) {
   const [sort, setSort] = useState('listed');
+  const compact = useCompact();
   const [opened, setOpened] = useState<Record<string, boolean>>(() => ({ ...openedLists }));
   const focusAfterOpen = useRef<string | null>(null);
   useEffect(() => {
@@ -220,7 +222,7 @@ export default function Markets({ markets, load, chain, query, category, onCateg
     <div className="markets-page">
       <div className="page-head">
         <div className="page-title">
-          <h1>Big questions. Questionable confidence.</h1>
+          <h1>{compact ? 'Markets' : 'Big questions. Questionable confidence.'}</h1>
           <VenueNote load={load} chain={chain} count={all.length} />
         </div>
         <div className="page-tools">
