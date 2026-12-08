@@ -117,9 +117,9 @@ function encodeBase64(value: string): string {
 
 const TIMEOUT_MS = 10_000;
 
-async function rpc(rpcUrl: string, method: string, params: Record<string, unknown>, signal?: AbortSignal): Promise<unknown> {
+async function rpc(rpcUrl: string, method: string, params: Record<string, unknown>, signal?: AbortSignal, timeoutMs = TIMEOUT_MS): Promise<unknown> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   const abort = () => controller.abort();
   signal?.addEventListener('abort', abort);
   try {
@@ -144,13 +144,13 @@ async function rpc(rpcUrl: string, method: string, params: Record<string, unknow
   }
 }
 
-export async function qeval(rpcUrl: string, realm: string, expression: string, signal?: AbortSignal): Promise<string> {
-  return parseQevalString(await qevalRaw(rpcUrl, realm, expression, signal));
+export async function qeval(rpcUrl: string, realm: string, expression: string, signal?: AbortSignal, timeoutMs?: number): Promise<string> {
+  return parseQevalString(await qevalRaw(rpcUrl, realm, expression, signal, timeoutMs));
 }
 
 // The typed qeval result as returned, e.g. ("g1…" address).
-export async function qevalRaw(rpcUrl: string, realm: string, expression: string, signal?: AbortSignal): Promise<string> {
-  const result = await rpc(rpcUrl, 'abci_query', { path: 'vm/qeval', data: encodeBase64(`${realm}.${expression}`) }, signal) as { response?: { ResponseBase?: { Error?: unknown; Data?: string | null; Log?: string } } } | undefined;
+export async function qevalRaw(rpcUrl: string, realm: string, expression: string, signal?: AbortSignal, timeoutMs?: number): Promise<string> {
+  const result = await rpc(rpcUrl, 'abci_query', { path: 'vm/qeval', data: encodeBase64(`${realm}.${expression}`) }, signal, timeoutMs) as { response?: { ResponseBase?: { Error?: unknown; Data?: string | null; Log?: string } } } | undefined;
   const base = result?.response?.ResponseBase;
   if (!base) throw new ChainError('BAD_RESPONSE', 'The Gno RPC returned an unexpected response.');
   if (base.Error) {
@@ -299,16 +299,16 @@ function parseJson(text: string): unknown {
   try { return JSON.parse(text); } catch { throw new ChainError('BAD_RESPONSE', 'The markets contract returned malformed data.'); }
 }
 
-export async function fetchMarkets(rpcUrl: string, realm: string, signal?: AbortSignal, version: RealmVersion = 1): Promise<ChainMarket[]> {
+export async function fetchMarkets(rpcUrl: string, realm: string, signal?: AbortSignal, version: RealmVersion = 1, timeoutMs?: number): Promise<ChainMarket[]> {
   if (version === 2) {
     const [settings, value] = await Promise.all([
-      qeval(rpcUrl, realm, 'RealmJSON()', signal).then(text => parseRealmSettings(parseJson(text))),
-      qeval(rpcUrl, realm, 'MarketsJSON()', signal).then(parseJson),
+      qeval(rpcUrl, realm, 'RealmJSON()', signal, timeoutMs).then(text => parseRealmSettings(parseJson(text))),
+      qeval(rpcUrl, realm, 'MarketsJSON()', signal, timeoutMs).then(parseJson),
     ]);
     if (!Array.isArray(value)) throw new ChainError('BAD_RESPONSE', 'The markets contract returned invalid markets.');
     return value.map(item => parseMarketV2(item, realm, settings));
   }
-  const value = parseJson(await qeval(rpcUrl, realm, 'MarketsJSON()', signal));
+  const value = parseJson(await qeval(rpcUrl, realm, 'MarketsJSON()', signal, timeoutMs));
   if (!Array.isArray(value)) throw new ChainError('BAD_RESPONSE', 'The markets contract returned invalid markets.');
   return value.map(item => parseMarket(item, realm));
 }
