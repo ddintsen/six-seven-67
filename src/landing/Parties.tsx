@@ -1,15 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
-import { CHAIN } from '../live/config';
-import { fetchAdministrator } from '../live/gno';
-import type { MarketView } from '../view';
-import type { ChainMarket } from '../live/gno';
-import type { Load } from '../live/store';
-import { relativeTime } from '../ui/format';
 import { GLASS, cubePaths, order } from '../brand/BrandMark';
 import type { Cell } from '../brand/mark';
-
-const short = (address: string) => `${address.slice(0, 6)}…${address.slice(-4)}`;
 
 // One glass cube (or a small cluster) drawn with the mark's own geometry.
 function Cubes({ cells, glass, x, y, scale }: { cells: Cell[]; glass: keyof typeof GLASS | ((cell: Cell) => keyof typeof GLASS); x: number; y: number; scale: number }) {
@@ -21,12 +12,12 @@ function Cubes({ cells, glass, x, y, scale }: { cells: Cell[]; glass: keyof type
 }
 
 // Who does what around the realm, drawn as flows of light between glass
-// blocks. Each flow is a real call or read; the flows play once each time the
+// blocks. Each flow is a real action; the flows play once each time the
 // section comes into view, and never with reduced motion.
 function Diagram() {
   return (
     <svg className="parties-diagram" viewBox="0 0 640 420" role="img" aria-labelledby="parties-diagram-title">
-      <title id="parties-diagram-title">The operator publishes quotes, the oracle reports outcomes, and users buy and claim through the 67 realm.</title>
+      <title id="parties-diagram-title">The operator publishes quotes, the oracle reports outcomes, and users buy and claim through the 67 contract.</title>
       <g className="flow-tracks">
         <path id="f-source-operator" d="M92 164 V 288" />
         <path id="f-source-oracle" d="M150 92 H 490" />
@@ -45,12 +36,12 @@ function Diagram() {
       <g className="flow-labels">
         <text x="104" y="214">midpoint</text>
         <text x="320" y="80" textAnchor="middle">result, once closed</text>
-        <text x="160" y="300">SetQuote, every 10 min</text>
-        <text x="470" y="168" textAnchor="end">Reports outcome</text>
-        <text x="476" y="300" textAnchor="end">Buy, Claim</text>
+        <text x="160" y="300">quotes</text>
+        <text x="470" y="168" textAnchor="end">reports the result</text>
+        <text x="476" y="300" textAnchor="end">buys and claims</text>
       </g>
       <Cubes cells={[[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1]]} glass={([c]) => (c === 0 ? 'yes' : c === 2 ? 'no' : 'clear')} x={268} y={176} scale={3.4} />
-      <text className="node-label strong" x="320" y="270" textAnchor="middle">67 realm</text>
+      <text className="node-label strong" x="320" y="270" textAnchor="middle">67 contract</text>
       <Cubes cells={[[0, 0]]} glass="clear" x={70} y={74} scale={4} />
       <text className="node-label" x="92" y="148" textAnchor="middle" dy="0">Polymarket</text>
       <Cubes cells={[[0, 0]]} glass="clear" x={70} y={300} scale={4} />
@@ -63,14 +54,11 @@ function Diagram() {
   );
 }
 
-// One screen: the diagram is the dominant and names every party and call;
-// the copy says what the diagram cannot (who holds the money, what 67 never
-// does) and, once the realm is live, who the operator and the oracle are.
-export default function Parties({ markets, load }: { markets: MarketView[] | null; load: Load<ChainMarket[]> }) {
-  const [admin, setAdmin] = useState<string | null>(null);
+// The diagram is the dominant and names every party; the copy says what it
+// cannot: who holds the money. Addresses and live state are on Status.
+export default function Parties() {
   const section = useRef<HTMLElement>(null);
   const [inView, setInView] = useState(false);
-  const deployed = markets !== null;
   useEffect(() => {
     const node = section.current;
     if (!node || typeof IntersectionObserver === 'undefined') return;
@@ -78,41 +66,12 @@ export default function Parties({ markets, load }: { markets: MarketView[] | nul
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
-  useEffect(() => {
-    if (!deployed) return;
-    const controller = new AbortController();
-    fetchAdministrator(CHAIN.rpcUrl, CHAIN.realm, controller.signal).then(setAdmin).catch(() => setAdmin(null));
-    return () => controller.abort();
-  }, [deployed]);
-
-  const chain = deployed ? (markets ?? []).map(market => market.chain).filter(Boolean) : [];
-  const lastQuote = chain.reduce((latest, market) => Math.max(latest, ...(market!.history.map(point => point.at))), 0);
-  const oracles = [...new Set(chain.map(market => market!.oracle))];
-  const finalized = chain.filter(market => market!.finalized).length;
-  const operator = admin ? <span className="mono">{short(admin)}</span> : 'reading the address';
-
-  let status: ReactNode;
-  if (deployed && chain.length > 0) {
-    status = <>
-      <span className="party-line">Operator {operator}{lastQuote > 0 && <>, last quote {relativeTime(lastQuote)}</>}</span>
-      <span className="party-line">Oracle {oracles.map((oracle, index) => <span key={oracle}>{index > 0 && ', '}<span className="mono">{short(oracle)}</span></span>)}, {finalized} of {chain.length} final</span>
-    </>;
-  } else if (deployed) {
-    status = <span className="party-line">Operator {operator}, no markets listed yet</span>;
-  } else if (load.status === 'idle' || load.status === 'loading') {
-    status = `Reading ${CHAIN.chainName}`;
-  } else if (load.status === 'error' && load.code !== 'REALM_NOT_FOUND') {
-    status = `${CHAIN.chainName} could not be read just now.`;
-  } else {
-    status = `The operator and the oracle start with the realm on ${CHAIN.chainName}.`;
-  }
 
   return (
     <section ref={section} className={`parties${inView ? ' is-live' : ''}`} aria-labelledby="parties-title">
       <div className="parties-copy">
         <h2 id="parties-title" className="section-title">Who does what</h2>
-        <p>The realm checks quotes and holds collateral for payouts. Markets v2 gives the guardian 24 hours to cancel an oracle proposal. After that window, anyone can finalize it.</p>
-        <p className="party-live">{status}</p>
+        <p>The contract holds the money. Winners claim it from there.</p>
       </div>
       <Diagram />
     </section>

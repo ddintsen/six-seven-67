@@ -32,11 +32,11 @@ test('testnet markets come from the contract with topics, prices and volume', as
   const chain = new MockChain();
   chain.market('fed-hike-2026').volume = 12_400_000n;
   await open(page, chain);
-  await expect(page.getByText('4 markets on the 67 contract, priced in test GNOT.', { exact: true })).toBeVisible();
+  await expect(page.getByText('4 markets, priced in test GNOT.', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'Will Bitcoin outperform Gold in 2026?' })).toBeVisible();
   const fed = page.locator('.row').filter({ hasText: 'Another Fed rate hike in 2026?' });
   await expect(fed.getByText('12.40 GNOT')).toBeVisible();
-  await expect(fed.getByRole('link', { name: 'No 0.25', exact: true })).toHaveAttribute('href', '#/market/fed-hike-2026?outcome=No');
+  await expect(fed.getByRole('link', { name: 'No 25%', exact: true })).toHaveAttribute('href', '#/market/fed-hike-2026?outcome=No');
   await page.getByRole('navigation', { name: 'Market topics' }).getByRole('button', { name: 'Science', exact: true }).click();
   await expect(page.getByRole('heading', { level: 2, name: 'SpaceX Starship fully reusable before 2027?' })).toBeVisible();
   await expect(page.locator('.row')).toHaveCount(0);
@@ -152,7 +152,7 @@ test('on a phone the trade bar raises the ticket with that outcome', async ({ pa
   const bar = page.locator('.trade-bar');
   await expect(bar).toBeVisible();
   await expect(ticket(page)).toBeHidden();
-  await bar.getByRole('button', { name: 'Buy No 0.58', exact: true }).click();
+  await bar.getByRole('button', { name: 'Buy No', exact: true }).click();
   await expect(dialog(page, 'Buy')).toBeVisible();
   await expect(ticket(page).getByRole('radio', { name: 'No 0.58', exact: true })).toBeChecked();
   await expect(bar).toHaveClass(/is-hidden/);
@@ -173,22 +173,22 @@ test('the landing weighs the live Yes price and switches questions', async ({ pa
   await expect(caption.getByRole('link', { name: 'Will Bitcoin outperform Gold in 2026?' })).toBeVisible();
   const yes = page.locator('.hero-side.yes');
   const no = page.locator('.hero-side.no');
-  await expect(yes).toContainText(/Yes\s*42%\s*at 0\.42/);
+  await expect(yes).toContainText(/Yes\s*42%/);
   await expect(page.locator('.scale-stage')).toHaveClass(/is-ready|is-flat/);
   await page.getByRole('group', { name: 'Weigh another question' }).getByRole('button', { name: 'Fed hike', exact: true }).click();
-  await expect(yes).toContainText(/75%\s*at 0\.75/);
-  await expect(no).toContainText(/25%\s*at 0\.25/);
+  await expect(yes).toContainText(/75%/);
+  await expect(no).toContainText(/25%/);
   // Taking a side previews a stake and sends nothing; the ticket opens with it filled in.
   await no.click();
   await no.click();
-  await expect(page.locator('.hero-readout')).toContainText('2 No shares cost 0.50 GNOT and pay 2 GNOT if No wins. Preview, nothing is sent.');
+  await expect(page.locator('.hero-readout')).toContainText('2 No shares cost 0.50 GNOT and pay 2 GNOT if No wins.');
   await page.getByRole('link', { name: 'Review and buy' }).click();
   await expect(page).toHaveURL(/#\/market\/fed-hike-2026\?outcome=No&amount=0\.5$/);
   await expect(page.getByRole('radio', { name: 'No 0.25', exact: true })).toBeChecked();
   await expect(page.getByLabel('Amount', { exact: true })).toHaveValue('0.5');
   await page.goBack();
-  await expect(page.getByRole('heading', { name: 'Four calls settle a market' })).toBeVisible();
-  await expect(page.getByRole('list', { name: 'The four calls' }).locator('code')).toHaveText(['CreateMarket', 'Buy', 'FinalizeByOracle', 'Claim']);
+  await expect(page.getByRole('heading', { name: 'Four steps settle a market' })).toBeVisible();
+  await expect(page.getByRole('list', { name: 'The four steps' }).getByRole('button')).toHaveText(['Listed', 'Bought', 'Settled', 'Paid']);
   await page.getByRole('link', { name: 'Open markets', exact: true }).click();
   await expect(page).toHaveURL(/#\/markets$/);
   expect(problems).toEqual([]);
@@ -204,7 +204,7 @@ test('the landing keeps the price readable without WebGL and on a phone', async 
   // Without a GPU the hundred blocks are drawn flat, and still show the price.
   await expect(page.locator('.blocks-flat span')).toHaveCount(100);
   await expect(page.locator('.blocks-flat span.yes')).toHaveCount(42);
-  await expect(page.locator('.hero-side.yes')).toContainText(/42%\s*at 0\.42/);
+  await expect(page.locator('.hero-side.yes')).toContainText(/42%/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await context.close();
 });

@@ -24,9 +24,9 @@ test('without a signing wallet a phone reads everything and says where buying ha
   await tab(page, 'Markets').click();
   await expect(page.getByRole('heading', { level: 1, name: 'Markets', exact: true })).toBeVisible();
   await page.goto('/#/market/btc-vs-gold-2026');
-  await page.locator('.trade-bar').getByRole('button', { name: 'Buy No 0.58', exact: true }).tap();
+  await page.locator('.trade-bar').getByRole('button', { name: 'Buy No', exact: true }).tap();
   await expect(sheet(page)).toBeVisible();
-  await expect(sheet(page).getByText('Buying needs Adena, a Chrome extension on a computer. Nothing can be signed on this device.')).toBeVisible();
+  await expect(sheet(page).getByText('Buying needs Adena, a Chrome extension on a computer.')).toBeVisible();
   await expect(sheet(page).getByRole('button', { name: /Connect Adena|Review trade/ })).toHaveCount(0);
   await expect(sheet(page).getByRole('button', { name: 'Copy the link', exact: true })).toBeVisible();
   // Back closes the sheet and stays on the market.

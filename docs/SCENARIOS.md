@@ -66,7 +66,7 @@ Scenario 35 runs in `e2e/site.spec.ts`; 34 and 36 were inspected in software-ren
 37. How it works, Contract and the home steps without 3D → each chapter shows a block picture of its rule beside shorter text → below the fold a picture builds once when it scrolls in; already on screen or with reduced motion it is shown at rest; pictures are hidden from assistive technology and never cause horizontal scroll.
 
 Scenario 37 runs in `e2e/site.spec.ts`.
-38. Home on a phone or tablet (375×667 and up) → the headline, the lede and Open markets are on the first screen with room below; at 820×1180 the live price is too.
+38. Home on a phone or tablet (below 1024 px) → one screen: the question, the hundred blocks, both sides and one action above the tab bar.
 39. Any decorative motion (picture signals, Who does what flows, the hovering Buy block) → plays once each time its section comes into view and stops within five seconds; nothing moves with reduced motion.
 
 Scenarios 38–39 run in `e2e/site.spec.ts`.
@@ -105,8 +105,14 @@ Scenario 41 runs in `e2e/site.spec.ts`.
 
 | Scenario | Expected behaviour | Covered by |
 | --- | --- | --- |
-| Markets v2 is configured and a v2 market has a live quote | It leads the Markets page; v1 markets follow under "Earlier contract", each reading "Read only" | `e2e/v2.spec.ts` |
-| A v1 market page while v2 is configured | The closed panel "Earlier contract" with "See open markets"; no trade form and no trade bar; Trading reads "Read only, on the earlier contract"; claims stay in Portfolio | `e2e/v2.spec.ts` |
-| No v2 market can be bought now | "No market is open for trading right now" and nothing featured; Home says so under the balance and hides "Open on Onyx testnet" | `e2e/v2.spec.ts` |
+| Markets v2 is configured and a v2 market has a live quote | It leads the Markets page; v1 markets follow under "Earlier markets", each reading "Read only" | `e2e/v2.spec.ts` |
+| A v1 market page while v2 is configured | The closed panel "Earlier market" with "See open markets"; no trade form and no trade bar; Trading reads "Read only"; claims stay in Portfolio | `e2e/v2.spec.ts` |
+| No v2 market can be bought now | "No market is open for trading right now" and nothing featured; Home says so above the last result | `e2e/v2.spec.ts` |
 | Only v1 is configured (a v1-only build) | v1 markets trade as before | `e2e/testnet.spec.ts` |
 
+| Scenario | Expected behaviour | Covered by |
+| --- | --- | --- |
+| Touch device without Adena | Four tabs; the market's buy buttons raise the ticket as a sheet that says buying needs Adena on a computer and copies the link; Back closes the sheet and stays | `e2e/app.spec.ts` |
+| A market with no volume, trades or holders | None of the zeros and no empty trade table are shown | by eye |
+| A settled market | The winner, the date it became final and what a share pays, each once; no status block | `e2e/status.spec.ts` |
+| Who does what | In How it works, with no address; the home page has neither it nor code | `e2e/site.spec.ts` |

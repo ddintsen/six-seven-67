@@ -1,11 +1,11 @@
 import { CHAIN, explorerRealmUrl } from '../live/config';
-import type { ChainMarket, ChainStatus } from '../live/gno';
+import type { ChainMarket } from '../live/gno';
 import type { Load } from '../live/store';
 import { EVENTS, READ_FUNCTIONS, SOURCE_EXCERPT, WRITE_FUNCTIONS } from './contractFacts';
 import { Scene } from '../brand/Scene';
 import { UNITS_SPLIT } from '../brand/scenes';
 
-export default function ContractPage({ load, chain }: { load: Load<ChainMarket[]>; chain: ChainStatus | null }) {
+export default function ContractPage({ load }: { load: Load<ChainMarket[]> }) {
   const deployed = 'data' in load && Boolean(load.data);
   const missing = load.status === 'error' && load.code === 'REALM_NOT_FOUND';
   const realmUrl = explorerRealmUrl();
@@ -15,10 +15,10 @@ export default function ContractPage({ load, chain }: { load: Load<ChainMarket[]
     <div className="contract-page">
       <section className="contract-hero" aria-labelledby="contract-title">
         <h1 id="contract-title" className="display">One realm, every rule.</h1>
-        <p className="lede">67 is one Gno package. It holds each market’s collateral, the published quotes, every position and the payouts. The app only reads it and asks Adena to sign calls to it.</p>
+        <p className="lede">One Gno package holds each market’s money, quotes and positions.</p>
         <dl className="contract-facts">
           <div><dt>Realm</dt><dd className="mono">{CHAIN.realm}</dd></div>
-          <div><dt>Network</dt><dd>{CHAIN.chainName} <span className="muted">({CHAIN.chainId}){chain ? `, block ${chain.height.toLocaleString('en-US')}` : ''}</span></dd></div>
+          <div><dt>Network</dt><dd>{CHAIN.chainName} <span className="muted">({CHAIN.chainId})</span></dd></div>
           <div><dt>Status</dt><dd>
             {deployed
               ? <span className="contract-status live">Deployed, {count} {count === 1 ? 'market' : 'markets'}</span>

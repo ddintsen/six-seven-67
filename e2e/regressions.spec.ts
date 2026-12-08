@@ -37,7 +37,7 @@ test.afterEach(async ({ page }, testInfo) => {
 test('a No link selects No and the filtered URL survives the return and a reload', async ({ page }) => {
   await page.goto('/#/markets?q=Apple&topic=Technology');
   const catalogueUrl = page.url();
-  await page.getByRole('region', { name: apple, exact: true }).getByRole('link', { name: 'No 0.21', exact: true }).click({ timeout: 15_000 });
+  await page.getByRole('region', { name: apple, exact: true }).getByRole('link', { name: 'Buy No', exact: true }).click({ timeout: 15_000 });
   await expect(page).toHaveURL(/#\/market\/apple-new-line-2026\?outcome=No$/);
   await expect(panel(page).getByRole('radio', { name: 'No 0.21', exact: true })).toBeChecked();
   await page.getByRole('link', { name: 'All markets', exact: true }).click();
@@ -61,7 +61,7 @@ test('keyboard return to a lower question restores visible focus inside the view
   await expect(question).toBeFocused();
   await expect(question).toBeInViewport({ ratio: 1 });
   await page.keyboard.press('Tab');
-  await expect(page.locator('.market-list .row').filter({ hasText: fed }).getByRole('link', { name: 'Yes 0.75', exact: true })).toBeFocused();
+  await expect(page.locator('.market-list .row').filter({ hasText: fed }).getByRole('link', { name: 'Yes 75%', exact: true })).toBeFocused();
   await page.keyboard.press('Shift+Tab');
   await expect(question).toBeFocused();
   const indicator = await question.evaluate(element => {

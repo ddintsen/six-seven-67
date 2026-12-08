@@ -842,7 +842,7 @@ a.activity-time { text-decoration: underline; text-underline-offset: 3px; }
 .blocks-flat span.mine { background: var(--flint); }
 
 .hero-call { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; width: min(640px, 100%); font-size: 14px; color: var(--muted); }
-.hero-call output { min-width: 11ch; text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
+.hero-call output { min-width: 4ch; text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
 .hero-call input { appearance: none; -webkit-appearance: none; width: 100%; height: 36px; background: transparent; cursor: pointer; }
 .hero-call input::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--control); }
 .hero-call input::-moz-range-track { height: 6px; border-radius: 3px; background: var(--control); }
@@ -957,9 +957,9 @@ a.activity-time { text-decoration: underline; text-underline-offset: 3px; }
   .story-panel:not([data-seen]) p { opacity: 1; }
 }
 
-/* Home: who does what. The diagram names every party and call; the copy
-   says what holds the money. */
-.landing .parties { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 40px 24px; align-items: center; padding-block: clamp(96px, 14svh, 168px); }
+/* The guide: who does what. The diagram names every party; the copy says
+   what holds the money. */
+.parties { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 40px 24px; align-items: center; padding-block: clamp(64px, 9svh, 112px); }
 .parties-copy { grid-column: 1 / span 4; }
 .parties-copy .section-title { white-space: nowrap; }
 .parties-copy p { margin-top: 28px; max-width: 36ch; font-size: clamp(17px, 1rem + .3vw, 20px); color: var(--muted); }
@@ -1151,8 +1151,8 @@ a.activity-time { text-decoration: underline; text-underline-offset: 3px; }
   /* The scene gives up height before the action does: the headline rides
      up into its fading lower edge, so the title, lede and Open markets fit
      the first screen of a tablet. */
-  .parties-copy, .landing .parties .parties-diagram { grid-column: 1 / -1; }
-  .landing .parties .parties-diagram { max-width: 720px; }
+  .parties-copy, .parties .parties-diagram { grid-column: 1 / -1; }
+  .parties .parties-diagram { max-width: 720px; }
   .section-head h2, .section-head p, .section-head .text-link { grid-column: 1 / -1; }
   .doc-hero h1, .doc-hero .lede, .doc-hero-aside, .contract-hero h1, .contract-hero .lede, .contract-facts { grid-column: 1 / -1; }
   .chapter-title { grid-column: 1 / -1; }
@@ -1180,7 +1180,7 @@ a.activity-time { text-decoration: underline; text-underline-offset: 3px; }
   .function-body { grid-column: 1; grid-row: auto; }
 }
 @media (max-width: 560px) {
-  .landing .landing-markets, .landing .source, .landing .parties { padding-block: 72px; }
+  .landing .landing-markets, .parties { padding-block: 72px; }
   .flow-labels { display: none; }
   .node-label { font-size: 24px; }
   .node-label.strong { font-size: 26px; }
@@ -1403,3 +1403,30 @@ a.activity-time { text-decoration: underline; text-underline-offset: 3px; }
 .is-app .market-title { order: 0; }
 .is-app .market-main > .detail-chart { order: 1; margin-top: 16px; }
 .is-app .market-facts { order: 2; }
+
+/* One title, one line, the scene or the data, one action. */
+.chapter-line { font-size: clamp(19px, 1rem + .6vw, 24px); line-height: 1.35; color: var(--ink); }
+.chapter-more { margin-top: 0; }
+.chapter-more > p { margin-top: 12px; }
+.identifiers > p { max-width: 62ch; font-size: 14px; color: var(--muted); }
+.how-end { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; padding: 24px 0 72px; }
+.how-end p { flex-basis: 100%; font-size: 13px; color: var(--muted); }
+.how-end .text-link { min-height: 44px; display: inline-flex; align-items: center; }
+.trade-bar .outcome-link, .outcome-links-lead .outcome-link { justify-content: center; }
+/* A market without a picture keeps its place in a row as two quiet blocks;
+   above a question the empty slot goes. */
+.market-thumb-row:empty { background: linear-gradient(90deg, var(--yes-bg) 50%, var(--no-bg) 50%); }
+.market-thumb-lead:empty, .market-thumb-page:empty { display: none; }
+.field-help:empty { display: none; }
+.is-app .entry-strip { min-height: 28px; padding-block: 4px; font-size: 12px; }
+.is-app .entry-strip { padding-top: calc(4px + env(safe-area-inset-top)); }
+.is-app .lead-quote .quote-label, .is-app .lead-quote .quote-sub, .is-app .lead-quote .chart { display: none; }
+.is-app .lead .lead-quote { padding-block: 12px; }
+.is-app .how-end { padding-bottom: 8px; }
+/* A chapter is its picture: the words keep to one side of it. */
+@media (min-width: 721px) {
+  .how-page .chapter.has-scene, .how-page .chapter.has-scene + .chapter.has-scene { grid-template-rows: auto 1fr; padding: 40px 0; }
+  .how-page .chapter.has-scene .chapter-title { grid-column: 1 / span 6; grid-row: 1; }
+  .how-page .chapter.has-scene .chapter-body { grid-column: 1 / span 5; grid-row: 2; align-content: start; }
+  .how-page .chapter.has-scene .chapter-scene { grid-column: 7 / -1; grid-row: 1 / span 2; padding: 0; align-self: center; justify-self: center; }
+}

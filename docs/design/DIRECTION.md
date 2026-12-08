@@ -1,3 +1,17 @@
+# One title, one line, the scene (8 December 2026)
+
+Owner, verbatim: «проверь экраны может сильно много мусора как то почитстить интересно особенно на мобе лишний текст и тд».
+
+**Rule.** A screen has one title, at most one short line, the scene or the data, and one main action. A fact is said once. Working screens carry no zeros, empty picture slots, block numbers, addresses or version names; detail opens on tap. The freed room goes to the blocks and the big numbers.
+
+**What moved.** Home keeps the hero, a four-step story in plain words (Listed, Bought, Settled, Paid), the market wall and the closing field. Who does what is now in How it works; function names and code stay on Contract. Each chapter there is a picture, one line and "The details". Browse views show chances (48%); the price of a share appears only in the ticket. A settled market's field names the winner, one line dates it, the panel says what it pays. A typed path such as /markets opens its screen, and an unknown one gets 67's own 404.
+
+# Phones and upright tablets: an app, not a site (8 December 2026)
+
+Owner, verbatim: «надо 67 и трейдвиндоу сделать в адаптиве чтобы было не как сайт а как моб приложение удобное в использовании».
+
+Below 1024 px: four tabs (Take a side, Markets, Portfolio, Guide), the working screen first, one action in thumb reach, the ticket and wallet as sheets that Back closes first, 44 px targets, safe areas, no site footer. Installable from a manifest with no service worker, so chain data is never cached. Adena is a Chrome extension only: a touch device without it says so at the action and copies the link.
+
 # Direction V8: the blocks are the interface (8 December 2026)
 
 Owner, verbatim: «надо делать как то интереснее посмотри современные интерфейсы просто на них накладывай наш дизайн стиль но чтобы прям вау был от эвордс а не просто шаблонный сайт и так же 67».

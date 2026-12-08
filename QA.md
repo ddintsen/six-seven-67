@@ -19,6 +19,20 @@ Environment: Linux x64 cloud workspace; Node 22.22; npm 10.9; Playwright 1.64 wi
 | axe-core (WCAG 2.0/2.1/2.2 A and AA tags) | No violations on home, markets, market, portfolio, how it works and contract, both venues, at 390 and 1440 (the scrollable code excerpt was made keyboard-focusable after the first run flagged it). |
 | Contrast on the real colours | Every text pair at least 4.5:1: ink on ground 16.5, muted on ground 7.7 and on hover 5.8, Yes on its tint 8.6, No on its tint 7.4, white on selected Yes 5.2 and No 6.4, ground on flint 16.5, caution 9.3, alert 7.2, code comments 4.6. Menu notes were moved from the quiet tone (4.4) to muted. |
 
+## Less text on every screen, and pages agents can read (December 8, 2026, Windows device)
+
+- **Tests**: typecheck, 94 unit tests and the browser suite passed, with the local-chain spec skipped as usual.
+- **axe and overflow**: no violations and no horizontal overflow on live data at 375, 768 and 1440 (home, markets, a final and an earlier market, portfolio, how it works, contract, status, the wallet sheet, `entry.html`, `404.html`) and at 360, 1024 and 1920 (home, markets, how it works); open-market states the same on the mock chain.
+- **Looked at**: 375, 768 and 1440 px.
+- **Not verified**: a real phone, Safari, Firefox, a screen reader, 200% zoom, a real Adena signature on this build.
+
+## The phone app (December 8, 2026, Windows device)
+
+- **Tests**: 94 unit tests, 57 browser tests passed and 1 skipped.
+- **axe**: no violations at 360, 390, 430 and 768 px; the ticket sheet at 430 and 768 was walked by hand, not axe-checked.
+- **Live, deployment 26**: the phone flow and the desktop routes without console errors; the robot's address refuses a call without its secret (401) and its six scheduled runs are in place.
+- **Not verified**: a real phone, Safari, Firefox.
+
 ## The redesign, V7 and V8 (December 8, 2026, Windows device)
 
 - **Tests** on `7e1b7c3`: typecheck, 94 unit tests, 54 browser tests passed and 1 skipped (the local-chain one).

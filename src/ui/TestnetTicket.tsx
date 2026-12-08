@@ -204,8 +204,7 @@ export default function TestnetTicket({ market, initialAmount, outcome, onOutcom
     return (
       <aside id="trade-panel" className="ticket ticket-closed" aria-labelledby="trade-heading">
         <div className="ticket-head">
-          <h2 id="trade-heading" tabIndex={-1}>{chain.finalized ? 'Result' : market.readOnly ? 'Earlier contract' : chain.state === 'proposed' ? 'Result proposed' : market.trading === 'paused' ? 'Trading paused' : expired ? 'Price expired' : 'Trading closed'}</h2>
-          <p className="ticket-venue"><span className="venue-mark testnet">{CHAIN.chainName}</span></p>
+          <h2 id="trade-heading" tabIndex={-1}>{chain.finalized ? 'Result' : market.readOnly ? 'Earlier market' : chain.state === 'proposed' ? 'Result proposed' : market.trading === 'paused' ? 'Trading paused' : expired ? 'Price expired' : 'Trading closed'}</h2>
         </div>
         {chain.finalized && chain.outcome === 'Void'
           ? <p className="ticket-closed-line">The market is void. Every holder takes back what they paid, the fee included.</p>
@@ -213,8 +212,8 @@ export default function TestnetTicket({ market, initialAmount, outcome, onOutcom
             ? <p className="ticket-closed-line"><span className={chain.winner === 'Yes' ? 'yes-text' : 'no-text'}>{chain.winner && name(chain.winner)}</span> won. Each {chain.winner && name(chain.winner)} share pays 1 GNOT from this market’s collateral.</p>
             : market.readOnly
               ? <p className="ticket-closed-line">{market.trading === 'open'
-                ? 'This market is on Markets v1, 67’s first contract. Its quotes do not expire, so it is read only here. Current markets trade on Markets v2, where every price expires within a day.'
-                : 'This market is on Markets v1, 67’s first contract, and read only here. Its oracle records the result once Polymarket settles it.'}</p>
+                ? 'Read only here: this market’s quotes never expire.'
+                : 'Read only here. The result lands once Polymarket settles it.'}</p>
             : chain.state === 'proposed'
               ? <p className="ticket-closed-line">The oracle proposed <span className={chain.outcome === 'Yes' ? 'yes-text' : chain.outcome === 'No' ? 'no-text' : ''}>{chain.outcome === 'Yes' || chain.outcome === 'No' ? name(chain.outcome) : chain.outcome}</span>. Anyone can make it final from {formatDayTime(chain.proposedAt + DISPUTE_WINDOW)} unless the guardian cancels it first.</p>
               : market.trading === 'paused'
@@ -233,7 +232,7 @@ export default function TestnetTicket({ market, initialAmount, outcome, onOutcom
     // Never a button that cannot finish: say why, and hand this exact trade to a computer.
     const asked = /^[0-9]{1,6}([.][0-9]{1,6})?$/.test(amount) ? `&amount=${amount}` : '';
     action = <>
-      <p className="cannot-sign">Buying needs Adena, a Chrome extension on a computer. Nothing can be signed on this device.</p>
+      <p className="cannot-sign">Buying needs Adena, a Chrome extension on a computer.</p>
       <CopyLink className="button primary block" url={`${window.location.origin}/#/market/${encodeURIComponent(chain.id)}?outcome=${outcome}${asked}`} />
     </>;
   } else if (!connected) action = <button ref={reviewButton} type="submit" className="button primary block">Connect Adena</button>;
@@ -244,7 +243,6 @@ export default function TestnetTicket({ market, initialAmount, outcome, onOutcom
     <aside id="trade-panel" className="ticket" aria-labelledby="trade-heading">
       <div className="ticket-head">
         <h2 id="trade-heading" tabIndex={-1}>Take a position</h2>
-        <p className="ticket-venue"><span className="venue-mark testnet">{CHAIN.chainName}</span><span>Paid in test GNOT through Adena</span></p>
       </div>
       <form onSubmit={review} noValidate>
         <fieldset className={`outcome-picker${chain.labels.Yes !== 'Yes' ? ' named' : ''}`}>
@@ -266,8 +264,7 @@ export default function TestnetTicket({ market, initialAmount, outcome, onOutcom
           </div>
         </div>
         <p id="trade-amount-help" className="field-help">
-          {cannotSign ? 'The numbers below are a preview at the current price.'
-            : !connected ? 'Connect Adena to trade with test GNOT.'
+          {cannotSign || !connected ? null
             : !onNetwork ? `Adena is on ${wallet.network.networkName || wallet.network.chainId}. Switch it to ${CHAIN.chainName} to trade here.`
               : <>Balance {formatUgnot(balance)} GNOT. Market capacity on {name(outcome)}: {formatUgnot(limit.costUgnot, 2)} GNOT.</>}
         </p>
@@ -291,7 +288,7 @@ export default function TestnetTicket({ market, initialAmount, outcome, onOutcom
         {switching === 'failed' && <p className="form-error" role="alert">Adena could not switch networks. Select {CHAIN.chainName} in the extension.</p>}
         {action}
         {CHAIN.faucetUrl && connected && onNetwork && balance < 1_000_000n && <a className="text-link" href={CHAIN.faucetUrl} target="_blank" rel="noopener noreferrer">Get test GNOT from the faucet<span className="sr-only"> (opens in a new tab)</span></a>}
-        <p className="ticket-note">A winning share pays 1 GNOT after the outcome is finalized. You can lose the full amount.{chain.feePpm > 0 ? ` The fee is ${formatPrice(chain.feePpm / 1e6)} × shares × price × (1 − price), fixed for this market and returned if it is void.` : ''} Test GNOT has no market value.</p>
+        <p className="ticket-note">You can lose the full amount. Test GNOT has no market value.</p>
       </form>
 
       <dialog ref={dialog} className="dialog review-dialog" aria-labelledby="trade-dialog-heading"

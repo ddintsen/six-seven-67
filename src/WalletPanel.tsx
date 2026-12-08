@@ -55,9 +55,8 @@ export default function WalletPanel({ expectedChainId }: { expectedChainId?: str
   }, [wallet]);
 
   if (cannotSign) {
-    return <section ref={sectionRef} className="adena-wallet read-only" aria-labelledby="adena-title">
-      <h3 id="adena-title">Adena wallet</h3>
-      <p>Adena is a Chrome extension, so signing happens on a computer. Here you can read every market, price and rule.</p>
+    return <section ref={sectionRef} className="adena-wallet read-only" aria-label="Adena wallet">
+      <p>Adena is a Chrome extension, so signing happens on a computer.</p>
       <div className="adena-actions"><CopyLink className="button primary" url={window.location.href} /></div>
     </section>;
   }

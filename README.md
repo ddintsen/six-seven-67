@@ -1,6 +1,14 @@
 # 67 (Six Seven)
 
-Prediction markets on Gno.land with frozen terms, collateral checks and outcome evidence anyone can recompute from Polygon.
+**A prediction market on Gno.land for people who want to check how a question was settled, not just be told.** Each market's question, rules and outcome binding are frozen in a Gno realm; the realm holds the collateral, records an evidence hash with every result the oracle proposes, and renders each market as a page on gno.land. It needs Gno because the contract, its source and its record are readable in the same place that holds the funds. Testnet GNOT only.
+
+| At a glance | |
+| --- | --- |
+| Live app | https://the67.click ([how to check it](https://the67.click/entry.html)) |
+| Realm | [`gno.land/r/nym-sixseven067/markets/v2`](https://onyx.testnets.gno.land/r/nym-sixseven067/markets/v2) (also [`/markets`](https://onyx.testnets.gno.land/r/nym-sixseven067/markets) and [`/home`](https://onyx.testnets.gno.land/r/nym-sixseven067/home)) |
+| Demo | [52-second walkthrough](https://dintsen.agency/assets/videos/six-seven-67/walkthrough.mp4) |
+| Realm tests | 60 pass: `cd contracts && gno test . && gno test ./v2 && gno test ./home` |
+| On chain, 8 December 2026 | Markets v2: 81 markets, 80 of them final. Markets v1: 43 |
 
 [![Tests](https://github.com/ddintsen/six-seven-67/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/ddintsen/six-seven-67/actions/workflows/tests.yml)
 
@@ -55,6 +63,14 @@ Markets v1 is the earlier contract: it has the binding and collateral checks, bu
 ## Who holds which role today
 
 On testnet every role belongs to the project: a robot key quotes and lists, results come from the owner's oracle key or a robot oracle that reads Polygon, and an operator key is the guardian. Roles change hands in two steps on chain ([`ProposeRole`](contracts/v2/markets.gno#L184), then [`AcceptRole`](contracts/v2/markets.gno#L205)), so the guardian can move to an independent party without a redeploy.
+
+## Limits today
+
+- Testnet only. Test GNOT has no value, and nothing here is cleared for real money.
+- Usage is test activity: 8 purchases from 2 addresses across both contracts, and 1 claim (8 December 2026).
+- The oracle is trusted: the realm checks the binding and stores the evidence hash, but cannot read Polygon.
+- Prices are 67's quotes following Polymarket's midpoint. There is no order book and no selling before the result.
+- Questions and rules are copied from Polymarket.
 
 ## Onyx deployment
 

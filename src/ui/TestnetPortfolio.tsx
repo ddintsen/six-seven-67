@@ -172,12 +172,9 @@ export default function TestnetPortfolio({ live, markets, onConnect }: { live: L
   if (cannotSign) {
     return (
       <div className="portfolio">
-        <div className="page-head">
-          <div className="page-title"><h1>Your positions</h1></div>
-        </div>
-        <EmptyState scene={POSITIONS_LOCKED} title="Positions open on a computer"
+        <EmptyState level={1} scene={POSITIONS_LOCKED} title="Positions open on a computer"
           action={<CopyLink className="button primary" url={window.location.href} />}>
-          Your address and claims live in Adena, a Chrome extension. Markets, prices and results are all readable here.
+          Your claims live in Adena, a Chrome extension.
         </EmptyState>
       </div>
     );
@@ -185,12 +182,9 @@ export default function TestnetPortfolio({ live, markets, onConnect }: { live: L
   if (!connected || !owner) {
     return (
       <div className="portfolio">
-        <div className="page-head">
-          <div className="page-title"><h1>Your positions</h1></div>
-        </div>
-        <EmptyState scene={POSITIONS_LOCKED} title="Connect Adena to see your positions"
+        <EmptyState level={1} scene={POSITIONS_LOCKED} title="Connect Adena to see your positions"
           action={<button type="button" className="button primary" onClick={onConnect}>Connect Adena</button>}>
-          Positions on {CHAIN.chainName} are read from the 67 contract for your address. Nothing is stored in this browser.
+          Nothing is stored in this browser.
         </EmptyState>
       </div>
     );
@@ -201,8 +195,7 @@ export default function TestnetPortfolio({ live, markets, onConnect }: { live: L
       <div className="page-head">
         <div className="page-title">
           <h1>Your positions</h1>
-          <p className="venue-note"><span className="venue-mark testnet">{CHAIN.chainName}</span><span className="mono">{owner}</span>
-            {load?.status === 'error' && load.observedAt && <span className="venue-meta caution">Showing positions read at {formatClock(load.observedAt / 1000)} UTC</span>}</p>
+          {load?.status === 'error' && load.observedAt && <p className="venue-note"><span className="venue-meta caution">Showing positions read at {formatClock(load.observedAt / 1000)} UTC</span></p>}
         </div>
       </div>
       <dl className={`summary ${totals.length > 0 ? 'summary-n' : 'summary-1'}`} style={{ '--totals': totals.length } as CSSProperties} aria-label="Portfolio summary">
@@ -216,16 +209,17 @@ export default function TestnetPortfolio({ live, markets, onConnect }: { live: L
       </div>
       {view === 'activity' ? <Activity load={trades} markets={markets} /> : (
         load?.status === 'error' && !positions ? <section className="page-state"><h2>Positions could not be read</h2><p>{load.message}</p><button type="button" className="button" onClick={() => void refreshPositions(owner)}>Try again</button></section>
-        : !positions ? <section className="page-state" aria-busy="true"><h2>Reading your positions</h2><p>From the 67 contract on {CHAIN.chainName}.</p></section>
+        : !positions ? <section className="page-state" aria-busy="true"><h2>Reading your positions</h2></section>
         : rows.length === 0 ? (returning
-          ? <EmptyState scene={FIRST_POSITION} title="Nothing open right now" action={<a className="button primary" href="#/markets">Explore markets</a>}>Your earlier purchases and claims are under Activity above.</EmptyState>
-          : <EmptyState scene={FIRST_POSITION} title="Your first question is waiting" action={<a className="button primary" href="#/markets">Explore markets</a>}>Pick a market, read its rules and buy Yes or No with test GNOT.</EmptyState>)
+          ? <EmptyState scene={FIRST_POSITION} title="Nothing open right now" action={<a className="button primary" href="#/markets">Explore markets</a>}>Earlier purchases and claims are under Activity.</EmptyState>
+          : <EmptyState scene={FIRST_POSITION} title="Your first question is waiting" action={<a className="button primary" href="#/markets">Explore markets</a>}>Buy Yes or No with test GNOT.</EmptyState>)
         : <>
-          <div className="filters" role="group" aria-label="Filter positions by lifecycle">
-            {(['All', ...groups] as Filter[]).map(item => <button type="button" key={item} aria-pressed={filter === item} onClick={() => setFilter(item)}>{item} <span>{item === 'All' ? rows.length : counts[item]}</span></button>)}
-          </div>
+          {(filter !== 'All' || groups.filter(group => counts[group] > 0).length > 1) && <div className="filters" role="group" aria-label="Filter positions by lifecycle">
+            {(['All', ...groups] as Filter[]).filter(item => item === 'All' || item === filter || counts[item] > 0).map(item => <button type="button" key={item} aria-pressed={filter === item} onClick={() => setFilter(item)}>{item} <span>{item === 'All' ? rows.length : counts[item]}</span></button>)}
+          </div>}
           {visible.length === 0 ? <section className="page-state compact"><h2>No {filter.toLowerCase()} positions</h2><button type="button" className="button" onClick={() => setFilter('All')}>Show all positions</button></section> : (
             <div className="ledger">
+              <h2 className="sr-only">Positions</h2>
               <div className="ledger-head" aria-hidden="true"><span>Market</span><span>Position</span><span>Cost</span><span>Value</span><span>Payout</span></div>
               {visible.map(row => (
                 <article key={row.position.marketId} className="ledger-row" aria-labelledby={`position-${row.position.marketId}`}>
@@ -245,7 +239,7 @@ export default function TestnetPortfolio({ live, markets, onConnect }: { live: L
           )}
         </>
       )}
-      {rows.length > 0 && <p className="ledger-note">Value is an estimate based on the current 67 quote. This version supports buying and claiming. Each winning share pays 1 GNOT after finalization.{CHAIN.faucetUrl && <> <a className="text-link" href={CHAIN.faucetUrl} target="_blank" rel="noopener noreferrer">Test GNOT faucet<span className="sr-only"> (opens in a new tab)</span></a></>}</p>}
+      {rows.length > 0 && <p className="ledger-note">Value is an estimate at the current quote.{CHAIN.faucetUrl && <> <a className="text-link" href={CHAIN.faucetUrl} target="_blank" rel="noopener noreferrer">Test GNOT faucet<span className="sr-only"> (opens in a new tab)</span></a></>}</p>}
     </div>
   );
 }
