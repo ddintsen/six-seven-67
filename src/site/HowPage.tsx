@@ -5,6 +5,7 @@ import { Scene } from '../brand/Scene';
 import type { SceneData } from '../brand/Scene';
 import Parties from '../landing/Parties';
 import { useCompact } from '../ui/compact';
+import { ROBOT_LAST_RUN } from '../live/keeper';
 import { CLAIM_PAYOUT, COLLATERAL_VAULT, ORACLE_RESULT, PRICE_SPLIT, QUESTION_FROZEN, REVIEW_TICKET, SHARE_PAYS, UNITS_SPLIT } from '../brand/scenes';
 
 const SCALE = 1_000_000n;
@@ -89,7 +90,9 @@ const CHAPTERS: Chapter[] = [
   {
     id: 'price', title: 'The price', scene: PRICE_SPLIT, line: '67 quotes its own price. A share at 0.42 reads as 42%.',
     body: [
-      'Prices are 67’s own fixed quotes. Several times a day the operator reads Polymarket’s midpoint and publishes a new quote when it moved. Each quote is numbered and kept in the market’s history.',
+      ROBOT_LAST_RUN
+        ? `Prices are 67’s own fixed quotes, taken from Polymarket’s midpoint. Each quote is numbered and kept in the market’s history. 67’s robot published them several times a day until ${ROBOT_LAST_RUN}; it is off now, so no new quotes appear.`
+        : 'Prices are 67’s own fixed quotes. Several times a day the operator reads Polymarket’s midpoint and publishes a new quote when it moved. Each quote is numbered and kept in the market’s history.',
       'Yes and No add up to 1 GNOT, or a little more where a spread applies. It is a price, not a forecast.',
     ],
     formula: ['shares = floor(spend × 1,000,000 ÷ price)', 'cost   = ceil(shares × price ÷ 1,000,000)'],

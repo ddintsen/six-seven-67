@@ -131,7 +131,7 @@ export default function MarketPage({ market, backHref, initialOutcome, initialAm
   const voided = Boolean(chainMarket?.finalized && chainMarket.outcome === 'Void');
   const sourceText = chainMarket?.state === 'proposed' ? `${named(chainMarket.outcome)} proposed by the oracle on ${formatDayTime(chainMarket.proposedAt)}; final from ${formatDayTime(chainMarket.proposedAt + DISPUTE_WINDOW)} unless the guardian cancels it`
       : settled?.state === 'Yes' || settled?.state === 'No' ? `${name(settled.state)}, settled on Polygon. Waiting for the oracle to record it here.`
-        : settled?.state === 'void' ? (chainMarket?.version === 2 ? 'Settled 50-50 on Polygon. The oracle will propose Void, which refunds every holder.' : 'Settled 50-50 on Polygon. This version of the contract cannot settle it yet.')
+        : settled?.state === 'void' ? (chainMarket?.version === 2 ? 'Settled 50-50 on Polygon. The oracle can propose Void, which refunds every holder.' : 'Settled 50-50 on Polygon. This version of the contract cannot settle it yet.')
           : 'Not reported yet';
 
   useEffect(() => {
@@ -247,7 +247,7 @@ export default function MarketPage({ market, backHref, initialOutcome, initialAm
             <section className="detail-section" aria-labelledby="lifecycle-heading">
               <h2 id="lifecycle-heading">Question status</h2>
               <dl className="status-grid">
-                <div><dt>Trading</dt><dd>{market.readOnly ? 'Read only' : market.trading === 'open' ? (market.quoteAvailable ? 'Open' : 'Open, waiting for a new quote') : market.trading === 'paused' ? 'Paused' : 'Closed'}</dd></div>
+                <div><dt>Trading</dt><dd>{market.readOnly ? 'Read only' : market.trading === 'open' ? (market.quoteAvailable ? 'Open' : 'Open, no current quote') : market.trading === 'paused' ? 'Paused' : 'Closed'}</dd></div>
                 <div><dt>Source outcome</dt><dd>{sourceText}</dd></div>
                 <div><dt>Payouts</dt><dd>After the outcome is finalized</dd></div>
               </dl>

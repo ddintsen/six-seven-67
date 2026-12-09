@@ -621,6 +621,7 @@ a.activity-time { text-decoration: underline; text-underline-offset: 3px; }
 .change-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; }
 .change-value { font-variant-numeric: tabular-nums; color: var(--muted); }
 .role-line { margin-top: 20px; font-size: 15px; }
+.status-robot { max-width: 62ch; margin-top: 16px; padding: 12px 16px; border-radius: var(--radius); background: var(--surface); font-size: 14px; line-height: 1.55; }
 .role-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 20px; padding: 12px 16px; border-radius: var(--radius); background: var(--surface); font-size: 15px; }
 .attention-list { display: grid; gap: 14px; list-style: none; max-width: 760px; }
 .attention-list li { display: grid; gap: 2px; font-size: 15px; }

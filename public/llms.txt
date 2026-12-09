@@ -13,7 +13,7 @@ Gnome Tavern hackathon entry, built on Gno.land (Onyx testnet, chain id onyx-1).
 - [gno.land/r/nym-sixseven067/markets](https://onyx.testnets.gno.land/r/nym-sixseven067/markets)
 - [gno.land/r/nym-sixseven067/home](https://onyx.testnets.gno.land/r/nym-sixseven067/home)
 - [Repository](https://github.com/ddintsen/six-seven-67)
-- [52-second walkthrough](https://dintsen.agency/assets/videos/six-seven-67/walkthrough.mp4)
+- [52-second walkthrough](https://the67.click/media/67-walkthrough.mp4) (recorded 15 October: older design, keeper still running)
 - [Entry on DoraHacks](https://dorahacks.io/build/52004)
 - [The same page for people](https://the67.click/entry.html)
 
@@ -21,26 +21,27 @@ Gnome Tavern hackathon entry, built on Gno.land (Onyx testnet, chain id onyx-1).
 
 1. Open a finished market on gno.land, [Panthers vs. Eagles](https://onyx.testnets.gno.land/r/nym-sixseven067/markets/v2:nfl-car-phi-2026-10-18). The realm shows the rules fixed at listing, the result and the evidence hash.
 2. Follow its money: [bought](https://rpc.onyx.testnets.gno.land/tx?hash=0xA5F90CB7C145443E6C153913967161EF2043C4482FA0C275BC97CC6E29F4C3DA) (block 432,668), [result proposed](https://rpc.onyx.testnets.gno.land/tx?hash=0xFB22504649D26C75A625A518F3E792CCFD50F6FA0249844EC04E5563D304C767) (block 1,442,078), [made final after 24 hours](https://rpc.onyx.testnets.gno.land/tx?hash=0x5D29EB4535C14065BC8AE379023DBC1AADCE97B2AE4B812D2E34ECBA0218C144) (block 1,467,383).
-3. Open [the markets](https://the67.click/#/markets): every market with its result, and Polymarket's open markets mirrored below. No wallet needed to read.
+3. Open [the markets](https://the67.click/#/markets): markets and their results, and Polymarket's open markets mirrored below. No wallet needed to read.
 
 ## Where the evidence is
 
 - Technical quality: The realm refuses a changed or expired quote, an inexact payment and an uncovered position; a result must restate the frozen binding. 60 realm tests pass (31, 27 and 2). [Source on gno.land](https://onyx.testnets.gno.land/r/nym-sixseven067/markets/v2$source), [CI](https://github.com/ddintsen/six-seven-67/actions/workflows/tests.yml)
 - User appeal: A question, two sides, one price; the payout is visible before signing. [The exchange](https://the67.click/#/markets), [how it works](https://the67.click/#/how)
 - Creativity: Resolution you can audit: anyone rebuilds the oracle's hash from Polygon. [Evidence guide](https://github.com/ddintsen/six-seven-67/blob/main/docs/ONYX-EVIDENCE.md) with a one-command, read-only check
-- Docs and demo: A one-minute verification path and a walkthrough. [README](https://github.com/ddintsen/six-seven-67#readme), [walkthrough](https://dintsen.agency/assets/videos/six-seven-67/walkthrough.mp4), [contract documentation](https://github.com/ddintsen/six-seven-67/blob/main/contracts/README.md)
+- Docs and demo: A one-minute verification path and a walkthrough. [README](https://github.com/ddintsen/six-seven-67#readme), [walkthrough](https://the67.click/media/67-walkthrough.mp4), [contract documentation](https://github.com/ddintsen/six-seven-67/blob/main/contracts/README.md)
 
 ## What is different
 
 - To resolve a market, the oracle must repeat the condition, rules hash and token IDs frozen at listing and commit a hash of Polygon's settlement record. A guardian has 24 hours to cancel; then anyone can finalize.
 - Every market is a gno.land page drawn by the realm from its own state.
-- A scheduled, deterministic keeper lists matches, renews quotes and finalizes results; on Markets v2 the realm limits what each of its keys may do.
-- As of 8 December 2026, Markets v2 holds 81 markets, 80 of them final, and Markets v1 holds 43 more.
+- A deterministic keeper listed matches, renewed quotes and finalized results on a schedule until 8 December 2026; on Markets v2 the realm limits what each of its keys may do.
+- By 8 December 2026, 80 markets on Markets v2 had reached a final result; Markets v1 holds 43 more.
 
 ## Honest limits
 
 - Testnet only. Test GNOT has no value, and nothing here is cleared for real money.
 - Usage is test activity: 8 purchases from 2 addresses across both contracts, and 1 claim.
 - The oracle is trusted: the realm checks the binding and stores the hash but cannot read Polygon. All operator roles still belong to the project.
-- Prices are 67's quotes following Polymarket's midpoint. No order book, no selling before the result.
+- The keeper is off for now: its host stopped serving it. No new quotes, matches or results are published, and after the last open match closes on 9 December 2026 at 19:50 UTC nothing can be bought until it runs again.
+- Prices are 67's quotes taken from Polymarket's midpoint. No order book, no selling before the result.
 - Questions and rules are copied from Polymarket. Not affiliated with Polymarket or Gno.land.
