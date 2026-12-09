@@ -8,7 +8,7 @@ import type { ChainMarket, ChainStatus } from '../live/gno';
 import { refreshMarkets } from '../live/store';
 import type { Load } from '../live/store';
 import { canTrade, priceOf } from '../view';
-import { ROBOT_LAST_RUN } from '../live/keeper';
+import { ROBOT_PAUSED_SINCE } from '../live/keeper';
 import type { MarketView } from '../view';
 import { QuoteFreshness } from './QuoteFreshness';
 import { PriceChart } from './Chart';
@@ -191,7 +191,7 @@ export default function Markets({ markets, load, chain, query, category, onCateg
       ) : (
         <section className="page-state compact" aria-labelledby="none-open">
           <h2 id="none-open">{filtering ? 'Nothing here is open for trading right now' : 'No market is open for trading right now'}</h2>
-          <p>{ROBOT_LAST_RUN ? 'No new matches are listed while 67’s robot is off.' : 'New matches open as they are listed.'}</p>
+          <p>{ROBOT_PAUSED_SINCE ? `New listings are paused since ${ROBOT_PAUSED_SINCE}.` : 'New matches open as they are listed.'}</p>
         </section>
       )}
 
