@@ -21,7 +21,7 @@ Environment: Linux x64 cloud workspace; Node 22.22; npm 10.9; Playwright 1.64 wi
 
 ## The move to GitHub Pages (December 9, 2026, Windows device)
 
-- **Why**: Vercel stopped serving the whole account (402), so the site moved to GitHub Pages (`gh-pages` branch, `scripts/prepare-pages.mjs`). The robot ran on Vercel and is off; the site says so.
+- **Why**: Vercel stopped serving the whole account (402), so the site moved to GitHub Pages (`gh-pages` branch, `scripts/prepare-pages.mjs`). The robot runs on Vercel and is paused since 9 December; the site says so.
 - **Tests**: typecheck, 94 unit tests, 56 browser tests passed and 1 skipped.
 - **Served by GitHub, checked at 375 and 1440 px** before the domain moved (the browser pointed `the67.click` at GitHub's address): eight screens without horizontal overflow, typed paths open their screens, an unknown path gets 67's 404, the walkthrough loads (52 s, 1920 × 1080). Over plain HTTP the status page fails, because browsers offer no SHA-256 outside HTTPS; it reads on a secure origin.
 - **Not verified**: HTTPS on the domain (needs the DNS change and GitHub's certificate), a real phone, Safari, Firefox.

@@ -9,7 +9,7 @@
 | Demo | [52-second walkthrough](https://the67.click/media/67-walkthrough.mp4), recorded 15 October: older design, keeper still running |
 | Realm tests | 60 pass: `cd contracts && gno test . && gno test ./v2 && gno test ./home` |
 | On chain, 8 December 2026 | Markets v2: 80 markets final. Markets v1: 43 |
-| Keeper | Off since 8 December 2026: no new quotes, matches or automatic results for now |
+| Keeper | Paused since 9 December 2026: no new quotes, matches or automatic results for now |
 
 [![Tests](https://github.com/ddintsen/six-seven-67/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/ddintsen/six-seven-67/actions/workflows/tests.yml)
 
@@ -63,15 +63,15 @@ Markets v1 is the earlier contract: it has the binding and collateral checks, bu
 
 ## Who holds which role today
 
-On testnet every role belongs to the project: a robot key quotes and lists, results come from the owner's oracle key or a robot oracle that reads Polygon, and an operator key is the guardian. The robot has not run since 8 December 2026 (its host stopped serving it), so none of its quoting, listing or finalizing happens at present. Roles change hands in two steps on chain ([`ProposeRole`](contracts/v2/markets.gno#L184), then [`AcceptRole`](contracts/v2/markets.gno#L205)), so the guardian can move to an independent party without a redeploy.
+On testnet every role belongs to the project: a robot key quotes and lists, results come from the owner's oracle key or a robot oracle that reads Polygon, and an operator key is the guardian. The robot is paused since 9 December 2026. Roles change hands in two steps on chain ([`ProposeRole`](contracts/v2/markets.gno#L184), then [`AcceptRole`](contracts/v2/markets.gno#L205)), so the guardian can move to an independent party without a redeploy.
 
 ## Limits today
 
 - Testnet only. Test GNOT has no value, and nothing here is cleared for real money.
 - Usage is test activity: 8 purchases from 2 addresses across both contracts, and 1 claim (8 December 2026).
 - The oracle is trusted: the realm checks the binding and stores the evidence hash, but cannot read Polygon.
-- The robot is off for now: no new quotes, matches or results are published, and after the last open match closes on 9 December 2026 at 19:50 UTC nothing can be bought until it runs again.
-- Prices are 67's quotes taken from Polymarket's midpoint. There is no order book and no selling before the result.
+- The robot is paused since 9 December 2026: after 19:50 UTC that day, when the last open match closes, nothing can be bought until it runs again.
+- Prices are 67's quotes following Polymarket's midpoint (updates paused since 9 December 2026). There is no order book and no selling before the result.
 - Questions and rules are copied from Polymarket.
 
 ## Onyx deployment
