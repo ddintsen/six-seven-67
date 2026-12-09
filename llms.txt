@@ -34,7 +34,7 @@ Gnome Tavern hackathon entry, built on Gno.land (Onyx testnet, chain id onyx-1).
 
 - To resolve a market, the oracle must repeat the condition, rules hash and token IDs frozen at listing and commit a hash of Polygon's settlement record. A guardian has 24 hours to cancel; then anyone can finalize.
 - Every market is a gno.land page drawn by the realm from its own state.
-- A deterministic keeper listed matches, renewed quotes and finalized results on a schedule until 8 December 2026; on Markets v2 the realm limits what each of its keys may do.
+- A scheduled, deterministic keeper lists matches, renews quotes and finalizes results; on Markets v2 the realm limits what each of its keys may do. It is paused since 9 December 2026: after 19:50 UTC that day, when the last open match closes, nothing can be bought until it runs again.
 - By 8 December 2026, 80 markets on Markets v2 had reached a final result; Markets v1 holds 43 more.
 
 ## Honest limits
@@ -42,6 +42,5 @@ Gnome Tavern hackathon entry, built on Gno.land (Onyx testnet, chain id onyx-1).
 - Testnet only. Test GNOT has no value, and nothing here is cleared for real money.
 - Usage is test activity: 8 purchases from 2 addresses across both contracts, and 1 claim.
 - The oracle is trusted: the realm checks the binding and stores the hash but cannot read Polygon. All operator roles still belong to the project.
-- The keeper is off for now: its host stopped serving it. No new quotes, matches or results are published, and after the last open match closes on 9 December 2026 at 19:50 UTC nothing can be bought until it runs again.
-- Prices are 67's quotes taken from Polymarket's midpoint. No order book, no selling before the result.
+- Prices are 67's quotes following Polymarket's midpoint (updates paused since 9 December 2026). No order book, no selling before the result.
 - Questions and rules are copied from Polymarket. Not affiliated with Polymarket or Gno.land.
