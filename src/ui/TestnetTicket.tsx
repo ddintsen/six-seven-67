@@ -8,6 +8,7 @@ import type { ChainPosition } from '../live/gno';
 import { refreshMarkets, refreshPositions, refreshTrades } from '../live/store';
 import type { LiveState } from '../live/store';
 import { canTrade } from '../view';
+import { ROBOT_LAST_RUN } from '../live/keeper';
 import type { MarketView } from '../view';
 import { formatDayTime, formatPrice } from './format';
 import { explainFailure } from '../live/failures';
@@ -71,7 +72,7 @@ export default function TestnetTicket({ market, initialAmount, outcome, onOutcom
   const blocked = !tradable
     ? (chain.finalized ? (chain.winner ? `This question resolved ${name(chain.winner)}. Claim winning positions in Portfolio.` : 'This market is void. Take your refund in Portfolio.')
       : market.trading === 'paused' ? 'Trading is paused in this market. Positions and claims are not affected.'
-        : expired ? 'This price has expired. Trading resumes when the next quote is published.'
+        : expired ? (ROBOT_LAST_RUN ? 'This price has expired. 67 is not publishing new quotes while its robot is off.' : 'This price has expired. Trading resumes when the next quote is published.')
           : 'Trading has closed. The outcome is awaiting finalization by the oracle.')
     : limit.costUgnot === 0n ? `The market has no collateral left for ${name(outcome)} right now.` : '';
 
@@ -219,8 +220,8 @@ export default function TestnetTicket({ market, initialAmount, outcome, onOutcom
               : market.trading === 'paused'
                 ? <p className="ticket-closed-line">New purchases are paused. Positions and claims are not affected.</p>
                 : expired
-                  ? <p className="ticket-closed-line">The last price is older than the contract accepts. Trading resumes when the next quote is published.</p>
-                  : <p className="ticket-closed-line">Trading has closed. The result is recorded here by the market’s oracle once Polymarket settles it.</p>}
+                  ? <p className="ticket-closed-line">The last price is older than the contract accepts. {ROBOT_LAST_RUN ? '67 is not publishing new quotes while its robot is off.' : 'Trading resumes when the next quote is published.'}</p>
+                  : <p className="ticket-closed-line">Trading has closed. {ROBOT_LAST_RUN ? 'The result waits for the market’s oracle: 67’s robot, which reports it, is off.' : 'The result is recorded here by the market’s oracle once Polymarket settles it.'}</p>}
         {chain.finalized && <a className="button primary block" href="#/portfolio">{chain.outcome === 'Void' ? 'Take your refund in Portfolio' : 'Claim in Portfolio'}</a>}
         {!chain.finalized && market.readOnly && <a className="button block" href="#/markets">See open markets</a>}
       </aside>

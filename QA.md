@@ -19,6 +19,13 @@ Environment: Linux x64 cloud workspace; Node 22.22; npm 10.9; Playwright 1.64 wi
 | axe-core (WCAG 2.0/2.1/2.2 A and AA tags) | No violations on home, markets, market, portfolio, how it works and contract, both venues, at 390 and 1440 (the scrollable code excerpt was made keyboard-focusable after the first run flagged it). |
 | Contrast on the real colours | Every text pair at least 4.5:1: ink on ground 16.5, muted on ground 7.7 and on hover 5.8, Yes on its tint 8.6, No on its tint 7.4, white on selected Yes 5.2 and No 6.4, ground on flint 16.5, caution 9.3, alert 7.2, code comments 4.6. Menu notes were moved from the quiet tone (4.4) to muted. |
 
+## The move to GitHub Pages (December 9, 2026, Windows device)
+
+- **Why**: Vercel stopped serving the whole account (402), so the site moved to GitHub Pages (`gh-pages` branch, `scripts/prepare-pages.mjs`). The robot ran on Vercel and is off; the site says so.
+- **Tests**: typecheck, 94 unit tests, 56 browser tests passed and 1 skipped.
+- **Served by GitHub, checked at 375 and 1440 px** before the domain moved (the browser pointed `the67.click` at GitHub's address): eight screens without horizontal overflow, typed paths open their screens, an unknown path gets 67's 404, the walkthrough loads (52 s, 1920 × 1080). Over plain HTTP the status page fails, because browsers offer no SHA-256 outside HTTPS; it reads on a secure origin.
+- **Not verified**: HTTPS on the domain (needs the DNS change and GitHub's certificate), a real phone, Safari, Firefox.
+
 ## Less text on every screen, and pages agents can read (December 8, 2026, Windows device)
 
 - **Tests**: typecheck, 94 unit tests and the browser suite passed, with the local-chain spec skipped as usual.

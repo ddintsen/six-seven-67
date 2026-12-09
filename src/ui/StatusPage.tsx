@@ -9,6 +9,7 @@ import { formatUgnot } from '../live/gno';
 import type { Action, MarketStatus } from '../live/oracle';
 import { refreshMarkets } from '../live/store';
 import { refreshStatus, statusSnapshot, useStatus } from '../live/status';
+import { ROBOT_LAST_RUN } from '../live/keeper';
 import type { Roles } from '../live/status';
 import { formatClock, formatDay, formatPrice, shortAddress } from './format';
 
@@ -244,6 +245,7 @@ export default function StatusPage() {
     <div className="status-page">
       {head}
       <p className="status-lede">For every market: what the 67 realm holds, Polymarket’s price and what Polygon has settled. Read again every minute.</p>
+      {ROBOT_LAST_RUN && <p className="status-robot">67’s robot is off; it last ran on {ROBOT_LAST_RUN}. It published quotes, listed matches and made results final, so none of that happens by itself now.</p>}
 
       {me && (admin || quoterV2 || oracleOf > 0) && <p className="role-line">This account is {[admin && 'the administrator', quoterV2 && !admin && 'the quoter', oracleOf > 0 && `the oracle of ${oracleOf === 1 ? '1 market' : `${oracleOf} markets`}`].filter(Boolean).join(' and ')}.</p>}
       <p className={notice ? 'inline-notice success' : 'sr-only'} role="status">{notice}</p>
