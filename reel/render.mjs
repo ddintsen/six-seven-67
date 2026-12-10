@@ -20,7 +20,9 @@ const layer = arg('layer', 'both');
 const executablePath = process.env.REEL_BROWSER || '/opt/pw-browsers/chromium';
 const base = process.env.REEL_URL || 'http://127.0.0.1:6767/reel/index.html';
 
-const browser = await chromium.launch({ executablePath, args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist', '--disable-gpu-vsync'] });
+// REEL_BROWSER=chrome uses the installed Chrome and its own graphics.
+const browser = await chromium.launch(process.env.REEL_BROWSER === 'chrome' ? { channel: 'chrome' }
+  : { executablePath, args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist', '--disable-gpu-vsync'] });
 const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: scale });
 page.setDefaultTimeout(300000);
 page.on('console', message => { if (message.type() === 'error') console.error('page:', message.text()); });

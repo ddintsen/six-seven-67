@@ -19,7 +19,8 @@ export interface MockMarket {
 }
 export interface MockPosition { yes: bigint; no: bigint; spent: bigint; claimed: boolean; paid: bigint }
 
-const NOW = 1_791_800_000; // 2026-10-12
+// 2026-10-12 for every test. The walkthrough film (reel/walk) sets its own day through MOCK_NOW.
+const NOW = Number(process.env.MOCK_NOW) || 1_791_800_000;
 export const MOCK_NOW = NOW;
 export function seedMarkets(): MockMarket[] {
   const make = (id: string, question: string, conditionId: string, yesPricePpm: number, closesAt: number): MockMarket => ({
@@ -55,6 +56,8 @@ function marketJson(m: MockMarket) {
 // IDs a topic filter matches; the response drops them, as Gamma's does not carry tags.
 export interface GammaFixture { question: string; conditionId: string; outcomes: string[]; prices: number[]; tags: number[]; eventSlug: string; endDate: string; volume: number; description: string; image: string | null }
 export const IMAGE_ORIGIN = 'https://polymarket-upload.s3.us-east-2.amazonaws.com';
+// Polymarket's price history (src/live/gamma.ts): the data API that replaced the CLOB's /prices-history.
+export const PRICE_HISTORY_ROUTE = 'https://data-api.polymarket.com/v2/prices-history**';
 export function gammaMarket(question: string, conditionId: string, more: Partial<GammaFixture> = {}): GammaFixture {
   return { question, conditionId, outcomes: ['Yes', 'No'], prices: [0.62, 0.38], tags: [2], eventSlug: question.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
     endDate: '2027-06-30T12:00:00Z', volume: 1_250_000, description: `This market will resolve to “Yes” if ${question.replace(/\?$/, '')}.`,
@@ -243,9 +246,9 @@ export class MockChain {
     await page.route(`${IMAGE_ORIGIN}/**`, (route: Route) => route.fulfill({ contentType: 'image/png', body: PIXEL }));
     // No midpoint unless a test installs MockSources, which answers one per market.
     await page.route('https://clob.polymarket.com/midpoint**', (route: Route) => route.fulfill({ json: {} }));
-    await page.route('https://clob.polymarket.com/prices-history**', (route: Route) => {
+    await page.route(PRICE_HISTORY_ROUTE, (route: Route) => {
       const start = NOW - 30 * 86_400;
-      return route.fulfill({ json: { history: Array.from({ length: 31 }, (_, i) => ({ t: start + i * 86_400, p: Math.round((0.4 + 0.08 * Math.sin(i / 4)) * 1000) / 1000 })) } });
+      return route.fulfill({ json: { data: Array.from({ length: 31 }, (_, i) => ({ timestamp: start + i * 86_400, price: Math.round((0.4 + 0.08 * Math.sin(i / 4)) * 1000) / 1000, resolution_seconds: 86_400 })), pagination: { has_more: false } } });
     });
   }
 

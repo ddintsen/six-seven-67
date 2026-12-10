@@ -1,0 +1,63 @@
+WEBVTT
+
+NOTE
+What each part of the film is, as the film says on screen under its captions:
+0:00 to 0:36: This part runs on the chain stand-in of the project’s tests, so no wallet signs on camera. The games, prices and pictures are Polymarket’s, 10 December 2026.
+0:36 to 0:42: Live: gno.land on the Onyx testnet, a real market of the realm.
+0:42 to 0:47: Real data: the realm on the Onyx testnet, read 10 December 2026.
+
+00:00:00.200 --> 00:00:02.950
+Real questions
+From Polymarket, word for word: the question and its rules.
+
+00:00:03.000 --> 00:00:05.950
+Every open market, live
+Polymarket’s other markets, mirrored below ours.
+
+00:00:06.000 --> 00:00:09.950
+Pick a match
+In a match, the teams are the outcomes.
+
+00:00:10.000 --> 00:00:13.950
+Our price, their line
+Green is 67’s quote. Grey is Polymarket’s price.
+
+00:00:14.000 --> 00:00:16.450
+Connect Adena
+The Gno.land wallet, on the Onyx testnet.
+
+00:00:16.500 --> 00:00:18.450
+Pick a side
+The buy button takes the side’s colour.
+
+00:00:18.500 --> 00:00:20.450
+See the fee first
+Shares, fee and payout follow the amount.
+
+00:00:20.500 --> 00:00:23.450
+Sign once
+One call to the contract, signed in Adena.
+
+00:00:23.500 --> 00:00:25.950
+Confirmed
+The app reads the position back from the contract before it says so.
+
+00:00:26.000 --> 00:00:29.950
+Winners claim 1 GNOT a share
+Once the result is final. The stand-in ends this game early to show it.
+
+00:00:30.000 --> 00:00:32.950
+Results from Polygon
+The oracle proposes what Polymarket settled on chain.
+
+00:00:33.000 --> 00:00:35.950
+Final after 24 hours
+A guardian can cancel in the window. Then anyone makes it final.
+
+00:00:36.000 --> 00:00:41.900
+Public on gno.land
+A finished game on the live realm: rules, result and quotes, rendered by the contract.
+
+00:00:42.000 --> 00:00:46.900
+Every rule, one page
+Each call and each refusal, held to the Gno source by a test.

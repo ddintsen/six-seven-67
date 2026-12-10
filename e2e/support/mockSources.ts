@@ -29,7 +29,6 @@ export class MockSources {
   async install(page: Page) {
     await page.route('https://clob.polymarket.com/**', async (route: Route) => {
       const url = new URL(route.request().url());
-      if (url.pathname === '/prices-history') return route.fallback(); // the chain mock serves it
       if (url.pathname === '/midpoint') {
         const token = url.searchParams.get('token_id');
         const market = this.all().find(m => m.yesTokenId === token);

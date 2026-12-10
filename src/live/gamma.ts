@@ -3,6 +3,7 @@
 // without anything on our side. Every response is untrusted: validated,
 // bounded, and only ever shown, never used to settle or to price a trade.
 import type { Category } from '../domain';
+import { SENSITIVE } from './listing.ts';
 
 export const GAMMA_ORIGIN = 'https://gamma-api.polymarket.com';
 export const POLYMARKET_SITE = 'https://polymarket.com';
@@ -100,6 +101,11 @@ export function parseCatalogueMarket(value: unknown, event?: { slug: string; tit
   };
 }
 
+// 67 keeps violence, death and war off its showcase (the listing rule in
+// listing.ts). The mirror and its search follow the same rule, so the page
+// never shows a question 67 would refuse to list.
+const showable = (m: CatalogueMarket) => !SENSITIVE.test(m.question) && !SENSITIVE.test(m.eventTitle);
+
 // A page of open markets, most traded in the last day first, optionally in one topic.
 export async function fetchCatalogue(options: { topic?: Category; offset?: number; limit?: number; signal?: AbortSignal; fetcher?: Fetcher } = {}): Promise<CatalogueMarket[]> {
   const { topic = 'All', offset = 0, limit = 50, signal, fetcher = (u, i) => fetch(u, i) } = options;
@@ -107,7 +113,7 @@ export async function fetchCatalogue(options: { topic?: Category; offset?: numbe
   if (topic !== 'All') { search.set('tag_id', String(TOPIC_TAGS[topic])); search.set('related_tags', 'true'); }
   const data = await getJson(fetcher, `${GAMMA_ORIGIN}/markets?${search}`, signal);
   if (!Array.isArray(data)) throw new CatalogueError('Polymarket returned an unexpected list.');
-  return data.map(item => parseCatalogueMarket(item)).filter((m): m is CatalogueMarket => m !== null);
+  return data.map(item => parseCatalogueMarket(item)).filter((m): m is CatalogueMarket => m !== null).filter(showable);
 }
 
 // Polymarket's own search, flattened from events to their open markets.
@@ -127,7 +133,7 @@ export async function searchCatalogue(query: string, options: { signal?: AbortSi
       if (parsed) out.push(parsed);
     }
   }
-  return out.sort((a, b) => b.volume24h - a.volume24h);
+  return out.filter(showable).sort((a, b) => b.volume24h - a.volume24h);
 }
 
 // One market by its condition ID, for the page of a market 67 has not listed.
@@ -160,17 +166,21 @@ export async function fetchImages(conditionIds: string[], options: { signal?: Ab
   return out;
 }
 
-// Polymarket's own price history for one outcome token, from its CLOB.
+// Polymarket's own price history for one outcome token, from its data API.
+// The CLOB's /prices-history was retired on 10 December 2026: it answers 410
+// and names this address, which takes the token and a bucket in seconds and
+// answers { data: [{ timestamp, price }] }.
+export const PRICE_HISTORY_URL = 'https://data-api.polymarket.com/v2/prices-history';
 export async function fetchPriceHistory(tokenId: string, options: { signal?: AbortSignal; fetcher?: Fetcher; interval?: '1w' | '1m' | 'max' } = {}): Promise<{ at: number; yes: number }[]> {
   if (!/^\d{1,100}$/.test(tokenId)) return [];
   const { signal, fetcher = (u, i) => fetch(u, i), interval = '1m' } = options;
-  const data = await getJson(fetcher, `https://clob.polymarket.com/prices-history?market=${tokenId}&interval=${interval}&fidelity=${interval === '1w' ? 60 : 720}`, signal);
-  const history = isRecord(data) && Array.isArray(data.history) ? data.history : [];
-  return history.flatMap(point => {
+  const data = await getJson(fetcher, `${PRICE_HISTORY_URL}?tokenId=${tokenId}&interval=${interval}&bucketSeconds=${interval === '1w' ? 3600 : 43_200}`, signal);
+  const points = isRecord(data) && Array.isArray(data.data) ? data.data : [];
+  return points.flatMap(point => {
     if (!isRecord(point)) return [];
-    const at = Number(point.t), yes = Number(point.p);
-    return Number.isFinite(at) && Number.isFinite(yes) && yes >= 0 && yes <= 1 ? [{ at, yes }] : [];
-  }).slice(-400);
+    const at = Number(point.timestamp), yes = Number(point.price);
+    return Number.isFinite(at) && at > 0 && Number.isFinite(yes) && yes >= 0 && yes <= 1 ? [{ at, yes }] : [];
+  }).sort((a, b) => a.at - b.at).slice(-400);
 }
 
 export const polymarketEventUrl = (eventSlug: string) => `${POLYMARKET_SITE}/event/${encodeURIComponent(eventSlug)}`;
