@@ -6,7 +6,7 @@
 | --- | --- |
 | Live app | https://the67.click ([how to check it](https://the67.click/entry.html)) |
 | Realm | [`gno.land/r/nym-sixseven067/markets/v2`](https://onyx.testnets.gno.land/r/nym-sixseven067/markets/v2) (also [`/markets`](https://onyx.testnets.gno.land/r/nym-sixseven067/markets) and [`/home`](https://onyx.testnets.gno.land/r/nym-sixseven067/home)) |
-| Demo | [52-second walkthrough](https://the67.click/media/67-walkthrough.mp4) of the site as it is, recorded 10 December 2026 ([its words as text](https://the67.click/media/67-walkthrough.en.vtt)). The film says on screen what each part is: the exchange scenes run on the chain stand-in of the project's tests with that day's Polymarket games; the gno.land page and the contract page show the live realm |
+| Demo | [52-second walkthrough](https://the67.click/media/67-walkthrough.mp4) of the site as it is, recorded 10 December 2026 ([its words as text](https://the67.click/media/67-walkthrough.en.vtt)). The film says on screen what each part is: the exchange scenes run on the chain stand-in of the project's tests with that day's Polymarket games; the gno.land page and the contract page show the live realm. Music: "Summer Day" by Kevin MacLeod ([incompetech.com](https://incompetech.com)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Realm tests | 60 pass: `cd contracts && gno test . && gno test ./v2 && gno test ./home` |
 | On chain, 10 December 2026 (block 1,762,680) | Markets v2: 82 markets, 80 of them final and two waiting for their result. Markets v1: 43 |
 | Keeper | Paused since 9 December 2026: no new quotes, matches or automatic results for now |

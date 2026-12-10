@@ -3,7 +3,7 @@
 //   node --experimental-strip-types reel/walk/captions.ts
 // previews/reel/ gets SRT and VTT beside the film; public/media/ gets the VTT, which the site serves next to
 // the film for readers who cannot watch it.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { CAPTIONS, SOURCES } from './film.ts';
 
 const stamp = (t: number, sep: string) => {
@@ -15,7 +15,8 @@ const clock = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60))
 const cues = CAPTIONS.map(c => ({ from: c.from, to: c.to + 0.3, text: `${c.lines.join(' ')}\n${c.note}` }));
 const parts = SOURCES.map(s => `${clock(s.from)} to ${clock(s.to)}: ${s.text}`).join('\n');
 const srt = cues.map((c, i) => `${i + 1}\n${stamp(c.from, ',')} --> ${stamp(c.to, ',')}\n${c.text}\n`).join('\n');
-const vtt = `WEBVTT\n\nNOTE\nWhat each part of the film is, as the film says on screen under its captions:\n${parts}\n\n${cues.map(c => `${stamp(c.from, '.')} --> ${stamp(c.to, '.')}\n${c.text}\n`).join('\n')}`;
+const music = readFileSync('reel/walk/MUSIC.txt', 'utf8').trim();
+const vtt = `WEBVTT\n\nNOTE\nWhat each part of the film is, as the film says on screen under its captions:\n${parts}\n\nNOTE\n${music}\n\n${cues.map(c => `${stamp(c.from, '.')} --> ${stamp(c.to, '.')}\n${c.text}\n`).join('\n')}`;
 mkdirSync('previews/reel', { recursive: true });
 writeFileSync('previews/reel/67-walkthrough.en.srt', srt);
 writeFileSync('previews/reel/67-walkthrough.en.vtt', vtt);
