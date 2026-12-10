@@ -5,7 +5,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { CHAIN, REALMS } from './config';
 import { ChainError, fetchAdministrator, fetchRolesV2, fetchStatus, qevalRaw } from './gno';
 import type { ChainStatus, RolesV2 } from './gno';
-import { fetchAllMarkets } from './store';
+import { fetchAllMarkets, PATIENT_TIMEOUT_MS } from './store';
 import { decide, realmAddress } from './oracle';
 import type { MarketStatus } from './oracle';
 import { fetchClob } from './polymarket';
@@ -55,12 +55,16 @@ async function fetchBalance(address: string): Promise<bigint | null> {
   }
 }
 
-export function refreshStatus(): Promise<void> {
-  if (refreshing) return refreshing;
+// `fresh`: the read follows a signature, so it must not reuse a list that was
+// read before the transaction landed.
+export function refreshStatus(fresh = false): Promise<void> {
+  if (refreshing) return fresh ? refreshing.then(() => refreshStatus(true)) : refreshing;
   if (state.status !== 'ready') publish({ status: 'loading' });
   refreshing = (async () => {
     try {
-      const [chain, markets] = await Promise.all([fetchStatus(CHAIN.rpcUrl), fetchAllMarkets()]);
+      // Patient, and sharing the lists the page has just read or is reading:
+      // this page is opened to wait for an answer, not to ask the node twice.
+      const [chain, markets] = await Promise.all([fetchStatus(CHAIN.rpcUrl), fetchAllMarkets({ timeoutMs: PATIENT_TIMEOUT_MS, share: fresh ? undefined : 'recent' })]);
       const v2 = REALMS.find(r => r.version === 2) ?? null;
       const [administrator, pending, rolesV2] = await Promise.all([fetchAdministrator(CHAIN.rpcUrl, CHAIN.realm), fetchPending().catch(() => null),
         v2 && markets.some(m => m.version === 2) ? fetchRolesV2(CHAIN.rpcUrl, v2.path).catch(() => null) : Promise.resolve(null)]);

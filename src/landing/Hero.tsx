@@ -9,6 +9,7 @@ import { CHAIN } from '../live/config';
 import type { ChainMarket } from '../live/gno';
 import { feeUgnot, formatUgnot, maxPurchase, outcomePricePpm, quoteCost } from '../live/gno';
 import { refreshMarkets } from '../live/store';
+import { ROBOT_PAUSED_SINCE } from '../live/keeper';
 import type { Load } from '../live/store';
 import { canTrade, priceOf } from '../view';
 import type { MarketView } from '../view';
@@ -63,9 +64,10 @@ function storyProgress(run: HTMLElement, stage: HTMLElement, slot: HTMLElement) 
   return progress;
 }
 
-interface Props { markets: MarketView[] | null; load: Load<ChainMarket[]>; children: ReactNode }
+// `saved`: the markets are the read saved with the site; the chain has not answered yet.
+interface Props { markets: MarketView[] | null; load: Load<ChainMarket[]>; saved?: boolean; children: ReactNode }
 
-export default function Hero({ markets, load, children }: Props) {
+export default function Hero({ markets, load, saved = false, children }: Props) {
   const compact = useCompact();
   const cannotSign = useCannotSign(useAdenaWallet());
   const open = (markets ?? []).filter(canTrade);
@@ -228,7 +230,8 @@ export default function Hero({ markets, load, children }: Props) {
         <div className="hero-ticket">
           {market ? (
             <div className="scale-caption">
-              {settled && <p className="scale-venue">No market is open for trading right now</p>}
+              {/* A saved read cannot say what is open now, unless listing is paused anyway. */}
+              {settled && <p className="scale-venue">{saved && !ROBOT_PAUSED_SINCE ? `Reading ${CHAIN.chainName}` : 'No market is open for trading right now'}</p>}
               <a className="scale-question" href={`#/market/${market.id}`}>{market.question}</a>
               {live && <p className="scale-venue">Trading closes {formatDayTime(live.closesAt)}</p>}
             </div>
@@ -236,7 +239,7 @@ export default function Hero({ markets, load, children }: Props) {
             <div className="scale-caption"><p className="scale-venue">{load.status === 'error' ? 'Markets could not be read' : markets ? 'No market is open for trading right now' : `Reading ${CHAIN.chainName}`}</p></div>
           )}
           <p className={`hero-readout${mine ? '' : ' is-idle'}`} aria-live="polite">
-            {!mine || !market ? 'A share that turns out right pays 1 GNOT.'
+            {!mine || !market ? (settled && percent !== null && settled.finalOutcome ? `Closed at ${percent}% ${name('Yes')}. ${name(settled.finalOutcome)} won.` : 'A share that turns out right pays 1 GNOT.')
               : live ? <>
                 <strong>{count}</strong> {one ? 'costs' : 'cost'} <strong>{formatUgnot(cost, 4)} GNOT</strong> and {one ? 'pays' : 'pay'} <strong>{mine.shares} GNOT</strong> if {name(mine.side)} wins.{fits ? '' : ' This market cannot cover that many right now.'}
               </>

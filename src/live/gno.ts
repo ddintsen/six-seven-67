@@ -313,6 +313,29 @@ export async function fetchMarkets(rpcUrl: string, realm: string, signal?: Abort
   return value.map(item => parseMarket(item, realm));
 }
 
+// The read saved with the site (scripts/snapshot.ts): each realm's own JSON as
+// the chain returned it at one block, so it passes the same checks as a live
+// read. A realm the app reads but the file lacks makes the whole file unusable.
+export interface SavedRead { chainId: string; height: number; blockTime: number; markets: ChainMarket[] }
+export function parseSavedRead(value: unknown, realms: readonly { path: string; version: RealmVersion }[]): SavedRead {
+  const unusable = () => new ChainError('BAD_RESPONSE', 'The saved read is not usable.');
+  if (!isObject(value) || typeof value.chainId !== 'string' || !Array.isArray(value.realms)) throw unusable();
+  const height = Number(value.height);
+  const blockTime = Number(value.blockTime);
+  if (!Number.isSafeInteger(height) || height <= 0 || !Number.isSafeInteger(blockTime) || blockTime <= 0) throw unusable();
+  const saved = value.realms.filter(isObject);
+  const markets = realms.flatMap(realm => {
+    const entry = saved.find(item => item.path === realm.path && item.version === realm.version);
+    if (!entry || !Array.isArray(entry.markets)) throw unusable();
+    if (realm.version === 2) {
+      const settings = parseRealmSettings(entry.settings);
+      return entry.markets.map(item => parseMarketV2(item, realm.path, settings));
+    }
+    return entry.markets.map(item => parseMarket(item, realm.path));
+  });
+  return { chainId: value.chainId, height, blockTime, markets };
+}
+
 export async function fetchPositions(rpcUrl: string, realm: string, owner: string, signal?: AbortSignal, version: RealmVersion = 1): Promise<ChainPosition[]> {
   if (!/^g1[02-9ac-hj-np-z]{38}$/.test(owner)) throw new ChainError('BAD_ADDRESS', 'The wallet address is not a valid Gno address.');
   return parsePositions(parseJson(await qeval(rpcUrl, realm, `PositionsJSON("${owner}")`, signal)), realm, version);

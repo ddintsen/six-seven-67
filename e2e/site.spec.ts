@@ -26,10 +26,15 @@ test('the contract page states deployment and lists every call with its refusals
   await page.goto('/#/contract');
   await expect(page.getByRole('heading', { level: 1, name: 'One realm, every rule.' })).toBeVisible();
   await expect(page.getByText('Deployed, 4 markets')).toBeVisible();
+  // A call shows one line; its signature and refusals open on request.
   const buy = page.getByRole('article', { name: 'Buy' });
+  await expect(buy.getByText('Buys Yes or No shares at the price the buyer reviewed.')).toBeVisible();
+  await expect(buy.getByRole('list', { name: 'Buy refuses with' })).toBeHidden();
+  await buy.getByText('Signature and 4 refusals').click();
   await expect(buy.getByRole('list', { name: 'Buy refuses with' }).getByRole('listitem')).toHaveText([
     'trading closed', 'price does not match review', 'send the exact quoted ugnot amount', 'insufficient market collateral',
   ]);
+  await expect(page.getByRole('region', { name: 'Money in' }).getByRole('article')).toHaveCount(2);
 });
 
 test('an undeployed realm is reported on the contract page', async ({ page }) => {

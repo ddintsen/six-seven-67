@@ -85,7 +85,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { background: var(--ground); }
 body { margin: 0; background: var(--ground); }
-h1, h2, h3, p, figure, dl, dd, ol, ul { margin: 0; }
+h1, h2, h3, h4, p, figure, dl, dd, ol, ul { margin: 0; }
 ol, ul { padding: 0; list-style: none; }
 h1, h2, h3 { font-weight: 650; text-wrap: balance; overflow-wrap: break-word; }
 p { text-wrap: pretty; }
@@ -126,6 +126,10 @@ main:focus, h1:focus, h2:focus { outline: none; }
 .entry-strip a:hover { text-decoration: underline; }
 .entry-mark { flex: none; width: 12px; height: 6px; background: linear-gradient(90deg, var(--yes) 50%, var(--no) 50%); }
 .entry-dot { color: var(--quiet); }
+.entry-saved { color: var(--ink); }
+.entry-saved .text-button { margin-left: 6px; color: var(--ink); }
+/* On a narrow screen the saved-read line takes the strip for as long as it applies. */
+@media (max-width: 1023px) { .entry-strip.has-saved > .entry-link, .entry-strip.has-saved > .entry-dot, .entry-strip.has-saved > .entry-mark { display: none; } }
 @media (max-width: 480px) { .entry-host { display: none; } }
 
 .app-shell { max-width: 1440px; margin: 0 auto; padding: 0 var(--margin); min-height: 100vh; display: flex; flex-direction: column; }
@@ -775,7 +779,7 @@ a.activity-time { text-decoration: underline; text-underline-offset: 3px; }
 /* ——— Site pages ——— */
 
 /* Display and question roles: one face per role, set by the type tokens. */
-.display, .section-head h2, .chapter-title, .workbench-head h2, .page-head h1, .menu-links a {
+.display, .section-head h2, .chapter-title, .workbench-head h2, .page-head h1, .menu-links a, .figures dt, .roles dt, .stage-head h3 {
   font-family: var(--display-family); font-weight: var(--display-weight); font-variation-settings: var(--display-axes); letter-spacing: var(--display-tracking);
 }
 .lead-question, .market-head h1 {
@@ -921,6 +925,14 @@ a.activity-time { text-decoration: underline; text-underline-offset: 3px; }
 .story-copy { grid-column: 1 / span 5; display: flex; flex-direction: column; gap: clamp(150px, 34svh, 340px); padding: clamp(60px, 14svh, 160px) 0 26svh; }
 .story-index { grid-column: 1 / -1; justify-self: start; position: sticky; bottom: 16px; z-index: 3; display: flex; gap: 6px; max-width: 100%; margin-bottom: 16px; overflow-x: auto; scrollbar-width: none; }
 .story-index::-webkit-scrollbar { display: none; }
+/* Beside the blocks the four names keep their place at the foot of the screen,
+   and the next step's text comes out of the page's ground above them instead
+   of showing between them. The story stays above the wall that follows it. */
+@media (min-width: 1024px) {
+  .story { z-index: 2; }
+  .story-index { grid-column: 1 / span 5; justify-self: stretch; bottom: 0; margin-bottom: 0; padding: 64px 0 16px; background: linear-gradient(to bottom, transparent, var(--ground) 48px); pointer-events: none; }
+  .story-index button { pointer-events: auto; }
+}
 .story-index li { flex: none; }
 .story-index button { min-height: 40px; padding: 0 14px; border-radius: var(--radius); background: rgba(26, 32, 30, .92); color: var(--muted); transition: background-color 200ms var(--ease), color 200ms var(--ease); }
 .story-index button:hover { background: var(--control-hover); color: var(--ink); }
@@ -989,7 +1001,12 @@ a.activity-time { text-decoration: underline; text-underline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .pulse { animation: none; opacity: 0; } }
 
 /* Home: live rows, at reading size. */
-.landing .landing-board { padding-block: clamp(56px, 8svh, 104px) clamp(48px, 7svh, 88px); }
+/* The blocks stay pinned for one more screen after the four steps: the stage's
+   margin box is empty, so it leaves only when the run's end reaches the top of
+   the screen. The wall of results rises over them on its own ground, edge to
+   edge, and the blocks sink into it instead of covering its text. */
+.landing .landing-board { position: relative; z-index: 1; padding-block: clamp(56px, 8svh, 104px) clamp(48px, 7svh, 88px); }
+.landing .landing-board::before { content: ''; position: absolute; z-index: -1; inset: -120px calc(50% - 50vw) 0; background: linear-gradient(to bottom, transparent, var(--ground) 120px); pointer-events: none; }
 .landing .landing-board .section-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 40px; margin-bottom: 32px; }
 .landing .landing-board .section-head p { margin: 0 0 6px; max-width: none; }
 .landing .landing-board .section-head .text-link { margin: 0 0 6px auto; }
@@ -1123,21 +1140,68 @@ a.activity-time { text-decoration: underline; text-underline-offset: 3px; }
 .contract-facts dd.mono { font-size: 13px; }
 .contract-status { display: inline-flex; padding: 2px 8px; border-radius: 4px; background: var(--caution-bg); color: var(--caution); font-weight: 600; }
 .contract-status.live { background: var(--yes-bg); color: var(--yes); }
-.functions { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; margin-top: 24px; }
-.functions-main { grid-column: 1 / span 8; display: grid; gap: 2px; }
-.functions-aside { grid-column: 10 / span 3; display: grid; gap: 28px; align-content: start; }
-.functions-aside h3 { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
-.functions-aside li { padding: 6px 0; font-size: 14px; color: var(--muted); }
-.functions-aside code { color: var(--ink); font-size: 13.5px; }
-.function { display: grid; grid-template-columns: 220px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 4px 24px; padding: 18px 16px; margin: 0 -16px; border-radius: var(--radius); }
-.function:hover { background: var(--surface); }
-.function h3 { font-family: var(--mono); font-size: 15px; font-weight: 600; }
-.function-who { grid-column: 1; font-size: 13px; color: var(--muted); }
-.function-body { grid-column: 2; grid-row: 1 / span 2; display: grid; gap: 8px; }
-.function-body p { font-size: 15px; color: #C9D2CE; }
-.function-body .function-sig { font-family: var(--mono); font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
-.function-guards { display: flex; flex-wrap: wrap; gap: 6px; }
+/* The contract page follows the guide's rule: a picture and one line for each
+   part, the rest opens on request. Its blocks are filled, never outlined. */
+.contract-page > section:not(.contract-hero):not(.chapter) { padding: clamp(48px, 7svh, 88px) 0; }
+.contract-page .section-head code { font-size: .88em; color: var(--ink); overflow-wrap: anywhere; }
+
+/* Units: the realm's numbers, one to a tile. */
+.figures, .cannot { grid-column: 6 / -1; grid-row: 1 / span 2; align-self: start; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.figures div, .cannot li, .roles div, .call, .reading-lists > div { border-radius: var(--radius); background: var(--surface); }
+.figures div { display: grid; align-content: start; gap: 12px; padding: 24px; }
+.figures dt { font-size: calc(clamp(28px, 1rem + 1.5vw, 42px) * var(--display-scale)); line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
+.figures dd { font-size: 15px; line-height: 1.5; color: var(--muted); }
+
+/* What it cannot do: one refusal to a tile, beside the locked box. */
+.cannot li { padding: 22px 24px; font-size: 17px; line-height: 1.45; color: var(--ink); }
+.cannot li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+/* Who holds which key: one role to a tile. */
+.roles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.roles div { display: grid; align-content: start; gap: 10px; padding: 24px; }
+.roles dt { font-size: calc(24px * var(--display-scale)); line-height: 1; color: var(--ink); }
+.roles dd { font-size: 15px; line-height: 1.5; color: #C9D2CE; }
+.roles .mono { display: block; margin-top: 12px; font-size: 12.5px; line-height: 1.5; color: var(--muted); overflow-wrap: anywhere; }
+
+/* What each call does: a market's life in stages. The stage's name, line and
+   picture stay in view while its calls pass. */
+.stage { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; }
+.stage + .stage { margin-top: clamp(56px, 8svh, 96px); }
+.stage-head { grid-column: 1 / span 4; align-self: start; position: sticky; top: 24px; display: grid; gap: 12px; }
+.stage-head h3 { font-size: calc(clamp(28px, 1rem + 1.6vw, 40px) * var(--display-scale)); line-height: 1; }
+.stage-line { max-width: 30ch; font-size: 17px; line-height: 1.5; color: #C9D2CE; }
+.stage-head .scene { --cube: 15px; margin-top: 20px; }
+.stage-calls { grid-column: 6 / -1; display: grid; gap: 12px; }
+.call { display: grid; grid-template-columns: 208px minmax(0, 1fr); gap: 8px 24px; padding: 22px 24px 10px; }
+.call-id { display: grid; align-content: start; gap: 4px; }
+.call h4 { font-family: var(--mono); font-size: 16px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.call-who { font-size: 13px; line-height: 1.4; color: var(--muted); }
+.call-line { font-size: 16px; line-height: 1.5; color: #C9D2CE; }
+.call-more { margin-top: 2px; }
+.call-more > p { margin-top: 8px; }
+.call-more .function-sig { font-family: var(--mono); font-size: 12.5px; overflow-wrap: anywhere; }
+.function-guards { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
 .function-guards li { padding: 3px 8px; border-radius: 4px; background: var(--control); font-family: var(--mono); font-size: 12px; color: var(--ink); }
+
+/* Read it yourself: the free reads and the events, as two shelves of names. */
+.reading-lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.reading-lists > div { padding: 24px; }
+.reading-lists h3 { margin-bottom: 14px; font-size: 15px; font-weight: 600; }
+.reading-lists ul { display: flex; flex-wrap: wrap; gap: 6px; }
+.reading-lists li { padding: 4px 9px; border-radius: 4px; background: var(--control); }
+.reading-lists code { font-size: 12.5px; color: var(--ink); }
+
+/* The purchase guard: the excerpt as one block that scrolls sideways when narrow. */
+.contract-page .code { margin: 0; padding: 28px 32px; border-radius: var(--radius); background: var(--surface); font-size: 14px; line-height: 1.7; overflow-x: auto; }
+
+/* The earlier realm: the two versions side by side. */
+.compare { width: 100%; border-collapse: separate; border-spacing: 0 4px; font-size: 15px; line-height: 1.45; }
+.compare th, .compare td { padding: 14px 20px; text-align: left; vertical-align: top; font-weight: 400; }
+.compare thead th { padding-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.compare tbody th { width: 22%; font-weight: 600; color: var(--ink); background: var(--surface); border-radius: var(--radius) 0 0 var(--radius); }
+.compare tbody td { width: 39%; background: var(--surface); color: var(--muted); }
+.compare tbody td:last-child { color: var(--ink); border-radius: 0 var(--radius) var(--radius) 0; }
+.versions-links { margin-top: 20px; font-size: 15px; color: var(--muted); }
 
 @media (max-width: 1023px) {
   .page-head { grid-template-columns: minmax(0, 1fr); }
@@ -1168,8 +1232,12 @@ a.activity-time { text-decoration: underline; text-underline-offset: 3px; }
   .workbench-head { grid-column: 1 / -1; }
   .workbench-form { grid-column: 1; }
   .workbench-result { grid-column: 2; }
-  .functions-main, .functions-aside { grid-column: 1 / -1; }
-  .functions-aside { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .figures, .cannot { grid-column: 1 / -1; grid-row: auto; }
+  .roles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stage { gap: 20px 24px; }
+  .stage-head, .stage-calls { grid-column: 1 / -1; }
+  .stage-head { position: static; }
+  .stage-head .scene { margin-top: 12px; }
 }
 @media (max-width: 720px) {
   .chapter-body, .chapter-aside { grid-column: 1 / -1; }
@@ -1177,8 +1245,10 @@ a.activity-time { text-decoration: underline; text-underline-offset: 3px; }
   .chapter-scene { padding: 8px 0 12px; }
   .workbench { grid-template-columns: minmax(0, 1fr); padding: 24px 20px; margin-left: -4px; margin-right: -4px; }
   .workbench-form, .workbench-result { grid-column: 1; }
-  .function { grid-template-columns: minmax(0, 1fr); }
-  .function-body { grid-column: 1; grid-row: auto; }
+  .call { grid-template-columns: minmax(0, 1fr); padding: 20px 20px 8px; }
+  .cannot, .reading-lists { grid-template-columns: minmax(0, 1fr); }
+  .compare th, .compare td { padding: 12px 12px; }
+  .compare { font-size: 14px; }
 }
 @media (max-width: 560px) {
   .landing .landing-markets, .parties { padding-block: 72px; }
@@ -1187,13 +1257,16 @@ a.activity-time { text-decoration: underline; text-underline-offset: 3px; }
   .node-label.strong { font-size: 26px; }
   .section-head, .landing .section-head { margin-bottom: 28px; }
   .code, .landing .code { padding: 20px; font-size: 12.5px; margin: 0 -4px; }
+  .contract-page .code { margin: 0; padding: 20px; font-size: 12.5px; }
   .doc-hero, .contract-hero { padding-top: 28px; }
   .doc-hero h1, .contract-hero h1 { font-size: calc(clamp(48px, 14vw, 72px) * var(--display-scale)); }
   .chapter, .chapter.has-scene { padding: 40px 0; }
   .chapter.has-scene + .chapter.has-scene { padding-top: 24px; }
   :root { --cube: 15px; }
   .doc-hero-aside .scene { --cube: 13px; margin-bottom: 16px; }
-  .functions-aside { grid-template-columns: minmax(0, 1fr); }
+  .figures, .roles { grid-template-columns: minmax(0, 1fr); }
+  .figures div, .roles div, .reading-lists > div { padding: 20px; }
+  .cannot li { padding: 18px 20px; }
 }
 
 /* The four calls on portrait screens: the plot holds the top of the screen

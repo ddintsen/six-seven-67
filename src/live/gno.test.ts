@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ChainError, feeUgnot, fetchMarkets, fetchPositions, formatUgnot, maxPurchase, outcomePricePpm, parseGnot, parseMarket, parseMarketV2, parsePositions, parseQevalString, quoteCost, sharesForSpend, sharesForTotal, unquoteGo } from './gno.ts';
+import { ChainError, feeUgnot, fetchMarkets, fetchPositions, formatUgnot, maxPurchase, outcomePricePpm, parseGnot, parseMarket, parseMarketV2, parsePositions, parseQevalString, parseSavedRead, quoteCost, sharesForSpend, sharesForTotal, unquoteGo } from './gno.ts';
 import type { ChainMarket } from './gno.ts';
 import { parseTrades } from './indexer.ts';
 import { explainFailure } from './failures.ts';
@@ -218,4 +218,28 @@ test('a market list read waits as long as its caller asks', async () => {
   } finally {
     globalThis.fetch = original;
   }
+});
+
+test('the read saved with the site passes the same checks as a live read, or is not used', () => {
+  const realms = [{ path: 'gno.land/r/nym-sixseven067/markets', version: 1 as const }, { path: 'gno.land/r/nym-sixseven067/markets/v2', version: 2 as const }];
+  const file = () => ({ chainId: 'onyx-1', height: 1762680, blockTime: 1796924427, realms: [
+    { path: realms[0].path, version: 1, markets: [marketJson()] },
+    { path: realms[1].path, version: 2, settings: { ...settings, quoteTtl: 86400 }, markets: [v2Json(), v2Json({ id: 'second', state: 'final', outcome: 'No', finalizedAt: 3000 })] },
+  ] });
+  // As the page gets it: through JSON, as the file is written.
+  const read = parseSavedRead(JSON.parse(JSON.stringify(file())), realms);
+  assert.deepEqual([read.chainId, read.height, read.blockTime], ['onyx-1', 1762680, 1796924427]);
+  assert.deepEqual(read.markets.map(m => [m.version, m.realm, m.id]), [[1, realms[0].path, 'btc-vs-gold-2026'], [2, realms[1].path, 'senate-2026'], [2, realms[1].path, 'second']]);
+  // The realm's own settings shape its markets, as in a live read: a quote lives for the realm's time.
+  assert.equal(read.markets[1].quoteExpiresAt, 900 + 86400);
+  assert.equal(read.markets[2].finalized, true);
+  // A page that reads only v1 takes only v1 from the file.
+  assert.equal(parseSavedRead(file(), realms.slice(0, 1)).markets.length, 1);
+  // A realm the page reads but the file lacks, a market the page would refuse, no block, or no file at all: not used.
+  assert.throws(() => parseSavedRead({ ...file(), realms: file().realms.slice(0, 1) }, realms), ChainError);
+  assert.throws(() => parseSavedRead({ ...file(), realms: [{ path: realms[0].path, version: 1, markets: [{ id: 'x' }] }] }, realms.slice(0, 1)), ChainError);
+  assert.throws(() => parseSavedRead({ ...file(), realms: [file().realms[0], { ...file().realms[1], settings: undefined }] }, realms), ChainError);
+  assert.throws(() => parseSavedRead({ ...file(), height: 0 }, realms), ChainError);
+  assert.throws(() => parseSavedRead({ ...file(), blockTime: 'now' }, realms), ChainError);
+  assert.throws(() => parseSavedRead(null, realms), ChainError);
 });

@@ -191,6 +191,9 @@ export class MockChain {
   // The network alone (Onyx RPC, indexer, Polymarket's Gamma API), for tests
   // that bring their own wallet stand-in.
   async installNetwork(page: Page) {
+    // No read saved with the site (public/snapshot.json): a test sees only this chain.
+    // The file answers with nothing usable, which the app treats as no saved read.
+    await page.route('**/snapshot.json', route => route.fulfill({ status: 200, contentType: 'application/json', body: 'null' }));
     await page.route('https://rpc.onyx.testnets.gno.land/**', async (route: Route) => {
       const body = route.request().postDataJSON() as { method: string; params: { data?: string } };
       if (body.method === 'status') {

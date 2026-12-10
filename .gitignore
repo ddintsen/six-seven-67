@@ -15,3 +15,6 @@ reel/walk/out/
 # The first walkthrough's screens and film, kept on disk only
 _to_delete/walkthrough-v1/shots/
 _to_delete/walkthrough-v1/*.mp4
+
+# The chain read saved beside the site at publish time (scripts/snapshot.ts)
+public/snapshot.json
