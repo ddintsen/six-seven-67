@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Original score for the 67 walkthrough (version 2), synthesized from the film's cues.
+"""No longer used: since 10 December 2026 the published film plays a ready-made piece
+(MUSIC.txt and track.sh beside this file). Kept as the earlier score.
+
+Original score for the 67 walkthrough (version 2), synthesized from the film's cues.
 
 The showreel's night-garage groove at 120 BPM in F minor, cut to the
 interface: a broken two-step kick, snare and clap on two and four, swung
