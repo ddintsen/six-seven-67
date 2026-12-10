@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { useCompact } from '../ui/compact';
 import type { CSSProperties } from 'react';
 import { CHAIN } from '../live/config';
+import { ROBOT_PAUSED_SINCE } from '../live/keeper';
 import type { Load } from '../live/store';
 import type { ChainMarket } from '../live/gno';
 import type { MarketView } from '../view';
@@ -149,9 +150,11 @@ function Closer() {
 interface Props {
   markets: MarketView[] | null;
   load: Load<ChainMarket[]>;
+  // The markets are the read saved with the site; the chain has not answered yet.
+  saved?: boolean;
 }
 
-export default function Landing({ markets, load }: Props) {
+export default function Landing({ markets, load, saved = false }: Props) {
   const { open, settled, finals } = boardMarkets(markets ?? []);
   const shown = [...open, ...settled].slice(0, 6);
   // On a phone home is one screen, the market itself; the rest of the story lives under Guide.
@@ -159,7 +162,7 @@ export default function Landing({ markets, load }: Props) {
 
   return (
     <div className="landing">
-      <Hero markets={markets} load={load}>
+      <Hero markets={markets} load={load} saved={saved}>
         {!compact && <Story />}
       </Hero>
 
@@ -168,7 +171,9 @@ export default function Landing({ markets, load }: Props) {
         <section className="landing-markets landing-board" aria-labelledby="landing-markets-title">
           <div className="section-head">
             <h2 id="landing-markets-title">Markets on {CHAIN.chainName}</h2>
-            <p>{open.length > 0 ? `${open.length} open for trading` : 'None open right now'}{finals > 0 ? `, ${finals} settled on chain` : ''}.</p>
+            {/* A saved read cannot say what is open now, unless listing is paused anyway. */}
+            <p>{saved && !ROBOT_PAUSED_SINCE ? (finals > 0 ? `${finals} settled on chain` : `Reading ${CHAIN.chainName}`)
+              : `${open.length > 0 ? `${open.length} open for trading` : 'None open right now'}${finals > 0 ? `, ${finals} settled on chain` : ''}`}.</p>
             <a className="text-link" href="#/markets">All markets</a>
           </div>
           <BoardWall markets={shown} label="Open markets and latest results" />

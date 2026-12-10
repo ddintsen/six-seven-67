@@ -213,6 +213,19 @@ export const BUY_DROP: SceneData = {
   ],
 };
 
+// A role changes hands in two steps: the key leaves its plinth only when the
+// next holder takes it.
+export const KEY_HANDOVER: SceneData = {
+  parts: [
+    { rows: ['gggggggggggggggggggg'], x: 0, y: 6 },
+    { rows: ['ccccccccc'], x: 0.5, y: 5 },
+    { rows: ['.www.......', 'w...w......', 'w...wwwwwww', 'w...w..w.w.', '.www.......'], x: 0.6, y: 0.8, scale: 0.8 },
+    { rows: dots(5), x: 10.2, y: 2.6, scale: 0.5, delay: 300, className: 'scene-ray' },
+    { rows: ['ccc', 'c.c', 'ccc'], x: 15.5, y: 2 },
+    { rows: ['ccccc'], x: 14.5, y: 5 },
+  ],
+};
+
 // Empty and waiting states.
 
 // The balance is built, its pans are empty, and two cubes wait above them:

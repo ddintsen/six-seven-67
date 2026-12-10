@@ -8,7 +8,7 @@
 | Realm | [`gno.land/r/nym-sixseven067/markets/v2`](https://onyx.testnets.gno.land/r/nym-sixseven067/markets/v2) (also [`/markets`](https://onyx.testnets.gno.land/r/nym-sixseven067/markets) and [`/home`](https://onyx.testnets.gno.land/r/nym-sixseven067/home)) |
 | Demo | [52-second walkthrough](https://the67.click/media/67-walkthrough.mp4), recorded 15 October: older design, keeper still running |
 | Realm tests | 60 pass: `cd contracts && gno test . && gno test ./v2 && gno test ./home` |
-| On chain, 8 December 2026 | Markets v2: 80 markets final. Markets v1: 43 |
+| On chain, 10 December 2026 (block 1,762,680) | Markets v2: 82 markets, 80 of them final and two waiting for their result. Markets v1: 43 |
 | Keeper | Paused since 9 December 2026: no new quotes, matches or automatic results for now |
 
 [![Tests](https://github.com/ddintsen/six-seven-67/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/ddintsen/six-seven-67/actions/workflows/tests.yml)
@@ -100,9 +100,14 @@ The home page shows a balance in a night voxel forest (three.js, loaded lazily a
 Production build and preview:
 
 ```sh
+node --experimental-strip-types scripts/snapshot.ts   # optional: writes public/snapshot.json from the chain
 npm run build
 npm run preview -- --strictPort
 ```
+
+The public Onyx node takes anything from a few seconds to most of a minute to return the two market lists. A published build therefore carries the lists as they stood when it was built: `scripts/snapshot.ts` reads both realms (set `VITE_GNO_REALM_V2` as for the build), checks the answer with the app's own parser and writes `public/snapshot.json`. The app shows that read at once, says in the strip at the top which block it is, and replaces it with the live read as soon as the node answers. A purchase never uses it: the ticket reads the market again before Adena opens and refuses on any change. Without the file the app simply waits for the node.
+
+The app asks the node only as often as the page needs: every 20 seconds while a market trades, every 2 minutes while one waits for its result, every 5 minutes when all are final, and less often after a failed read. Reads of the same list are shared between the pages that need them (`src/live/store.ts`, `src/live/polling.ts`).
 
 Testnet trading needs the page on an `http(s)` origin with the Adena extension. `67.html` (see Packaging) opens directly from disk for review and reads the public Onyx RPC, indexer and Polymarket, but browser extensions usually do not inject into `file:` pages.
 
@@ -128,7 +133,7 @@ The contract refuses a purchase whose price differs from the review, whose payme
 
 ```sh
 npm run typecheck
-npm test                      # Adena, chain layer, Polymarket readers, oracle, gateway, proposals
+npm test                      # Adena, chain layer, polling, Polymarket readers, oracle, gateway, proposals, and the contract page held to the Gno source
 npm run build
 npm run qa:e2e                # browser suites on a controlled testnet (mock Onyx, Adena, Polymarket, Polygon)
 (cd contracts && gno test . && gno test ./v2 && gno test ./home)   # 27 v1, 31 v2 and 2 home tests; see contracts/README.md

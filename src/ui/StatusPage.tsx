@@ -1,7 +1,7 @@
 // Status: what the realm holds, what Polymarket says and what Polygon has
 // settled, for every market. People who hold a role on the realm (the oracle,
 // the administrator) also get the actions it needs; Adena signs every one.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { adenaActions, useAdenaWallet } from '../adena';
 import type { ContractCall } from '../adena';
 import { CHAIN, explorerTxUrl } from '../live/config';
@@ -43,12 +43,12 @@ function useAction() {
     setState({ phase: 'signing' });
     const result = await adenaActions.call(calls);
     if (result.status === 'rejected') { setState({ phase: 'error', message: 'Rejected in Adena. Nothing was sent.' }); return; }
-    if (result.status === 'failed') { setState({ phase: 'error', message: explain(result.chainLog || result.message) }); void refreshStatus(); return; }
+    if (result.status === 'failed') { setState({ phase: 'error', message: explain(result.chainLog || result.message) }); void refreshStatus(true); return; }
     const hash = result.status === 'sent' || result.status === 'broadcast' ? result.hash : null;
     setState({ phase: 'confirming' });
     const deadline = Date.now() + 45_000;
     while (Date.now() < deadline) {
-      await refreshStatus();
+      await refreshStatus(true);
       if (await settled()) { setState({ phase: 'done', message: done, hash }); void refreshMarkets(); return; }
       await new Promise(resolve => setTimeout(resolve, 2000));
     }
@@ -210,6 +210,18 @@ function AcceptRole({ pending, onDone }: { pending: Pending; onDone: (message: s
   );
 }
 
+// The public node sometimes takes most of a minute for the two market lists.
+function Reading() {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => { const timer = window.setTimeout(() => setSlow(true), 8000); return () => window.clearTimeout(timer); }, []);
+  return (
+    <section className="page-state" aria-busy="true">
+      <h2>Reading the realm, Polymarket and Polygon</h2>
+      <p>{slow ? `The ${CHAIN.chainName} node is answering slowly. Still reading; this can take up to a minute.` : 'This takes a few seconds.'}</p>
+    </section>
+  );
+}
+
 export default function StatusPage() {
   const load = useStatus();
   const wallet = useAdenaWallet();
@@ -228,7 +240,7 @@ export default function StatusPage() {
 
   if (load.status === 'missing') return <div className="status-page">{head}<section className="page-state"><h2>The 67 realm is not on {CHAIN.chainName} yet</h2><p>Its status appears here once it is deployed.</p></section></div>;
   if (load.status === 'error') return <div className="status-page">{head}<section className="page-state"><h2>The status could not be read</h2><p>{load.message}</p><button type="button" className="button" onClick={() => void refreshStatus()}>Try again</button></section></div>;
-  if (load.status !== 'ready') return <div className="status-page">{head}<section className="page-state" aria-busy="true"><h2>Reading the realm, Polymarket and Polygon</h2><p>This takes a few seconds.</p></section></div>;
+  if (load.status !== 'ready') return <div className="status-page">{head}<Reading /></div>;
 
   const { markets, oracles, roles, banks } = load;
   const toSign = markets.filter(m => m.actions.some(a => a.kind === 'finalize'));

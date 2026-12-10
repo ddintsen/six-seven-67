@@ -18,7 +18,7 @@ import { seamOf } from './Board';
 import { useCompact } from './compact';
 import { useMarketImages } from '../live/images';
 import { usePolymarketHistory } from '../live/history';
-import { formatClock, formatDay } from './format';
+import { formatDay, formatDayTime } from './format';
 
 export const categories: Category[] = ['All', 'Politics', 'World', 'Economy', 'Crypto', 'Technology', 'Science', 'Culture', 'Sports'];
 
@@ -26,6 +26,8 @@ interface Props {
   markets: MarketView[] | null;
   load: Load<ChainMarket[]>;
   chain: ChainStatus | null;
+  // The markets are the read saved with the site; the chain has not answered yet.
+  saved?: boolean;
   query: string;
   category: Category;
   onCategory: (value: Category) => void;
@@ -62,12 +64,13 @@ function OutcomeLinks({ market, size = 'row' }: { market: MarketView; size?: 'ro
   );
 }
 
-function VenueNote({ load, count }: { load: Load<ChainMarket[]>; count: number }) {
-  const retained = load.status === 'error' && load.data;
+// The strip above the page already says which block a saved read shows.
+function VenueNote({ load, count, saved }: { load: Load<ChainMarket[]>; count: number; saved: boolean }) {
+  const retained = load.status === 'error' && load.data && !saved;
   return (
     <p className="venue-note">
       {load.status === 'error' && !load.data ? <span>Contract unavailable.</span> : 'data' in load && load.data ? <span>{count} {count === 1 ? 'market' : 'markets'}, priced in test GNOT.</span> : <span>Reading the 67 contract.</span>}
-      {retained && load.observedAt && <span className="venue-meta caution">Showing data read at {formatClock(load.observedAt / 1000)} UTC</span>}
+      {retained && load.observedAt && <span className="venue-meta caution">Showing data read {formatDayTime(load.observedAt / 1000)}</span>}
     </p>
   );
 }
@@ -78,7 +81,7 @@ function VenueNote({ load, count }: { load: Load<ChainMarket[]>; count: number }
 const FIRST_ROWS = 6;
 const openedLists: Record<string, boolean> = {};
 
-export default function Markets({ markets, load, chain, query, category, onCategory, onClear, onQuery }: Props) {
+export default function Markets({ markets, load, chain, saved = false, query, category, onCategory, onClear, onQuery }: Props) {
   const [sort, setSort] = useState('listed');
   const compact = useCompact();
   const [opened, setOpened] = useState<Record<string, boolean>>(() => ({ ...openedLists }));
@@ -103,8 +106,10 @@ export default function Markets({ markets, load, chain, query, category, onCateg
   const leadReference = usePolymarketHistory(lead ? lead.chain.yesTokenId : null);
   const rest = sorted.filter((_, index) => index !== leadIndex);
   // Markets v2 first, those open for trading at the top; v1 follows as the earlier contract.
-  const current = [...rest.filter(m => !m.readOnly && canTrade(m)), ...rest.filter(m => !m.readOnly && !canTrade(m))];
-  const earlier = rest.filter(m => m.readOnly);
+  // What cannot be bought is a record: in the default order its latest result leads.
+  const record = (list: MarketView[]) => (sort === 'listed' ? [...list].sort((a, b) => (b.chain.finalizedAt || b.closesAt) - (a.chain.finalizedAt || a.closesAt)) : list);
+  const current = [...rest.filter(m => !m.readOnly && canTrade(m)), ...record(rest.filter(m => !m.readOnly && !canTrade(m)))];
+  const earlier = record(rest.filter(m => m.readOnly));
   const filtering = Boolean(query) || category !== 'All';
 
   const rowsOf = (list: MarketView[], key: string) => {
@@ -188,6 +193,11 @@ export default function Markets({ markets, load, chain, query, category, onCateg
             <PriceChart question={lead.question} points={lead.history} unit={lead.unit} until={chain?.blockTime} reference={leadReference} compact />
           </div>
         </section>
+      ) : saved && !ROBOT_PAUSED_SINCE ? (
+        // A saved read cannot say what is open now, unless listing is paused anyway.
+        <section className="page-state compact" aria-labelledby="none-open" aria-busy="true">
+          <h2 id="none-open">Reading the open markets from {CHAIN.chainName}</h2>
+        </section>
       ) : (
         <section className="page-state compact" aria-labelledby="none-open">
           <h2 id="none-open">{filtering ? 'Nothing here is open for trading right now' : 'No market is open for trading right now'}</h2>
@@ -201,7 +211,7 @@ export default function Markets({ markets, load, chain, query, category, onCateg
             <h2 id="more-questions">{filtering ? 'Matching questions' : lead ? 'More questions' : 'Questions'} <span className="count">{current.length}</span></h2>
             <label className="sort-field"><span className="sr-only">Sort by</span>
               <select value={sort} onChange={event => setSort(event.target.value)}>
-                <option value="listed">Listing order</option>
+                <option value="listed">Open first</option>
                 <option value="closing">Closing soon</option>
                 <option value="price">Yes price</option>
                 <option value="volume">Volume</option>
@@ -229,7 +239,7 @@ export default function Markets({ markets, load, chain, query, category, onCateg
       <div className="page-head">
         <div className="page-title">
           <h1>{compact ? 'Markets' : 'Big questions. Questionable confidence.'}</h1>
-          <VenueNote load={load} count={all.length} />
+          <VenueNote load={load} count={all.length} saved={saved} />
         </div>
         <div className="page-tools">
           {/* Search and topics appear only when there is something to narrow. */}

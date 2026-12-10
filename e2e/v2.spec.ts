@@ -214,3 +214,39 @@ test('a match market names its teams everywhere and still trades and settles Yes
   await page.goto('/#/market/lakers-celtics');
   await expect(panel(page).getByText(/The oracle proposed Lakers\./)).toBeVisible({ timeout: 15_000 });
 });
+
+test('the contract page documents Markets v2, where trading runs, and names v1 as the earlier realm', async ({ page }) => {
+  await withV2(page);
+  await page.goto('/#/contract');
+  const facts = page.locator('.contract-facts');
+  await expect(value(facts, 'Realm')).toHaveText('gno.land/r/nym-sixseven067/markets/v2');
+  await expect(value(facts, 'Status')).toHaveText('Deployed, 1 market', { timeout: 15_000 });
+  await expect(page.getByRole('link', { name: /Open the realm in gnoweb/ })).toHaveAttribute('href', 'https://onyx.testnets.gno.land/r/nym-sixseven067/markets/v2');
+  // The calls are v2's, with v2's refusals; v1's own call is not offered as current.
+  const buy = page.getByRole('article', { name: 'Buy', exact: true });
+  await buy.getByText('Signature and 11 refusals').click();
+  await expect(buy.getByRole('list', { name: 'Buy refuses with' }).getByRole('listitem')).toHaveText([
+    'trading paused', 'trading closed', 'the price expired', 'price does not match review', 'above the trade limit', 'send the exact cost plus fee',
+    'above the holder limit', 'above the market limit', 'insufficient market collateral', 'above the realm exposure limit', 'payment not credited to realm',
+  ]);
+  await expect(page.getByRole('article', { name: 'ProposeOutcome', exact: true })).toBeVisible();
+  await expect(page.getByRole('article', { name: 'FinalizeByOracle', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Money out' }).getByRole('article')).toHaveCount(2);
+  // A call that needs the account's own key says so when opened; Buy does not.
+  const propose = page.getByRole('article', { name: 'ProposeOutcome', exact: true });
+  await propose.getByText('Signature and 5 refusals').click();
+  await expect(propose.getByText('a session key is refused')).toBeVisible();
+  await expect(buy.getByText('a session key is refused')).toHaveCount(0);
+  // Who holds which key is read from the realm; the oracle and treasury come from the listed market.
+  const roles = page.locator('.roles');
+  await expect(value(roles, 'Administrator')).toContainText('g1z86xzys5xmsj2etpzmg46q5ymj7rmxkt49uw9q', { timeout: 15_000 });
+  await expect(value(roles, 'Oracle')).toContainText(ADDRESS);
+  await expect(value(roles, 'Treasury')).toContainText('g1qqqsyqcyq5rqwzqfpg9scrgwpugpzysn4uzalm');
+  const earlier = page.getByRole('region', { name: 'The earlier realm' });
+  await expect(earlier.getByText('holds 4 markets')).toBeVisible();
+  await expect(earlier.getByRole('row', { name: /^Calls/ }).getByRole('cell')).toHaveText(['8', '18']);
+  await expect(earlier.getByRole('link', { name: /Markets v1 in gnoweb/ })).toHaveAttribute('href', 'https://onyx.testnets.gno.land/r/nym-sixseven067/markets');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  const axe = await new AxeBuilder({ page }).include('.contract-page').analyze();
+  expect(axe.violations.map(v => v.id)).toEqual([]);
+});

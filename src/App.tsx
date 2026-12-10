@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import type { Category } from './domain';
 import { useAdenaWallet } from './adena';
-import { useLiveState } from './live/store';
+import { refreshMarkets, useLiveState } from './live/store';
 import { chainNow, fromChain } from './view';
 import type { MarketView } from './view';
 import Header from './ui/Header';
@@ -133,9 +133,9 @@ export default function App() {
   } else if (isStatus) {
     page = <StatusPage />;
   } else if (isLanding) {
-    page = <Landing markets={markets} load={live.markets} />;
+    page = <Landing markets={markets} load={live.markets} saved={Boolean(live.saved)} />;
   } else if (isMarkets) {
-    page = <Markets markets={markets} load={live.markets} chain={live.chain} query={query} category={category}
+    page = <Markets markets={markets} load={live.markets} chain={live.chain} saved={Boolean(live.saved)} query={query} category={category}
       onCategory={value => updateFilters(query, value)} onClear={() => updateFilters('', 'All')} onQuery={value => updateFilters(value, category)} />;
   } else if (polymarketId) {
     const listed = liveMarkets?.find(item => item.chain?.conditionId === polymarketId)?.id ?? null;
@@ -158,7 +158,7 @@ export default function App() {
   return (
     <div className={`app-shell is-${active}${compact ? ' is-app' : ''}`}>
       <a className="skip-link" href="#main-content" onClick={event => { event.preventDefault(); document.getElementById('main-content')?.focus(); }}>Skip to content</a>
-      <EntryStrip />
+      <EntryStrip saved={live.saved} failed={live.markets.status === 'error'} onRetry={() => void refreshMarkets()} />
       <Header marketsHref={marketsHref} active={active} route={route} wallet={wallet} onOpenWallet={() => walletDialog.current?.showModal()} />
       <main id="main-content" tabIndex={-1}>
         {compact && isGuide(active) && <GuideTabs active={active} />}
