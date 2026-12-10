@@ -207,6 +207,18 @@ The owner asked for a check that everything works before people arrive ("про�
 | gnoweb | `onyx.testnets.gno.land/r/nym-sixseven067/home` and the markets realm's pages render with live data |
 | Not verified | A real purchase with Adena (the owner's first test), the Sav registrant e-mail verification for the67.click, the watcher on GitHub (repository not reachable from this session), Safari, Firefox and real phones |
 
+## The walkthrough, version 3 (December 10, 20:30 UTC)
+
+| Check | Observed result |
+| --- | --- |
+| File | `public/media/67-walkthrough.mp4` (built in `previews/reel/`): 52.0 s, 1560 frames, H.264 1920 × 1080 at 30 fps, AAC; 14.2 MB. Live at https://the67.click/media/67-walkthrough.mp4 with the same byte count |
+| What it shows | 0 to 36 s: the market browser, a match, a purchase, its confirmation, a claim and the oracle's proposal on the chain stand-in of the browser tests, with Polymarket's open games of the day picked by the robot's own rules (`reel/walk/pick.ts`; Colts vs. Eagles, Spurs vs. Celtics). A line under the captions says so for those 36 s, and the claim's caption says the stand-in ends the game early. 36 to 42 s: the page gno.land renders for a final market of the live realm (Bills vs. Patriots, result Patriots). 42 to 47 s: the site's contract page with the realm's own figures. Then the end card. The robot's card is gone: the robot is paused |
+| Recording | `record.spec.ts` passed in 4.3 minutes. The Onyx node answered the contract page's first read after 15 s; its 4 answers were kept for the take, because the node failed for minutes at a time that evening |
+| Sound | −14.0 LUFS integrated, true peak −2.7 dBTP (`music.py`'s report on `score.wav`) |
+| Frames | Contact sheets every 2 s, and consecutive frames around the cuts at 10.0, 30.0, 36.0, 42.0 and 47.0. Found on the way: Polymarket had retired its price-history address that day, so the grey line was missing (fixed in `src/live/gamma.ts`) |
+| Words | 14 captions. `captions.ts` writes them with the three part notes as `public/media/67-walkthrough.en.vtt` |
+| Not verified | Listening on speakers or headphones; the film on a phone screen; a live trade on Onyx (the exchange scenes run on the stand-in, as the film says) |
+
 ## The walkthrough, version 2 (October 15, 12:10)
 
 | Check | Observed result |
