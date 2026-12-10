@@ -17,7 +17,7 @@ export const PARTS = [
   { name: 'claim', from: 26 },
   { name: 'status', from: 30 },
   { name: 'gnoweb', from: 36 },
-  { name: 'robot', from: 42 },
+  { name: 'contract', from: 42 },
   { name: 'end', from: 47 },
 ] as const;
 
@@ -29,30 +29,27 @@ export const CAPTIONS: Caption[] = gap([
   { from: 0.2, to: 2.9, lines: ['Real', 'questions'], note: 'From Polymarket, word for word: the question and its rules.' },
   { from: 3.0, to: 5.9, lines: ['Every open', 'market, live'], note: 'Polymarket’s other markets, mirrored below ours.' },
   { from: 6.0, to: 9.9, lines: ['Pick', 'a match'], note: 'In a match, the teams are the outcomes.' },
-  { from: 10.0, to: 13.9, lines: ['Our price,', 'their line'], note: 'Green is 67’s quote. Grey is Polymarket over the last month.' },
+  { from: 10.0, to: 13.9, lines: ['Our price,', 'their line'], note: 'Green is 67’s quote. Grey is Polymarket’s price.' },
   { from: 14.0, to: 16.4, lines: ['Connect', 'Adena'], note: 'The Gno.land wallet, on the Onyx testnet.' },
   { from: 16.5, to: 18.4, lines: ['Pick a side'], note: 'The buy button takes the side’s colour.' },
   { from: 18.5, to: 20.4, lines: ['See the fee', 'first'], note: 'Shares, fee and payout follow the amount.' },
   { from: 20.5, to: 23.4, lines: ['Sign once'], note: 'One call to the contract, signed in Adena.' },
-  { from: 23.5, to: 25.9, lines: ['Confirmed', 'on chain'], note: 'The position is read back from the realm.' },
-  { from: 26.0, to: 29.9, lines: ['Winners', 'claim 1 GNOT', 'a share'], note: 'Once the result is final.' },
+  { from: 23.5, to: 25.9, lines: ['Confirmed'], note: 'The app reads the position back from the contract before it says so.' },
+  { from: 26.0, to: 29.9, lines: ['Winners', 'claim 1 GNOT', 'a share'], note: 'Once the result is final. The stand-in ends this game early to show it.' },
   { from: 30.0, to: 32.9, lines: ['Results', 'from Polygon'], note: 'The oracle proposes what Polymarket settled on chain.' },
   { from: 33.0, to: 35.9, lines: ['Final after', '24 hours'], note: 'A guardian can cancel in the window. Then anyone makes it final.' },
-  { from: 36.0, to: 41.6, lines: ['Public on', 'gno.land'], note: 'Rules, terms and quotes, rendered by the contract itself.' },
+  { from: 36.0, to: 41.6, lines: ['Public on', 'gno.land'], note: 'A finished game on the live realm: rules, result and quotes, rendered by the contract.' },
+  { from: 42.0, to: 46.6, lines: ['Every rule,', 'one page'], note: 'Each call and each refusal, held to the Gno source by a test.' },
 ]);
 
-// The robot's first live run on Vercel, 15 October 2026, from its function log.
-export const ROBOT = {
-  from: 42, to: 47,
-  title: 'The robot',
-  log: [
-    ['k', 'robot   g13wgyakt05a202ekc09vk8mgdg9g4gdp6upxuna'],
-    ['ok', 'ok      AcceptRole quoter'],
-    ['ok', 'ok      AcceptRole lister'],
-    ['ok', 'ok      CreateMarket  Will AC Milan win on 2026-10-15?'],
-    ['ok', 'ok      Fund  3 GNOT'],
-  ] as [string, string][],
-  note: 'Six runs a day: it renews prices, pauses finished games, makes results final and lists new matches.',
-  lineAt: (i: number) => 42.9 + i * 0.5,
-};
+// What the window shows, said at the foot of the column for the whole film.
+// The interface parts run on the chain stand-in of the project's tests, fed
+// with Polymarket's open games (reel/walk/pick.ts); the last two parts are live.
+// RECORDED is the day the games were picked: change it when recording again.
+export const RECORDED = '10 December 2026';
+export const SOURCES = [
+  { from: 0, to: 36, text: `This part runs on the chain stand-in of the project’s tests, so no wallet signs on camera. The games, prices and pictures are Polymarket’s, ${RECORDED}.` },
+  { from: 36, to: 42, text: 'Live: gno.land on the Onyx testnet, a real market of the realm.' },
+  { from: 42, to: 47, text: `Real data: the realm on the Onyx testnet, read ${RECORDED}.` },
+];
 export const END = { from: 47, to: DURATION, black: 51.3 };

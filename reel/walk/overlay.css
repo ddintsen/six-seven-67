@@ -28,13 +28,10 @@ p { margin: 0; }
 .caption .inner { display: block; white-space: nowrap; }
 .caption .note { margin-top: 30px; font-size: 26px; line-height: 1.42; color: var(--muted); max-width: 22ch; }
 
+/* What the window shows (the tests' stand-in, or live), at the foot of the column. */
+.source { position: absolute; left: var(--axis); bottom: 92px; width: 430px; font-size: 21px; line-height: 1.48; color: var(--muted); }
+
 .card { position: absolute; inset: 0; background: var(--film); }
-#robot .title { position: absolute; left: var(--axis); top: 132px; font-size: 150px; }
-#robot .log { position: absolute; left: var(--axis); top: 400px; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 31px; line-height: 1.75; color: #D8E0DC; white-space: pre; }
-#robot .row { display: block; }
-#robot .ok { color: var(--yes); }
-#robot .k { color: var(--quiet); }
-#robot .note { position: absolute; left: var(--axis); top: 780px; max-width: 34ch; font-size: 32px; line-height: 1.4; color: var(--muted); }
 
 #end .mark { position: absolute; left: var(--axis); top: 236px; display: flex; align-items: flex-start; }
 #end .mark img { width: 200px; height: 200px; margin-left: -14px; }

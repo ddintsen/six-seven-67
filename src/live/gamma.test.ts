@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { fetchCatalogue, fetchCatalogueMarket, formatChance, formatUsd, parseCatalogueMarket, searchCatalogue } from './gamma.ts';
+import { fetchCatalogue, fetchCatalogueMarket, fetchPriceHistory, formatChance, formatUsd, parseCatalogueMarket, searchCatalogue } from './gamma.ts';
 
 const id = (c: string) => '0x' + c.repeat(64);
 const raw = (over: Record<string, unknown> = {}) => ({
@@ -34,6 +34,29 @@ test('closed, ended, malformed or not accepting orders: left out', () => {
   assert.equal(parseCatalogueMarket(raw({ outcomes: 'not json' })), null);
   assert.equal(parseCatalogueMarket(raw({ question: 'x'.repeat(2000) })), null);
   assert.deepEqual(parseCatalogueMarket(raw({ outcomePrices: '["2", "x"]' }))!.prices, [null, null]);
+});
+
+test('the price line is read from the data API, oldest first, without points that are not prices', async () => {
+  const api = fetcher({ data: [{ timestamp: 200, price: 0.41, resolution_seconds: 43200 }, { timestamp: 100, price: 0.6 }, { timestamp: 300, price: 1.4 }, { timestamp: 'x', price: 0.5 }, null], pagination: {} });
+  assert.deepEqual(await fetchPriceHistory('123', { fetcher: api.fn }), [{ at: 100, yes: 0.6 }, { at: 200, yes: 0.41 }]);
+  assert.equal(api.urls[0], 'https://data-api.polymarket.com/v2/prices-history?tokenId=123&interval=1m&bucketSeconds=43200');
+  const week = fetcher({ data: [] });
+  assert.deepEqual(await fetchPriceHistory('123', { fetcher: week.fn, interval: '1w' }), []);
+  assert.match(week.urls[0], /interval=1w&bucketSeconds=3600$/);
+  // The retired CLOB shape and a token that is not a number give no line and no request.
+  assert.deepEqual(await fetchPriceHistory('123', { fetcher: fetcher({ history: [{ t: 1, p: 0.5 }] }).fn }), []);
+  const none = fetcher({});
+  assert.deepEqual(await fetchPriceHistory('0xabc', { fetcher: none.fn }), []);
+  assert.equal(none.urls.length, 0);
+});
+
+test('the mirror and its search leave out what 67 would refuse to list', async () => {
+  const war = raw({ conditionId: id('d'), question: 'Will the U.S. invade Iran before 2027?' });
+  const event = raw({ conditionId: id('e'), events: [{ slug: 'x', title: 'Ceasefire by June?' }] });
+  const list = await fetchCatalogue({ fetcher: fetcher([raw(), war, event]).fn });
+  assert.deepEqual(list.map(m => m.conditionId), [id('a')]);
+  const found = await searchCatalogue('iran', { fetcher: fetcher({ events: [{ slug: 'e', title: 'E', markets: [raw(), war] }] }).fn });
+  assert.deepEqual(found.map(m => m.conditionId), [id('a')]);
 });
 
 test('topic pages ask Polymarket for its own tag; search flattens events', async () => {

@@ -3,6 +3,8 @@
 #   bash reel/walk/build.sh all            record, type, sound, mux
 #   bash reel/walk/build.sh record|type|sound|mux|poster
 # Layers go to reel/walk/out/ (ignored by git); the film to previews/reel/.
+# On Windows: REEL_BROWSER=chrome PYTHON=python WALK_RESULTS=<a folder> bash reel/walk/build.sh all
+# Pick the games first: node --experimental-strip-types reel/walk/pick.ts
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 OUT=reel/walk/out
@@ -15,7 +17,7 @@ type_layer() {
   node reel/render.mjs cues --out reel/walk/cues.json
   node reel/render.mjs video --layer type --out "$OUT/type.mov"
 }
-sound() { python3 reel/walk/music.py reel/walk/cues.json reel/walk/record.json "$OUT/score.wav"; }
+sound() { "${PYTHON:-python3}" reel/walk/music.py reel/walk/cues.json reel/walk/record.json "$OUT/score.wav"; }
 mux() {
   # The film's ground, the recorded interface in its window, the type layer on top.
   ffmpeg -y -loglevel error -i "$OUT/screen.mp4" -i "$OUT/type.mov" -i "$OUT/score.wav" -filter_complex \

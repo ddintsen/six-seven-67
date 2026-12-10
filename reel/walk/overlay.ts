@@ -1,10 +1,10 @@
 // The walkthrough's type layer: the film's ground around the window where the
-// recorded interface plays, the captions in the left column, the robot's card
-// and the end card. Rendered with a transparent window by reel/render.mjs
+// recorded interface plays, the captions in the left column, the line that
+// says what the window shows (stand-in or live) and the end card. Rendered with a transparent window by reel/render.mjs
 // (--layer type) and laid over the screen layer by build.sh. Every frame is a
 // pure function of t through window.__reel.seek(t).
 import './overlay.css';
-import { CAPTIONS, DURATION, END, FPS, ROBOT, WINDOW } from './film';
+import { CAPTIONS, DURATION, END, FPS, SOURCES, WINDOW } from './film';
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 const expoOut = (x: number) => { x = clamp01(x); return x === 1 ? 1 : 1 - Math.pow(2, -10 * x); };
@@ -13,7 +13,6 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 export const cues = [
   ...CAPTIONS.map(c => ({ t: c.from, kind: 'caption' })),
-  { t: ROBOT.from, kind: 'robot' }, ...ROBOT.log.map((_, i) => ({ t: ROBOT.lineAt(i), kind: 'line' })),
   { t: END.from, kind: 'end' },
 ].sort((a, b) => a.t - b.t);
 
@@ -44,13 +43,13 @@ const captionEls = CAPTIONS.map(c => {
   return { c, el, inners: [...el.querySelectorAll<HTMLElement>('.inner')], note: el.querySelector('.note') as HTMLElement };
 });
 
-const robot = document.createElement('div');
-robot.id = 'robot'; robot.className = 'card';
-robot.innerHTML = `<p class="title display">${ROBOT.title}</p><p class="log">${ROBOT.log.map(([kind, line]) => `<span class="row ${kind}">${esc(line)}</span>`).join('')}</p><p class="note">${esc(ROBOT.note)}</p>`;
-stage.appendChild(robot);
-const robotTitle = robot.querySelector('.title') as HTMLElement;
-const robotRows = [...robot.querySelectorAll<HTMLElement>('.row')];
-const robotNote = robot.querySelector('.note') as HTMLElement;
+const sourceEls = SOURCES.map(source => {
+  const el = document.createElement('p');
+  el.className = 'source';
+  el.textContent = source.text;
+  stage.appendChild(el);
+  return { source, el };
+});
 
 const end = document.createElement('div');
 end.id = 'end'; end.className = 'card';
@@ -90,14 +89,12 @@ function seek(t: number) {
     note.style.transform = `translateY(${(1 - nin) * 14}px)`;
   }
 
-  // The robot's card wipes in from the left over the window; its run types out line by line.
-  const wipe = expoOut((t - ROBOT.from) / 0.6);
-  robot.style.display = t >= ROBOT.from ? 'block' : 'none';
-  robot.style.clipPath = `inset(0 ${(1 - wipe) * 100}% 0 0)`;
-  const leave = 1 - clamp01((t - (END.from - 0.45)) / 0.35);
-  enter(robotTitle, t, ROBOT.from + 0.25, 44, leave);
-  robotRows.forEach((row, i) => enter(row, t, ROBOT.lineAt(i), 16, leave));
-  enter(robotNote, t, ROBOT.lineAt(ROBOT.log.length - 1) + 0.6, 20, leave);
+  // The source line: one at a time, each fading at its part's edges.
+  for (const { source, el } of sourceEls) {
+    const k = clamp01((t - source.from - 0.3) / 0.4) * (1 - clamp01((t - (source.to - 0.3)) / 0.3));
+    el.style.display = k > 0 ? 'block' : 'none';
+    el.style.opacity = String(k);
+  }
 
   end.style.display = t >= END.from ? 'block' : 'none';
   enter(endMark, t, END.from + 0.05, 0);

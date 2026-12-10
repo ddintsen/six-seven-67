@@ -6,7 +6,7 @@
 | --- | --- |
 | Live app | https://the67.click ([how to check it](https://the67.click/entry.html)) |
 | Realm | [`gno.land/r/nym-sixseven067/markets/v2`](https://onyx.testnets.gno.land/r/nym-sixseven067/markets/v2) (also [`/markets`](https://onyx.testnets.gno.land/r/nym-sixseven067/markets) and [`/home`](https://onyx.testnets.gno.land/r/nym-sixseven067/home)) |
-| Demo | [52-second walkthrough](https://the67.click/media/67-walkthrough.mp4), recorded 15 October: older design, keeper still running |
+| Demo | [52-second walkthrough](https://the67.click/media/67-walkthrough.mp4) of the site as it is, recorded 10 December 2026 ([its words as text](https://the67.click/media/67-walkthrough.en.vtt)). The film says on screen what each part is: the exchange scenes run on the chain stand-in of the project's tests with that day's Polymarket games; the gno.land page and the contract page show the live realm |
 | Realm tests | 60 pass: `cd contracts && gno test . && gno test ./v2 && gno test ./home` |
 | On chain, 10 December 2026 (block 1,762,680) | Markets v2: 82 markets, 80 of them final and two waiting for their result. Markets v1: 43 |
 | Keeper | Paused since 9 December 2026: no new quotes, matches or automatic results for now |
@@ -15,7 +15,17 @@
 
 [Follow one market on Onyx](https://onyx.testnets.gno.land/r/nym-sixseven067/markets/v2:nfl-car-phi-2026-10-18) · [Open markets](https://the67.click/#/markets) · [52-second walkthrough](https://the67.click/media/67-walkthrough.mp4) · [67 on Gno.land](https://onyx.testnets.gno.land/r/nym-sixseven067/home) · [Gnome Tavern entry](https://dorahacks.io/build/52004)
 
-[![67 walkthrough showing a live Onyx market, Yes and No prices, and a comparison chart](docs/media/67-walkthrough.png)](https://the67.click/media/67-walkthrough.mp4)
+[![A frame of the walkthrough: the market browser with Spurs vs. Celtics at 56% and 44%, 67's quote beside Polymarket's price line, and the film's own note that this part runs on the chain stand-in of the project's tests](docs/media/67-walkthrough.png)](https://the67.click/media/67-walkthrough.mp4)
+
+| The market browser | A match | The review before signing |
+| --- | --- | --- |
+| ![Market browser: Spurs vs. Celtics at 56% and 44% with the keys Buy Spurs and Buy Celtics, trading closes 12 Dec 2026, and a chart of 67's quote beside Polymarket's price](docs/media/screen-markets.jpg) | ![Colts vs. Eagles: 42% and 58%, Polymarket's price line for Colts, and the ticket: 1 GNOT buys 2.35 shares, fee 0.022865 GNOT, pays 2.35 GNOT if Colts wins](docs/media/screen-match.jpg) | ![Review your position: Colts at 0.415 GNOT a share, 4.709084 shares, service fee 0.04573 GNOT, you pay 2.00 GNOT, payout if Colts wins 4.709084 GNOT, contract gno.land/r/nym-sixseven067/markets/v2](docs/media/screen-review.jpg) |
+
+| The contract page | A finished market | On a phone | |
+| --- | --- | --- | --- |
+| ![Contract page, One realm, every rule: realm gno.land/r/nym-sixseven067/markets/v2 on the Onyx testnet, deployed with 82 markets, 31 test groups pass with gno 1.5.0](docs/media/screen-contract.jpg) | ![Bills vs. Patriots, final on 8 Dec 2026: Patriots won, each Patriots share pays 1 GNOT from this market's collateral](docs/media/screen-result.jpg) | ![Markets on a phone: Spurs vs. Celtics with Buy Spurs and Buy Celtics, and a tab bar with Take a side, Markets, Portfolio and Guide](docs/media/screen-phone-markets.jpg) | ![Colts vs. Eagles on a phone: 42% and 58%, the price chart, Buy Colts and Buy Eagles](docs/media/screen-phone-match.jpg) |
+
+The screens are the site on 10 December 2026. The contract page and the finished market read the live realm on Onyx. The market browser, the match, the review and the two phone screens run on the chain stand-in of the project's tests, because the robot is paused and the live realm has no open match to show: their games, prices and pictures are Polymarket's open games of that day, and nothing in them was signed or sent to a chain. [`reel/walk/shots.spec.ts`](reel/walk/shots.spec.ts) takes them.
 
 ## Verify it in one minute
 
@@ -26,7 +36,7 @@
 5. Check it yourself: `node --experimental-strip-types ops/watcher/onyx-evidence.ts market nfl-car-phi-2026-10-18` rebuilds the hash from Polygon, where two RPCs return the payout vector `[1, 0] / 1` for the bound condition, and checks every receipt against its transaction bytes. [docs/ONYX-EVIDENCE.md](docs/ONYX-EVIDENCE.md) explains the output and recomputes the [published evidence records](docs/ONYX-V2-EVIDENCE.json).
 6. See a payout: [76ers vs. Rockets](https://onyx.testnets.gno.land/r/nym-sixseven067/markets/v2:nba-phi-hou-2026-11-28) was bought on both sides on 28 November, proposed by the robot oracle, made final by the robot after the 24-hour review, and its holder claimed 2.43596 test GNOT in [block 1,517,295](https://rpc.onyx.testnets.gno.land/tx?hash=0x05325AF7AB3E66E2D9693DC1A7DBE7C8962F949B7F9ED50643DCEC8AFDFC4EAE). [docs/ONYX-EVIDENCE.md](docs/ONYX-EVIDENCE.md) lists all five receipts.
 
-The walkthrough's purchase and payout scenes run in a controlled test environment; the receipts above come from the live realm.
+The receipts above come from the live realm. The walkthrough is different in its first 36 seconds: the market browser, the purchase, the payout and the oracle's proposal run on the chain stand-in of the project's tests, so that no wallet signs on camera. The games, prices and pictures in those scenes are Polymarket's open games of 10 December 2026, picked by the robot's own rules, and the stand-in ends the film's match early to show a payout; the film says both on screen. Its last scenes show the live realm: a finished market as gno.land renders it, and the contract page with the realm's own figures. [`reel/walk`](reel/walk/README.md) holds the film's source.
 
 ## How a market works
 

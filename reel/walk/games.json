@@ -1,0 +1,80 @@
+{
+ "pickedAt": 1796934016,
+ "games": [
+  {
+   "id": "nfl-ind-phi-2026-12-13",
+   "question": "Colts vs. Eagles",
+   "rules": "In the upcoming NFL football game between Colts and Eagles, originally scheduled for Sunday, December 13, 2026 at 1:00 PM ET (as of creation of the first market related to the event):\nThis market will resolve to \"Colts\" if Colts win the game.\nThis market will resolve to \"Eagles\" if Eagles win the game.\nOvertime is included if played.\nIf the game ends in a tie, this market will resolve 50-50.\nIf this market's outcome was definitively determined under its rules by the listed resolution sources before abandonment, that outcome will stand. Otherwise, the following no-result provisions apply. If the game is canceled, does not start by Tuesday, December 15, 2026, 11:59 PM ET, or is abandoned with no official result by that time, this market will resolve 50-50.",
+   "conditionId": "0x63a6fca034ab41b293b0c8cf559e77d3d99ec1a0a31e654a0d4d29f650c607d2",
+   "yesTokenId": "55102697130115676455941584203860612887601267177286252308092712158196558214495",
+   "noTokenId": "84372767424280429051641074669684895976259781345687507286882050560165086673917",
+   "yesLabel": "Colts",
+   "noLabel": "Eagles",
+   "topic": "Sports",
+   "tradingEndsAt": 1797184200,
+   "yesPricePpm": 415000,
+   "noPricePpm": 585000,
+   "polymarketVolume": 22096
+  },
+  {
+   "id": "zuffa-fury-joshu-2026-12-11",
+   "question": "Zuffa Boxing Special Event: Fury vs. Joshua (Heavyweight, Main)",
+   "rules": "This market will resolve to \"Fury\" if Tyson Fury is officially declared the winner of the fight against Anthony Joshua at Principality Stadium in Cardiff, Wales, scheduled for December 11, 2026. It will resolve to \"Joshua\" if Anthony Joshua is officially declared the winner.\n\nIf the fight is declared a draw or technical draw, ruled a No Contest, not scored, canceled, or postponed beyond December 25, 2026, 11:59 PM ET, this market will resolve \"50-50.\"\n\nThis market will resolve based on the official result announced at the conclusion of the event. Any later change to that result, including an overturn to a No Contest, will not be considered.\n\nThe primary resolution source for this market will be official information from Zuffa Boxing; however, a consensus of credible reporting may also be used.",
+   "conditionId": "0xe50234c88a00deb2255171fcc327c914e556e27cf842caf362b3bf97a0761a48",
+   "yesTokenId": "40456586716316190956406758013737637360464016320015894674232444153730932206252",
+   "noTokenId": "42958873112596589793251043384325425559012062498511874545355582006276626511044",
+   "yesLabel": "Fury",
+   "noLabel": "Joshua",
+   "topic": "Sports",
+   "tradingEndsAt": 1797029400,
+   "yesPricePpm": 595000,
+   "noPricePpm": 405000,
+   "polymarketVolume": 293667
+  },
+  {
+   "id": "lal-mala-bar-2026-12-12-bar",
+   "question": "Will FC Barcelona win on 2026-12-12?",
+   "rules": "In the upcoming La Liga game between Málaga CF and FC Barcelona, originally scheduled for Saturday, December 12, 2026 at 12:30 PM ET (as of creation of the first market related to the event):\nIf FC Barcelona wins, this market will resolve to \"Yes\".\nOtherwise, this market will resolve to \"No\".\nIf this market's outcome was definitively determined under its rules by the listed resolution sources before abandonment, that outcome will stand. Otherwise, the following no-result provisions apply. If the game is canceled, does not start by Monday, December 14, 2026, 11:59 PM ET, or is abandoned with no official result by that time, this market will resolve to \"No\".\nThe following abandonment rules apply only when this market's outcome was not already definitively determined under its rules before abandonment. If the game is abandoned, this market will resolve according to the official ruling of the governing body or event organizers on the abandoned game. If a result is awarded by Monday, December 14, 2026, 11:59 PM ET that determines this market's outcome, this market will resolve based on the awarded result, regardless of the score as played. If no such result is awarded and the result as played at the time of abandonment is declared to stand by Monday, December 14, 2026, 11:59 PM ET, this market will resolve based on the game as played. If the game is replayed or resumed from the point of abandonment and has an official result by Monday, December 14, 2026, 11:59 PM ET, this market will resolve based on the completed result. In any other case, this market will resolve to \"No\".\nThis market refers only to the outcome within the first 90 minutes of regular play plus stoppage time.\n\nRecognizable abbreviations, alternate or erroneous spellings, sponsor names, regional identifiers, and minor formatting differences in a team's or player's name will not affect resolution, provided the intended team or player can be clearly and uniquely identified as a participant in the listed fixture or competition. If a listed name has no reasonable connection to any participant, or could reasonably refer to more than one participant such that the intended team or player cannot be determined, this market will resolve as it would if the listed fixture had been canceled entirely; a listed participant who cannot be identified does not count as inactive or absent. The primary resolution source for this market will be official match information from La Liga (https://www.laliga.com/). If the governing body or event organizers have not published final statistics within 2 hours of the event's conclusion, data from Flashscore may be used; if Flashscore data is unavailable, data from Sofascore may be used; if neither is available, a consensus of credible reporting may be used. Revisions to officially declared final scores made after market resolution will not be accounted for in determining the outcome. If no acceptable data is available within 24 hours of the event's conclusion, this market will resolve to \"No\".",
+   "conditionId": "0x0293808a62c73ebb8366403da9ca5c64f3000300000000000000000000000200",
+   "yesTokenId": "1165239370096553774592483585579280873442033072836685683205857779806988403200",
+   "noTokenId": "1165239370096553774592483585579280873442033072836685683205857779806988403201",
+   "yesLabel": "Yes",
+   "noLabel": "No",
+   "topic": "Sports",
+   "tradingEndsAt": 1797096000,
+   "yesPricePpm": 885000,
+   "noPricePpm": 115000,
+   "polymarketVolume": 125116
+  },
+  {
+   "id": "ufc-ser1-ale30-2026-12-12",
+   "question": "UFC 335: Sergei Pavlovich vs. Alex Pereira (Heavyweight, Main Card)",
+   "rules": "This market will resolve to \"Sergei Pavlovich\" if Sergei Pavlovich is officially declared the winner of the fight against Alex Pereira at UFC 335: Oliveira vs. Lopes, scheduled for December 12, 2026.\n\nIt will resolve to \"Alex Pereira\" if Alex Pereira is officially declared the winner.\n\nIf the fight is declared a draw or technical draw, ruled a No Contest, not scored, canceled, or postponed beyond December 26, 2026, this market will resolve \"50-50.\"\n\nThe resolution source for this market will be official information from the UFC.",
+   "conditionId": "0xd9fb96455449e97a72dfba0a4ccc9b5da2a9e276e03929de9dc56e67d3c00667",
+   "yesTokenId": "88896988328928296629636223153973514806114176389981645666419995184283455510456",
+   "noTokenId": "87006301314737618920776767092383314807145414496871670332038556139204046763881",
+   "yesLabel": "Sergei Pavlovich",
+   "noLabel": "Alex Pereira",
+   "topic": "Sports",
+   "tradingEndsAt": 1797112200,
+   "yesPricePpm": 625000,
+   "noPricePpm": 375000,
+   "polymarketVolume": 67799
+  },
+  {
+   "id": "nba-sas-bos-2026-12-11",
+   "question": "Spurs vs. Celtics",
+   "rules": "In the upcoming NBA game between Spurs and Celtics, originally scheduled for Friday, December 11, 2026 at 8:00 PM ET (as of creation of the first market related to the event):\nIf the Spurs win, the market will resolve to \"Spurs\".\nIf the Celtics win, the market will resolve to \"Celtics\".\nIf this market's outcome was definitively determined under its rules by the listed resolution sources before abandonment, that outcome will stand. Otherwise, the following no-result provisions apply. If the game is canceled, does not start by Sunday, December 13, 2026, 11:59 PM ET, or is abandoned with no official result by that time, this market will resolve 50-50.\nThe result will be determined based on the final score including any overtime periods.",
+   "conditionId": "0x018ae231aed3f7043d461c9971412bc5d4000000000000000000000000000000",
+   "yesTokenId": "697698877645980839688543441283969136008751713719430680351219554467008479232",
+   "noTokenId": "697698877645980839688543441283969136008751713719430680351219554467008479233",
+   "yesLabel": "Spurs",
+   "noLabel": "Celtics",
+   "topic": "Sports",
+   "tradingEndsAt": 1797036600,
+   "yesPricePpm": 555000,
+   "noPricePpm": 445000,
+   "polymarketVolume": 49949
+  }
+ ]
+}

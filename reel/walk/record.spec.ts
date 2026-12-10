@@ -9,17 +9,19 @@
 // scale (text stays sharp). Waits for the network or the chain stand-in happen
 // between frames, so they never show as stalls.
 //
-// Live: the markets, the Sports topic and the match are Onyx and Polymarket as
-// they are now, and the match's page on gno.land is gnoweb on Onyx. The trade,
-// the claim and the oracle's proposal run on MockChain (e2e/support), fed with
-// the same match: Cowboys vs. Packers, its real question, rules, condition,
-// tokens, prices, picture and Polymarket price line. Adena's signature is held
-// for a moment, as a person would take to approve it.
+// The interface parts (the markets, the Sports topic, the match, the trade,
+// the claim, the oracle's proposal) run on MockChain (e2e/support), the chain
+// stand-in of the tests, fed with Polymarket's open games as reel/walk/pick.ts
+// took them: real questions, rules, conditions, tokens and prices, with the
+// pictures and price lines read from Polymarket while recording. The type
+// layer says so on screen. Adena's signature is held for a moment, as a person
+// would take to approve it. Live: a finished market's page on gno.land (gnoweb
+// on Onyx) and the site's contract page reading the realm.
 import { expect, test } from '@playwright/test';
 import type { Browser, CDPSession, Locator, Page } from '@playwright/test';
 import { spawn } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { ADDRESS, connectAdena, enableV2, IMAGE_ORIGIN, MOCK_NOW, MockChain } from '../../e2e/support/mockChain';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { ADDRESS, connectAdena, enableV2, IMAGE_ORIGIN, MOCK_NOW, MockChain, PRICE_HISTORY_ROUTE } from '../../e2e/support/mockChain';
 import { MockSources } from '../../e2e/support/mockSources';
 import { v2Market } from '../../e2e/support/mockV2';
 import { DURATION, FPS, WINDOW } from './film';
@@ -28,19 +30,28 @@ const W = WINDOW.width;
 const H = WINDOW.height;
 const base = process.env.REEL_SITE || 'http://127.0.0.1:6767/';
 const OUT = process.env.WALK_OUT || 'reel/walk/out';
-const ID = 'nfl-dal-gb-2026-10-19';
 const ONYX = { id: 'onyx', chainId: 'onyx-1', chainName: 'Onyx testnet', rpcUrl: 'https://rpc.onyx.testnets.gno.land', indexerUrl: 'https://indexer.onyx.testnets.gno.land/graphql/query',
   realm: 'gno.land/r/nym-sixseven067/markets', realmV2: 'gno.land/r/nym-sixseven067/markets/v2', explorerUrl: 'https://onyx.testnets.gno.land', txExplorerUrl: 'https://gnoscan.io/transactions/details', faucetUrl: 'https://faucet.gno.land' };
-const RULES = 'In the upcoming NFL football game between Cowboys and Packers, scheduled for October 18 at 8:20PM ET:\nThis market will resolve to "Cowboys" if Cowboys win the game.\nThis market will resolve to "Packers" if Packers win the game.\nOvertime is included if played.\nIf the game ends in a tie, this market will resolve 50-50.\nIf the game is postponed, this market will remain open until the game has been completed.\nIf the game is canceled entirely, with no make-up game, this market will resolve 50-50.';
-const MATCH = {
-  yesLabel: 'Cowboys', noLabel: 'Packers', topic: 'Sports', rules: RULES, yesPricePpm: 475_000, noPricePpm: 525_000, escrow: 3_000_000n, reserve: 3_000_000n,
-  yesTokenId: '62216093420049586863764473589072732611021099987810862636177687263075853891357', noTokenId: '21229555207265850108920299530398596306658389490025953671520798592653541449729',
-  treasury: 'g1z86xzys5xmsj2etpzmg46q5ymj7rmxkt49uw9q', tradingEndsAt: 1_792_368_600, createdAt: MOCK_NOW - 3600, quotedAt: MOCK_NOW - 600,
-  history: [{ at: MOCK_NOW - 3600, yesPricePpm: 475_000, noPricePpm: 525_000, version: 1 }],
-};
-const ONLY = process.env.WALK_ONLY; // live | trade | status | gnoweb: record one part alone, for checks
+// The games on the stand-in: Polymarket's open games as reel/walk/pick.ts took them. The first is the film's match.
+interface Game { id: string; question: string; rules: string; conditionId: string; yesTokenId: string; noTokenId: string; yesLabel: string; noLabel: string; topic: string; tradingEndsAt: number; yesPricePpm: number; noPricePpm: number }
+const GAMES = (JSON.parse(readFileSync('reel/walk/games.json', 'utf8')) as { games: Game[] }).games;
+const GAME = GAMES[0];
+const ID = GAME.id;
+const TITLE = GAME.question;
+const CONDITION = GAME.conditionId;
+// Another team-against-team game leads the market list, so the film's match is picked from the rows.
+const LEAD = GAMES.find(g => g !== GAME && g.yesLabel !== 'Yes' && g.question.length <= 28) ?? GAMES[1];
+// The live realm's listing terms: 3 GNOT of reserve and its treasury; the fee and the limits are v2Market's own, the realm's.
+const listing = (g: Game, hoursListed: number) => ({
+  yesLabel: g.yesLabel, noLabel: g.noLabel, topic: g.topic, rules: g.rules, yesPricePpm: g.yesPricePpm, noPricePpm: g.noPricePpm, escrow: 3_000_000n, reserve: 3_000_000n,
+  yesTokenId: g.yesTokenId, noTokenId: g.noTokenId, treasury: 'g1z86xzys5xmsj2etpzmg46q5ymj7rmxkt49uw9q', tradingEndsAt: g.tradingEndsAt, createdAt: MOCK_NOW - hoursListed * 3600, quotedAt: MOCK_NOW - 600,
+  history: [{ at: MOCK_NOW - hoursListed * 3600, yesPricePpm: g.yesPricePpm, noPricePpm: g.noPricePpm, version: 1 }],
+});
+const MATCH = listing(GAME, 6);
+// A market that is final on the live realm, for its page on gno.land.
+const FINAL_ID = 'nfl-buf-ne-2026-12-06';
+const ONLY = process.env.WALK_ONLY; // open | trade | status | gnoweb | contract: record one part alone, for checks
 const part = (name: string) => !ONLY || ONLY === name;
-const CONDITION = '0x340c1c3ad87ec9d60450284665ba1a386a213d818a9042fdfcc8e20e0521f624';
 
 // ---- easing
 type Ease = (k: number) => number;
@@ -220,16 +231,66 @@ async function gateSignatures(page: Page) {
 const release = (page: Page) => page.waitForFunction(() => typeof (window as unknown as { __release?: () => void }).__release === 'function', undefined, { timeout: 15_000 })
   .then(() => page.evaluate(() => { const w = window as unknown as { __release?: () => void }; const r = w.__release!; w.__release = undefined; r(); }));
 
-test('walkthrough screen layer', async ({ browser }) => {
-  test.setTimeout(1_800_000);
-  mkdirSync(OUT, { recursive: true });
-  const f = new Film();
+// The Onyx node comes and goes (502 for minutes at a time). What it answers to the contract page is kept from a
+// read made before the film starts, and given again if the node is away while that part is filmed. The page then
+// shows the realm as the node last described it, minutes earlier, and not its saved read with a notice.
+const kept = new Map<string, string>();
+async function nodeOrKept(page: Page) {
+  await page.route('https://rpc.onyx.testnets.gno.land/**', async route => {
+    let call: { id?: unknown } = {};
+    try { call = JSON.parse(route.request().postData() ?? '{}') as { id?: unknown }; } catch { /* not a JSON-RPC call */ }
+    const key = JSON.stringify({ ...call, id: 0 });
+    try {
+      const response = await route.fetch({ timeout: 12_000 });
+      if (!response.ok()) throw new Error(`the node answered ${response.status()}`);
+      const body = await response.text();
+      kept.set(key, body);
+      await route.fulfill({ status: 200, contentType: 'application/json', body });
+    } catch {
+      const answer = kept.get(key);
+      if (answer === undefined) return route.abort();
+      let body = answer;
+      try { body = JSON.stringify({ ...(JSON.parse(answer) as object), id: call.id }); } catch { /* as it was kept */ }
+      await route.fulfill({ status: 200, contentType: 'application/json', body });
+    }
+  });
+}
 
-  // ---- Live: markets, Sports, the match (0–14 s)
-  if (part('live')) {
-    const ctx = await context(browser);
+test('walkthrough screen layer', async ({ browser }) => {
+  test.setTimeout(2_700_000);
+  mkdirSync(OUT, { recursive: true });
+
+  // Before the film: the contract page reads the realm once, however long the node takes to come back (ten minutes at most).
+  if (part('contract')) {
+    const ctx = await browser.newContext({ viewport: { width: W, height: H } });
     await ctx.addInitScript(config => localStorage.setItem('67.chain.override', config), JSON.stringify(ONYX));
     const page = await ctx.newPage();
+    await nodeOrKept(page);
+    await page.goto(`${base}#/contract`);
+    const saved = page.getByText(/Showing block/);
+    const started = Date.now();
+    await page.waitForTimeout(8000);
+    while (await saved.count() && Date.now() - started < 600_000) {
+      await page.getByText('Try again', { exact: true }).click({ timeout: 2000 }).catch(() => {});
+      await page.waitForTimeout(6000);
+    }
+    console.log(await saved.count() ? 'the Onyx node did not answer in ten minutes: the contract page will show its saved read' : `the Onyx node answered the contract page after ${Math.round((Date.now() - started) / 1000)} s (${kept.size} answers kept)`);
+    await ctx.close();
+  }
+  const f = new Film();
+
+  // ---- The markets, the Sports topic and the match, on the stand-in (0–14 s)
+  if (part('open')) {
+    const ctx = await context(browser);
+    const page = await ctx.newPage();
+    const chain = new MockChain();
+    const v2 = await enableV2(page, chain);
+    [LEAD, ...GAMES.filter(g => g !== LEAD)].forEach((g, i) => v2.markets.push(v2Market(g.id, g.question, g.conditionId, ADDRESS, listing(g, 6 + i * 5))));
+    await chain.install(page);
+    // The pictures, Polymarket's own list and its price lines are read from Polymarket.
+    await page.unroute('https://gamma-api.polymarket.com/**');
+    await page.unroute(`${IMAGE_ORIGIN}/**`);
+    await page.unroute(PRICE_HISTORY_ROUTE);
     await page.goto(`${base}#/markets`);
     await expect(page.locator('.lead')).toBeVisible({ timeout: 60_000 });
     // Load every picture of the list before filming the scroll.
@@ -248,8 +309,8 @@ test('walkthrough screen layer', async ({ browser }) => {
     f.setCam(1.3, { x: lb.x + lb.width / 2, y: lb.y + lb.height / 2 });
     f.camTo(1, { x: W / 2, y: H / 2 }, 1.8, expoOut);
     f.show(true, 0.3);
-    await f.until(0.3); f.moveTo(await f.at(lead.getByRole('link', { name: /^Yes / }), 6, 4), 0.8);
-    await f.until(1.5); f.moveTo(await f.at(lead.getByRole('link', { name: /^No / }), 10, 4), 0.45);
+    await f.until(0.3); f.moveTo(await f.at(lead.getByRole('link', { name: `Buy ${LEAD.yesLabel}`, exact: true }), 6, 4), 0.8);
+    await f.until(1.5); f.moveTo(await f.at(lead.getByRole('link', { name: `Buy ${LEAD.noLabel}`, exact: true }), 10, 4), 0.45);
     await f.until(2.3); f.moveTo({ x: W * 0.86, y: H * 0.56 }, 0.45);
     await f.until(2.6); f.scrollTo(catalogue - 96, 3.0, quintInOut);
     await f.until(6.0);
@@ -262,7 +323,7 @@ test('walkthrough screen layer', async ({ browser }) => {
     f.moveTo(await f.at(sports, 4, 4), 0.5);
     await f.until(6.6); await f.click();
     await expect(sports).toHaveAttribute('aria-pressed', 'true');
-    const row = page.locator('.market-list .row').filter({ hasText: 'Cowboys vs. Packers' });
+    const row = page.locator('.market-list .row').filter({ hasText: TITLE });
     await expect(row).toBeVisible({ timeout: 30_000 });
     await page.evaluate(() => { for (const img of document.querySelectorAll('img')) img.loading = 'eager'; });
     await settle(page, 300);
@@ -296,7 +357,7 @@ test('walkthrough screen layer', async ({ browser }) => {
     const page = await ctx.newPage();
     const chain = new MockChain();
     const v2 = await enableV2(page, chain);
-    v2.markets.push(v2Market(ID, 'Cowboys vs. Packers', CONDITION, ADDRESS, MATCH));
+    v2.markets.push(v2Market(ID, TITLE, CONDITION, ADDRESS, MATCH));
     // An earlier position, so the portfolio is a real one: 5 Yes on Bitcoin vs gold at 0.42.
     const btc = chain.markets.find(x => x.id === 'btc-vs-gold-2026')!;
     btc.yes += 5_000_000n; btc.escrow += 2_100_000n; btc.volume += 2_100_000n; btc.trades += 1; btc.holders.add(ADDRESS);
@@ -305,7 +366,7 @@ test('walkthrough screen layer', async ({ browser }) => {
     await gateSignatures(page);
     await page.unroute('https://gamma-api.polymarket.com/**');
     await page.unroute(`${IMAGE_ORIGIN}/**`);
-    await page.unroute('https://clob.polymarket.com/prices-history**');
+    await page.unroute(PRICE_HISTORY_ROUTE);
     await page.goto(`${base}#/market/${ID}`);
     const ticket = page.getByRole('complementary', { name: 'Take a position', exact: true });
     await expect(page.locator('.chart-line-reference')).toBeVisible({ timeout: 30_000 });
@@ -327,11 +388,11 @@ test('walkthrough screen layer', async ({ browser }) => {
     await expect(wallet).toBeHidden();
     f.camTo(1.3, await f.at(ticket), 0.6, expoOut);
 
-    // Pick a side: Packers turns the ticket cobalt, Cowboys back to green.
+    // Pick a side: the second outcome turns the ticket cobalt, the first back to green.
     const side = (name: string) => ticket.locator('label').filter({ hasText: name }).first();
-    await f.until(16.4); f.moveTo(await f.at(side('Packers'), 10, 4), 0.45);
+    await f.until(16.4); f.moveTo(await f.at(side(GAME.noLabel), 10, 4), 0.45);
     await f.until(17.0); await f.click();
-    await f.until(17.2); f.moveTo(await f.at(side('Cowboys'), 10, 4), 0.4);
+    await f.until(17.2); f.moveTo(await f.at(side(GAME.yesLabel), 10, 4), 0.4);
     await f.until(17.75); await f.click();
 
     // The amount: shares, fee and payout follow it.
@@ -363,7 +424,7 @@ test('walkthrough screen layer', async ({ browser }) => {
     const view = confirmed.getByRole('link', { name: 'View portfolio', exact: true });
     await f.until(24.6); f.moveTo(await f.at(view, 10, 4), 0.5);
     await f.until(25.4); await f.click();
-    const position = page.getByRole('article', { name: 'Cowboys vs. Packers', exact: true });
+    const position = page.getByRole('article', { name: TITLE, exact: true });
     await expect(position).toBeVisible({ timeout: 20_000 });
     await settle(page, 500);
     f.setCam(1, { x: W / 2, y: H / 2 });
@@ -379,7 +440,7 @@ test('walkthrough screen layer', async ({ browser }) => {
     await settle(page, 600);
     await f.attach(page);
     f.cut();
-    const article = page.getByRole('article', { name: 'Cowboys vs. Packers', exact: true });
+    const article = page.getByRole('article', { name: TITLE, exact: true });
     f.setCam(1, { x: W / 2, y: H / 2 });
     f.cur = await f.at(article, -200, 60);
     await f.until(26.3); f.moveTo(await f.at(claim, 10, 4), 0.55);
@@ -409,7 +470,7 @@ test('walkthrough screen layer', async ({ browser }) => {
     const page = await ctx.newPage();
     const chain = new MockChain();
     const v2 = await enableV2(page, chain);
-    v2.markets.push(v2Market(ID, 'Cowboys vs. Packers', CONDITION, ADDRESS, MATCH));
+    v2.markets.push(v2Market(ID, TITLE, CONDITION, ADDRESS, MATCH));
     const sources = new MockSources(chain);
     sources.settle(ID, 'Yes');
     await chain.install(page);
@@ -418,7 +479,7 @@ test('walkthrough screen layer', async ({ browser }) => {
     await page.goto(`${base}#/status`);
     await expect(page.getByRole('heading', { name: 'Markets', level: 2 })).toBeVisible({ timeout: 30_000 });
     await connectAdena(page);
-    const propose = page.getByRole('button', { name: 'Propose Cowboys (Yes) in Adena', exact: true });
+    const propose = page.getByRole('button', { name: `Propose ${GAME.yesLabel} (Yes) in Adena`, exact: true });
     await expect(propose).toBeVisible({ timeout: 20_000 });
     await settle(page, 600);
     await f.attach(page);
@@ -433,12 +494,12 @@ test('walkthrough screen layer', async ({ browser }) => {
     await f.until(32.1);
     if (ONLY) await page.screenshot({ path: `${OUT}/debug-status.png` });
     await release(page);
-    const notice = page.getByRole('status').filter({ hasText: 'is proposed for “Cowboys vs. Packers”' });
+    const notice = page.getByRole('status').filter({ hasText: `is proposed for “${TITLE}”` });
     await expect(notice).toBeVisible({ timeout: 20_000 });
     f.cue('confirmed');
     await page.waitForTimeout(300);
     f.camTo(1, { x: W / 2, y: H / 2 }, 0.7, expoOut);
-    const cowboysRow = page.getByText('Cowboys vs. Packers', { exact: true }).last();
+    const cowboysRow = page.getByText(TITLE, { exact: true }).last();
     const rowTop = await cowboysRow.evaluate(el => el.getBoundingClientRect().top + scrollY, undefined, { timeout: 5000 }).catch(() => 700);
     await f.until(33.0); f.scrollTo(Math.max(0, rowTop - H * 0.62), 1.6, quintInOut);
     await f.until(33.4); f.moveTo({ x: W * 0.8, y: H * 0.7 }, 1.0);
@@ -446,11 +507,11 @@ test('walkthrough screen layer', async ({ browser }) => {
     await ctx.close();
   }
 
-  // ---- The market on gno.land, live (36–42 s)
+  // ---- A finished market on gno.land, live (36–42 s)
   if (part('gnoweb')) {
     const ctx = await context(browser);
     const page = await ctx.newPage();
-    await page.goto(`https://onyx.testnets.gno.land/r/nym-sixseven067/markets/v2:${ID}`, { waitUntil: 'networkidle' });
+    await page.goto(`https://onyx.testnets.gno.land/r/nym-sixseven067/markets/v2:${FINAL_ID}`, { waitUntil: 'networkidle' });
     await page.waitForTimeout(800);
     await f.attach(page);
     await f.scrollNow(0);
@@ -466,6 +527,45 @@ test('walkthrough screen layer', async ({ browser }) => {
     f.moveTo({ x: W * 0.55, y: H * 0.6 }, 2.4, inOut);
     await f.until(41.4); f.show(false, 0.3);
     await f.until(42.0);
+    await ctx.close();
+  }
+
+  // ---- The site's contract page, live: it reads the realm on Onyx (42–47 s); the end card covers the rest
+  if (part('contract')) {
+    const ctx = await context(browser);
+    await ctx.addInitScript(config => localStorage.setItem('67.chain.override', config), JSON.stringify(ONYX));
+    const page = await ctx.newPage();
+    await nodeOrKept(page);
+    await page.goto(`${base}#/contract`);
+    await expect(page.getByRole('heading', { name: 'One realm, every rule.', level: 1 })).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByText(/^Deployed, \d+ markets$/)).toBeVisible({ timeout: 90_000 }).catch(() => {});
+    // Film a read that was answered (by the node now, or from what it answered before the film): ask again while the page shows its saved read.
+    const saved = page.getByText(/Showing block/);
+    for (let i = 0; i < 12 && await saved.count(); i++) {
+      await page.getByText('Try again', { exact: true }).click({ timeout: 2000 }).catch(() => {});
+      await page.waitForTimeout(5000);
+    }
+    if (await saved.count()) console.log('contract page: filmed with the saved read and its notice');
+    await page.evaluate(async () => {
+      for (const img of document.querySelectorAll('img')) img.loading = 'eager';
+      for (let y = 0; y < 2600; y += 650) { window.scrollTo({ top: y, behavior: 'instant' }); await new Promise(r => setTimeout(r, 200)); }
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    });
+    await settle(page, 1200);
+    await f.attach(page);
+    await f.scrollNow(0);
+    f.cut();
+    const facts = page.getByText('gno.land/r/nym-sixseven067/markets/v2', { exact: true }).first();
+    f.setCam(1.12, await f.fit(page.getByRole('heading', { name: 'One realm, every rule.', level: 1 }), 1.12, 150));
+    f.camTo(1, { x: W / 2, y: H / 2 }, 1.0, expoOut);
+    f.cur = { x: W * 0.42, y: H * 0.62 };
+    f.show(true, 0.3);
+    await f.until(42.4); f.moveTo(await f.at(facts, 40, 6), 0.8);
+    const calls = await page.getByRole('heading', { name: 'What each call does', level: 2 }).evaluate(el => el.getBoundingClientRect().top + scrollY);
+    await f.until(43.6); f.scrollTo(calls - 72, 2.6, quintInOut);
+    f.moveTo({ x: W * 0.6, y: H * 0.58 }, 2.2, inOut);
+    await f.until(46.6); f.show(false, 0.3);
+    await f.until(47.0);
     await f.holdUntil(DURATION);
     await ctx.close();
   }

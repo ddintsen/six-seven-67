@@ -55,27 +55,7 @@
   },
   {
    "t": 42,
-   "kind": "robot"
-  },
-  {
-   "t": 42.9,
-   "kind": "line"
-  },
-  {
-   "t": 43.4,
-   "kind": "line"
-  },
-  {
-   "t": 43.9,
-   "kind": "line"
-  },
-  {
-   "t": 44.4,
-   "kind": "line"
-  },
-  {
-   "t": 44.9,
-   "kind": "line"
+   "kind": "caption"
   },
   {
    "t": 47,
