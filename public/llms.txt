@@ -44,3 +44,17 @@ Gnome Tavern hackathon entry, built on Gno.land (Onyx testnet, chain id onyx-1).
 - The oracle is trusted: the realm checks the binding and stores the hash but cannot read Polygon. All operator roles still belong to the project.
 - Prices are 67's quotes following Polymarket's midpoint (updates paused since 9 December 2026). No order book, no selling before the result.
 - Questions and rules are copied from Polymarket. Not affiliated with Polymarket or Gno.land.
+
+## What comes next
+
+Plans for 2027, in order. None of this is built yet. Quarter by quarter, with the evidence each step must produce: [the roadmap](https://github.com/ddintsen/six-seven-67/blob/main/docs/ROADMAP.md).
+
+- First quarter: a funded Void refund published; evidence collection, duplicate-safe proposals and review-window alerts automated for Polygon-backed markets.
+- Second quarter: a published source policy, and a pilot of an original market and one esports tournament on Onyx.
+- Third quarter: market requests from users, reviewed and then put to a community listing vote; the guardian moved to a party independent of the oracle.
+- Fourth quarter: a review of what may be automated and who can dispute an outcome, and a published decision on mainnet.
+
+## By the same builder, in the same hackathon
+
+- [Budwood](https://budwood.click/): an orchard on Gno.land: take a cutting, or leave one for a stranger with a wish; the realm grows and draws every tree and remembers every hand. [Its page for AI readers](https://budwood.click/llms.txt)
+- [Trade Window](https://tradewindow.xyz/): a trade room for two on Gno.land: both sides approve the same offer and everything swaps in one transaction. [Its page for AI readers](https://tradewindow.xyz/llms.txt)
