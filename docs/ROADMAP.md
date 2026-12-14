@@ -26,7 +26,7 @@ Updated 30 November 2026.
 | Q1 | Publish a funded Void refund. Automate evidence collection, duplicate-safe proposal preparation and review-window alerts for Polygon-backed markets. | For Void, link the funded position and the successful refund. Replay the watcher through agreement, disagreement, outages and cancelled proposals. |
 | Q2 | Define a source policy and pilot an original market and one esports tournament on Onyx. Assess official tournament result feeds, permitted licensed data providers and other public settlement networks. | Publish frozen rules and reproducible evidence for one test market. Show how the rules handle postponement, forfeits, format changes, replayed matches and missing results. |
 | Q3 | Pilot user-submitted market requests. Add review of the question, evidence sources and outcome rules, followed by a community listing vote. Publish oracle and reserve monitoring. Move the guardian to a party independent of the oracle. | A user submits a draft, reviewers publish a decision, eligible accounts vote and a selected draft is listed with frozen terms. Alert logs show when disagreement or stale data blocked an automated proposal. |
-| Q4 | Review which sources and fallback rules may be automated, who can dispute an outcome, and whether a broader esports or community forecasts pilot can proceed. Publish a mainnet decision covering collateral, role separation, recovery, data rights and legal clearance. | Release the review against a pinned commit. Record source approval, evidence verification, dispute drills and approval gates before any real-money deployment. |
+| Q4 | Review which sources and fallback rules may be automated, who can dispute an outcome, and whether a broader esports or community forecasts pilot can proceed. Publish a decision on raising the mainnet limits, covering collateral, role separation, recovery, data rights and legal clearance. | Release the review against a pinned commit. Record source approval, evidence verification, dispute drills and approval gates before the limits are raised. |
 
 ## Which source decides the outcome
 
@@ -56,7 +56,7 @@ See [Onyx evidence](ONYX-EVIDENCE.md) and [oracle proposals](ORACLE.md).
 
 ## Mainnet and the Builder Retention Prize
 
-If 67 wins an upfront award, a mainnet deployment follows only after the launch review clears it. The program's checkpoints are counted from the winners announcement:
+Markets v2 is deployed on mainnet with small limits, as the hackathon requires. It has not had an external audit, so the limits stay small. The program's checkpoints are counted from the winners announcement:
 
 | Program target | Month 3 | Month 6 |
 | --- | --- | --- |

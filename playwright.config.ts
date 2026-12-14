@@ -9,5 +9,7 @@ export default defineConfig({
     storageState: { cookies: [], origins: [{ origin: 'http://127.0.0.1:6767', localStorage: [{ name: '67.venue', value: 'practice' }] }] },
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], channel: 'chrome' } }],
-  webServer: { command: 'npm run build && npm run preview -- --strictPort', port: 6767, reuseExistingServer: true, timeout: 120000 },
+  webServer: { command: 'npm run build && npm run preview -- --strictPort', port: 6767, reuseExistingServer: true, timeout: 120000,
+    // The suites run against the testnet deployment and its stand-in; a plain build reads mainnet.
+    env: { VITE_GNO_NETWORK: 'onyx' } },
 });

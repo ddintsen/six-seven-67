@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { Outcome } from '../domain';
 import { adenaActions, useAdenaWallet } from '../adena';
-import { CHAIN, explorerTxUrl } from '../live/config';
+import { CHAIN, explorerTxUrl, REAL_MONEY } from '../live/config';
 import { DISPUTE_WINDOW, fetchMarkets, fetchPositions, feeUgnot, formatUgnot, maxPurchase, outcomePricePpm, parseGnot, quoteCost, sharesForTotal } from '../live/gno';
 import type { ChainPosition } from '../live/gno';
 import { refreshMarkets, refreshPositions, refreshTrades } from '../live/store';
@@ -289,7 +289,7 @@ export default function TestnetTicket({ market, initialAmount, outcome, onOutcom
         {switching === 'failed' && <p className="form-error" role="alert">Adena could not switch networks. Select {CHAIN.chainName} in the extension.</p>}
         {action}
         {CHAIN.faucetUrl && connected && onNetwork && balance < 1_000_000n && <a className="text-link" href={CHAIN.faucetUrl} target="_blank" rel="noopener noreferrer">Get test GNOT from the faucet<span className="sr-only"> (opens in a new tab)</span></a>}
-        <p className="ticket-note">You can lose the full amount. Test GNOT has no market value.</p>
+        <p className="ticket-note">You can lose the full amount. {REAL_MONEY ? 'This is real GNOT.' : 'Test GNOT has no market value.'}</p>
       </form>
 
       <dialog ref={dialog} className="dialog review-dialog" aria-labelledby="trade-dialog-heading"
@@ -300,7 +300,7 @@ export default function TestnetTicket({ market, initialAmount, outcome, onOutcom
             <button type="button" className="dialog-close" onClick={close} aria-label="Close trade review" disabled={state.phase === 'signing'}>×</button>
           </div>
           <p className="review-question">{market.question}</p>
-          <p className="review-venue"><span className="venue-mark testnet">{CHAIN.chainName}</span><span>A real transaction on the Gno testnet, signed in Adena</span></p>
+          <p className="review-venue"><span className="venue-mark testnet">{CHAIN.chainName}</span><span>{REAL_MONEY ? 'A real transaction with real money, signed in Adena' : 'A real transaction on the Gno testnet, signed in Adena'}</span></p>
           <dl className="review-list">
             <div><dt>Outcome</dt><dd className={r.outcome === 'Yes' ? 'yes-text' : 'no-text'}>{name(r.outcome)}</dd></div>
             <div><dt>Price</dt><dd>{formatPrice(Number(r.pricePpm) / 1e6)} GNOT / share</dd></div>

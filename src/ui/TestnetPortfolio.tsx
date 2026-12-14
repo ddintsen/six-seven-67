@@ -5,7 +5,7 @@ import type { CSSProperties } from 'react';
 import { adenaActions, useAdenaWallet } from '../adena';
 import CopyLink from './CopyLink';
 import { useCannotSign } from './compact';
-import { CHAIN, REALMS, explorerTxUrl } from '../live/config';
+import { CHAIN, COIN, REALMS, explorerTxUrl } from '../live/config';
 import { fetchPositions, formatUgnot, SCALE } from '../live/gno';
 import type { ChainPosition } from '../live/gno';
 import { fetchTrades } from '../live/indexer';
@@ -212,7 +212,7 @@ export default function TestnetPortfolio({ live, markets, onConnect }: { live: L
         : !positions ? <section className="page-state" aria-busy="true"><h2>Reading your positions</h2></section>
         : rows.length === 0 ? (returning
           ? <EmptyState scene={FIRST_POSITION} title="Nothing open right now" action={<a className="button primary" href="#/markets">Explore markets</a>}>Earlier purchases and claims are under Activity.</EmptyState>
-          : <EmptyState scene={FIRST_POSITION} title="Your first question is waiting" action={<a className="button primary" href="#/markets">Explore markets</a>}>Buy Yes or No with test GNOT.</EmptyState>)
+          : <EmptyState scene={FIRST_POSITION} title="Your first question is waiting" action={<a className="button primary" href="#/markets">Explore markets</a>}>Buy Yes or No with {COIN}.</EmptyState>)
         : <>
           {(filter !== 'All' || groups.filter(group => counts[group] > 0).length > 1) && <div className="filters" role="group" aria-label="Filter positions by lifecycle">
             {(['All', ...groups] as Filter[]).filter(item => item === 'All' || item === filter || counts[item] > 0).map(item => <button type="button" key={item} aria-pressed={filter === item} onClick={() => setFilter(item)}>{item} <span>{item === 'All' ? rows.length : counts[item]}</span></button>)}

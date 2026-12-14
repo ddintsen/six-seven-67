@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CHAIN, explorerRealmUrl } from '../live/config';
+import { CHAIN, explorerRealmUrl, V1_REALM } from '../live/config';
 import { fetchRolesV2 } from '../live/gno';
 import type { ChainMarket, RolesV2 } from '../live/gno';
 import type { Load } from '../live/store';
@@ -87,10 +87,10 @@ export default function ContractPage({ load }: { load: Load<ChainMarket[]> }) {
   const deployed = data !== null;
   const missing = load.status === 'error' && load.code === 'REALM_NOT_FOUND';
   const listed = data ? data.filter(market => market.realm === realm) : [];
-  const earlier = data && v2 ? data.filter(market => market.realm === CHAIN.realm).length : 0;
+  const earlier = data && V1_REALM ? data.filter(market => market.realm === V1_REALM).length : 0;
   const count = listed.length;
   const realmUrl = explorerRealmUrl(realm);
-  const earlierUrl = explorerRealmUrl(CHAIN.realm);
+  const earlierUrl = V1_REALM ? explorerRealmUrl(V1_REALM) : null;
   const roles = useRoles(v2);
   const rates = v2 ? [...new Set(listed.map(market => market.feePpm))] : [];
   const groups = v2 ? V2_GROUPS : V1_GROUPS;
@@ -231,11 +231,11 @@ export default function ContractPage({ load }: { load: Load<ChainMarket[]> }) {
         <pre className="code" tabIndex={0} aria-label="Excerpt from Buy in the 67 realm"><code>{(v2 ? V2_SOURCE_EXCERPT : SOURCE_EXCERPT).map(([kind, text], index) => <span key={index} className={`tok-${kind}`}>{text}</span>)}</code></pre>
       </section>
 
-      {v2 && (
+      {V1_REALM && (
         <section className="versions" aria-labelledby="earlier-title">
           <div className="section-head">
             <h2 id="earlier-title">The earlier realm</h2>
-            <p>Markets v1, <code>{CHAIN.realm}</code>, was the first deployment{earlier > 0 ? ` and holds ${earlier} ${earlier === 1 ? 'market' : 'markets'}` : ''}. This site shows them read only; a holder still claims from it in Portfolio.</p>
+            <p>Markets v1, <code>{V1_REALM}</code>, was the first deployment{earlier > 0 ? ` and holds ${earlier} ${earlier === 1 ? 'market' : 'markets'}` : ''}. This site shows them read only; a holder still claims from it in Portfolio.</p>
           </div>
           <table className="compare">
             <thead>

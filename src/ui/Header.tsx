@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { AdenaState } from '../adena';
-import { CHAIN } from '../live/config';
+import { CHAIN, COIN } from '../live/config';
 import { BrandMark } from '../brand/BrandMark';
 import { useCannotSign } from './compact';
 
@@ -77,7 +77,7 @@ export default function Header({ marketsHref, active, route, wallet, onOpenWalle
             ))}
           </nav>
           <div className="menu-foot">
-            <p>Every trade is a real transaction on {CHAIN.chainName}, paid in test GNOT through Adena.</p>
+            <p>Every trade is a real transaction on {CHAIN.chainName}, paid in {COIN} through Adena.</p>
           </div>
         </div>
       </dialog>

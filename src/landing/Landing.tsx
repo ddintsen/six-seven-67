@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { useCompact } from '../ui/compact';
 import type { CSSProperties } from 'react';
-import { CHAIN } from '../live/config';
+import { CHAIN, REAL_MONEY } from '../live/config';
 import { ROBOT_PAUSED_SINCE } from '../live/keeper';
 import type { Load } from '../live/store';
 import type { ChainMarket } from '../live/gno';
@@ -141,7 +141,7 @@ function Closer() {
       onPointerLeave={() => wall.current?.point(null)}>
       <div ref={host} className="wall-host" aria-hidden="true" />
       <h2 id="closer-title">Which side are you on?</h2>
-      <p>Paid in test GNOT, which has no market value.</p>
+      <p>{REAL_MONEY ? 'Paid in real GNOT. You can lose what you pay.' : 'Paid in test GNOT, which has no market value.'}</p>
       <a className="button" href="#/markets">See every market</a>
     </section>
   );

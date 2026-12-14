@@ -1,5 +1,5 @@
 import { ENTRY_URL } from './EntryStrip';
-import { CHAIN } from '../live/config';
+import { CHAIN, REAL_MONEY } from '../live/config';
 import { BrandMark } from '../brand/BrandMark';
 
 export default function Footer() {
@@ -27,7 +27,7 @@ export default function Footer() {
         </div>
       </div>
       <div className="footer-fine">
-        <p>Independent project. Not affiliated with Polymarket or Gno.land. Test GNOT has no value.</p>
+        <p>Independent project. Not affiliated with Polymarket or Gno.land. {REAL_MONEY ? 'Trades use real GNOT, and you can lose all you pay.' : 'Test GNOT has no value.'}</p>
         <p className="footer-status">{CHAIN.chainName}</p>
       </div>
     </footer>

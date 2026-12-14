@@ -1,5 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react';
-import { CHAIN, REALMS } from './config';
+import { CHAIN, REALMS, V1_REALM } from './config';
 import { ChainError, fetchMarkets, fetchPositions, fetchStatus, parseSavedRead } from './gno';
 import type { ChainMarket, ChainPosition, ChainStatus } from './gno';
 import { fetchTrades } from './indexer';
@@ -73,7 +73,7 @@ function readList(realm: (typeof REALMS)[number], read: ListRead): Promise<Chain
   const started: Promise<ChainMarket[]> = fetchMarkets(CHAIN.rpcUrl, realm.path, undefined, realm.version, read.timeoutMs ?? LIST_TIMEOUT_MS)
     .catch(error => {
       // A v2 realm that is configured but not deployed yet adds nothing.
-      if (realm.version === 2 && error instanceof ChainError && error.code === 'REALM_NOT_FOUND') return [] as ChainMarket[];
+      if (realm.version === 2 && V1_REALM && error instanceof ChainError && error.code === 'REALM_NOT_FOUND') return [] as ChainMarket[];
       throw error;
     })
     .then(list => {
@@ -131,7 +131,7 @@ const SAVED_TIMEOUT_MS = 4_000;
 let savedLoad: Promise<void> | null = null;
 function loadSaved(): Promise<void> {
   return (savedLoad ??= (async () => {
-    if (CHAIN.id !== 'onyx' || typeof fetch === 'undefined') return;
+    if (CHAIN.id === 'local' || typeof fetch === 'undefined') return;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), SAVED_TIMEOUT_MS);
     try {

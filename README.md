@@ -1,19 +1,21 @@
 # 67 (Six Seven)
 
-**A prediction market on Gno.land for people who want to check how a question was settled, not just be told.** Each market's question, rules and outcome binding are frozen in a Gno realm; the realm holds the collateral, records an evidence hash with every result the oracle proposes, and renders each market as a page on gno.land. It needs Gno because the contract, its source and its record are readable in the same place that holds the funds. Testnet GNOT only.
+**A prediction market on Gno.land for people who want to check how a question was settled, not just be told.** Each market's question, rules and outcome binding are frozen in a Gno realm; the realm holds the collateral, records an evidence hash with every result the oracle proposes, and renders each market as a page on gno.land. It needs Gno because the contract, its source and its record are readable in the same place that holds the funds. It runs on Gno.land mainnet with small limits, and trades there use real GNOT.
 
 | At a glance | |
 | --- | --- |
 | Live app | https://the67.click ([how to check it](https://the67.click/entry.html)) |
-| Realm | [`gno.land/r/nym-sixseven067/markets/v2`](https://onyx.testnets.gno.land/r/nym-sixseven067/markets/v2) (also [`/markets`](https://onyx.testnets.gno.land/r/nym-sixseven067/markets) and [`/home`](https://onyx.testnets.gno.land/r/nym-sixseven067/home)) |
+| Mainnet deployment link | https://gno.land/r/g1hsxx0r86afsrwxkf38kqq5zursfrgjmp35fcvy/sixseven/markets/v2 |
+| Mainnet realm path | `gno.land/r/g1hsxx0r86afsrwxkf38kqq5zursfrgjmp35fcvy/sixseven/markets/v2` |
+| Testnet history (Onyx) | [`markets/v2`](https://onyx.testnets.gno.land/r/nym-sixseven067/markets/v2), [`markets`](https://onyx.testnets.gno.land/r/nym-sixseven067/markets), [`home`](https://onyx.testnets.gno.land/r/nym-sixseven067/home) |
 | Demo | [52-second walkthrough](https://the67.click/media/67-walkthrough.mp4) of the site as it is, recorded 10 December 2026 ([its words as text](https://the67.click/media/67-walkthrough.en.vtt)). The film says on screen what each part is: the exchange scenes run on the chain stand-in of the project's tests with that day's Polymarket games; the gno.land page and the contract page show the live realm. Music: "Summer Day" by Kevin MacLeod ([incompetech.com](https://incompetech.com)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Realm tests | 60 pass: `cd contracts && gno test . && gno test ./v2 && gno test ./home` |
-| On chain, 10 December 2026 (block 1,762,680) | Markets v2: 82 markets, 80 of them final and two waiting for their result. Markets v1: 43 |
-| Keeper | Paused since 9 December 2026: no new quotes, matches or automatic results for now |
+| On Onyx testnet, 10 December 2026 (block 1,762,680) | Markets v2: 82 markets, 80 of them final and two waiting for their result. Markets v1: 43 |
+| Keeper | Testnet only, paused since 9 December 2026. On mainnet quotes are signed by hand and stand for up to seven days |
 
 [![Tests](https://github.com/ddintsen/six-seven-67/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/ddintsen/six-seven-67/actions/workflows/tests.yml)
 
-[Follow one market on Onyx](https://onyx.testnets.gno.land/r/nym-sixseven067/markets/v2:nfl-car-phi-2026-10-18) · [Open markets](https://the67.click/#/markets) · [52-second walkthrough](https://the67.click/media/67-walkthrough.mp4) · [67 on Gno.land](https://onyx.testnets.gno.land/r/nym-sixseven067/home) · [Gnome Tavern entry](https://dorahacks.io/build/52004)
+[Follow one market on Onyx](https://onyx.testnets.gno.land/r/nym-sixseven067/markets/v2:nfl-car-phi-2026-10-18) · [Open markets](https://the67.click/#/markets) · [52-second walkthrough](https://the67.click/media/67-walkthrough.mp4) · [67 on Gno.land](https://gno.land/r/g1hsxx0r86afsrwxkf38kqq5zursfrgjmp35fcvy/sixseven/markets/v2) · [Gnome Tavern entry](https://dorahacks.io/build/52004)
 
 [![A frame of the walkthrough: the market browser with Spurs vs. Celtics at 56% and 44%, 67's quote beside Polymarket's price line, and the film's own note that this part runs on the chain stand-in of the project's tests](docs/media/67-walkthrough.png)](https://the67.click/media/67-walkthrough.mp4)
 
@@ -73,16 +75,20 @@ Markets v1 is the earlier contract: it has the binding and collateral checks, bu
 
 ## Who holds which role today
 
-On testnet every role belongs to the project: a robot key quotes and lists, results come from the project's oracle key or a robot oracle that reads Polygon, and an operator key is the guardian. The robot is paused since 9 December 2026. Roles change hands in two steps on chain ([`ProposeRole`](contracts/v2/markets.gno#L184), then [`AcceptRole`](contracts/v2/markets.gno#L205)), so the guardian can move to an independent party without a redeploy.
+On mainnet one project key administers, quotes and guards, and a second one is the oracle. On testnet every role belongs to the project too: a robot key quotes and lists, results come from the project's oracle key or a robot oracle that reads Polygon, and an operator key is the guardian. The robot is paused since 9 December 2026. Roles change hands in two steps on chain ([`ProposeRole`](contracts/v2/markets.gno#L184), then [`AcceptRole`](contracts/v2/markets.gno#L205)), so the guardian can move to an independent party without a redeploy.
 
 ## Limits today
 
-- Testnet only. Test GNOT has no value, and nothing here is cleared for real money.
-- Usage is test activity: 8 purchases from 2 addresses across both contracts, and 1 claim (8 December 2026).
+- Mainnet markets use real GNOT, with small limits: 10 shares a purchase, 20 an address, 100 a side. The code has not had an external audit. Check that prediction markets are lawful where you are.
+- Usage so far is testnet activity: 8 purchases from 2 addresses across both contracts, and 1 claim (8 December 2026).
 - The oracle is trusted: the realm checks the binding and stores the evidence hash, but cannot read Polygon.
-- The robot is paused since 9 December 2026: after 19:50 UTC that day, when the last open match closes, nothing can be bought until it runs again.
-- Prices are 67's quotes following Polymarket's midpoint (updates paused since 9 December 2026). There is no order book and no selling before the result.
+- No robot runs on mainnet: a price that nobody renews expires after seven days, and nothing can be bought until it is signed again.
+- Prices are 67's quotes taken from Polymarket's midpoint; on mainnet they are set by hand and can be days behind. There is no order book and no selling before the result.
 - Questions and rules are copied from Polymarket.
+
+## Mainnet deployment
+
+[Markets v2 on mainnet](https://gno.land/r/g1hsxx0r86afsrwxkf38kqq5zursfrgjmp35fcvy/sixseven/markets/v2), chain `gnoland-1`: the same source as [contracts/v2](contracts/v2), byte for byte. The published site reads it.
 
 ## Onyx deployment
 
@@ -92,7 +98,7 @@ On testnet every role belongs to the project: a robot key quotes and lists, resu
 | Markets v1 | [contracts](contracts) | [Markets on Onyx](https://onyx.testnets.gno.land/r/nym-sixseven067/markets) |
 | Gnoweb home | [contracts/home](contracts/home) | [67 on Onyx](https://onyx.testnets.gno.land/r/nym-sixseven067/home) |
 
-Chain `onyx-1`. [Verify Onyx receipts](docs/ONYX-EVIDENCE.md) for an executed purchase, oracle finality and a voided market. The frontend reads both market realms.
+Chain `onyx-1`. [Verify Onyx receipts](docs/ONYX-EVIDENCE.md) for an executed purchase, oracle finality and a voided market. A build with `VITE_GNO_NETWORK=onyx` reads both of these instead of mainnet.
 
 ## Run
 
@@ -119,12 +125,12 @@ The public Onyx node takes anything from a few seconds to most of a minute to re
 
 The app asks the node only as often as the page needs: every 20 seconds while a market trades, every 2 minutes while one waits for its result, every 5 minutes when all are final, and less often after a failed read. Reads of the same list are shared between the pages that need them (`src/live/store.ts`, `src/live/polling.ts`).
 
-Testnet trading needs the page on an `http(s)` origin with the Adena extension. `67.html` (see Packaging) opens directly from disk for review and reads the public Onyx RPC, indexer and Polymarket, but browser extensions usually do not inject into `file:` pages.
+Trading needs the page on an `http(s)` origin with the Adena extension. `67.html` (see Packaging) opens directly from disk for review and reads the public Onyx RPC, indexer and Polymarket, but browser extensions usually do not inject into `file:` pages.
 
-## Testnet trading
+## Trading
 
-1. Connect Adena. If Adena is on another network, the ticket offers **Switch to Onyx testnet** (Adena may ask to add it first).
-2. Get test GNOT from the [faucet](https://faucet.gno.land) if needed.
+1. Connect Adena. If Adena is on another network, the ticket offers **Switch to Gno.land mainnet** (Adena may ask to add it first).
+2. You need GNOT in the account: this is real money.
 3. Choose an outcome (Yes or No, or a team in a match market), enter an amount in GNOT and review. The review shows exact shares, the exact ugnot you pay, the payout if you win and the contract path.
 4. Confirm in Adena. The trade counts as confirmed only when the contract shows the new position; an answer that never lands becomes **Result not confirmed yet** with **Check again**, never a silent retry.
 5. When a market is final, winning positions show **Claim** in Portfolio.

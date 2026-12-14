@@ -11,6 +11,7 @@ import type { Section } from './ui/Header';
 import Markets, { categories } from './ui/Markets';
 import MarketPage from './ui/MarketPage';
 import TestnetPortfolio from './ui/TestnetPortfolio';
+import { CHAIN } from './live/config';
 import WalletDialog from './ui/WalletDialog';
 import Footer from './ui/Footer';
 import Landing from './landing/Landing';
@@ -19,7 +20,7 @@ import ContractPage from './site/ContractPage';
 import StatusPage from './ui/StatusPage';
 import PolymarketPage from './ui/PolymarketPage';
 import EmptyState from './ui/EmptyState';
-import TabBar, { GuideTabs, isGuide } from './ui/TabBar';
+import TabBar from './ui/TabBar';
 import { COMPACT, useCompact } from './ui/compact';
 import { watchSheets } from './ui/layers';
 import { NOT_FOUND } from './brand/scenes';
@@ -146,7 +147,7 @@ export default function App() {
     page = <MarketPage key={`${market.id}-${initialOutcome}-${initialAmount}`} market={market} backHref={marketsHref} initialOutcome={initialOutcome} initialAmount={initialAmount}
       live={live} onOpenWallet={() => walletDialog.current?.showModal()} />;
   } else if (marketId && (live.markets.status === 'loading' || live.markets.status === 'idle')) {
-    page = <section className="page-state" aria-busy="true"><h1>Loading market</h1><p>Reading the question from {live.chain ? 'the chain' : 'Onyx testnet'}.</p></section>;
+    page = <section className="page-state" aria-busy="true"><h1>Loading market</h1><p>Reading the question from {live.chain ? 'the chain' : CHAIN.chainName}.</p></section>;
   } else {
     page = marketId
       ? <EmptyState level={1} scene={NOT_FOUND} title="Question not found" action={<a className="button primary" href="#/markets">Explore markets</a>}>There is no market at this address on 67.</EmptyState>
@@ -161,7 +162,6 @@ export default function App() {
       <EntryStrip saved={live.saved} failed={live.markets.status === 'error'} onRetry={() => void refreshMarkets()} />
       <Header marketsHref={marketsHref} active={active} route={route} wallet={wallet} onOpenWallet={() => walletDialog.current?.showModal()} />
       <main id="main-content" tabIndex={-1}>
-        {compact && isGuide(active) && <GuideTabs active={active} />}
         {page}
       </main>
       {!compact && <Footer />}

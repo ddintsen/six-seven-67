@@ -3,7 +3,7 @@
 // variables, and a test can override them at runtime (see readOverride).
 
 export interface ChainConfig {
-  id: 'onyx' | 'local';
+  id: 'mainnet' | 'onyx' | 'local';
   chainId: string;
   chainName: string;
   rpcUrl: string;
@@ -31,12 +31,28 @@ export const ONYX: ChainConfig = {
   faucetUrl: 'https://faucet.gno.land',
 };
 
+// The contest deployment. It has one realm, the second interface, so `realm` and `realmV2` name the same path.
+const MAINNET_REALM = 'gno.land/r/g1hsxx0r86afsrwxkf38kqq5zursfrgjmp35fcvy/sixseven/markets/v2';
+
+export const MAINNET: ChainConfig = {
+  id: 'mainnet',
+  chainId: env.VITE_GNO_CHAIN_ID || 'gnoland-1',
+  chainName: 'Gno.land mainnet',
+  rpcUrl: env.VITE_GNO_RPC || 'https://rpc.gno.land',
+  indexerUrl: env.VITE_GNO_INDEXER || 'https://indexer.gno.land/graphql/query',
+  realm: env.VITE_GNO_REALM || MAINNET_REALM,
+  realmV2: env.VITE_GNO_REALM_V2 || env.VITE_GNO_REALM || MAINNET_REALM,
+  explorerUrl: 'https://gno.land',
+  txExplorerUrl: 'https://gnoscan.io/transactions/details',
+  faucetUrl: null,
+};
+
 const OVERRIDE_KEY = '67.chain.override';
 
 function isConfig(value: unknown): value is ChainConfig {
   if (!value || typeof value !== 'object') return false;
   const v = value as Record<string, unknown>;
-  return (v.id === 'onyx' || v.id === 'local') && typeof v.chainId === 'string' && typeof v.rpcUrl === 'string'
+  return (v.id === 'mainnet' || v.id === 'onyx' || v.id === 'local') && typeof v.chainId === 'string' && typeof v.rpcUrl === 'string'
     && typeof v.realm === 'string' && /^gno\.land\/r\/[a-z0-9_/.-]+$/.test(v.realm)
     && (v.realmV2 === undefined || v.realmV2 === null || (typeof v.realmV2 === 'string' && /^gno\.land\/r\/[a-z0-9_/.-]+$/.test(v.realmV2)))
     && /^https?:\/\//.test(v.rpcUrl) && (v.indexerUrl === null || typeof v.indexerUrl === 'string')
@@ -59,11 +75,19 @@ function readOverride(): ChainConfig | null {
   }
 }
 
-const chosen = readOverride() ?? ONYX;
+// A build reads mainnet; VITE_GNO_NETWORK=onyx reads the testnet deployment instead.
+const chosen = readOverride() ?? (env.VITE_GNO_NETWORK === 'onyx' ? ONYX : MAINNET);
 export const CHAIN: ChainConfig = { ...chosen, realmV2: chosen.realmV2 ?? null };
 
+// Real GNOT is at stake on mainnet; the pages say so wherever the testnet says the money is free.
+export const REAL_MONEY = CHAIN.id === 'mainnet';
+export const COIN = REAL_MONEY ? 'GNOT' : 'test GNOT';
+
+// The first realm, when this network has one beside the second.
+export const V1_REALM: string | null = CHAIN.realm === CHAIN.realmV2 ? null : CHAIN.realm;
+
 // Every realm the app reads, oldest first, with the version of its interface.
-export const REALMS: { path: string; version: 1 | 2 }[] = [{ path: CHAIN.realm, version: 1 }, ...(CHAIN.realmV2 ? [{ path: CHAIN.realmV2, version: 2 as const }] : [])];
+export const REALMS: { path: string; version: 1 | 2 }[] = [...(V1_REALM ? [{ path: V1_REALM, version: 1 as const }] : []), ...(CHAIN.realmV2 ? [{ path: CHAIN.realmV2, version: 2 as const }] : [])];
 
 export function explorerTxUrl(hash: string): string | null {
   if (!CHAIN.txExplorerUrl) return null;

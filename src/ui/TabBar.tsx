@@ -21,12 +21,12 @@ export default function TabBar({ active, marketsHref }: { active: Section; marke
 
 export function isGuide(active: Section) { return active === 'how' || active === 'contract' || active === 'status'; }
 
-export function GuideTabs({ active }: { active: Section }) {
+// The guide's other two pages, as links inside the page: the tab bar is the only bar of buttons.
+export function GuideLinks() {
   return (
-    <nav className="guide-tabs" aria-label="Guide">
-      <a href="#/how" aria-current={active === 'how' ? 'page' : undefined}>How it works</a>
-      <a href="#/contract" aria-current={active === 'contract' ? 'page' : undefined}>Contract</a>
-      <a href="#/status" aria-current={active === 'status' ? 'page' : undefined}>Status</a>
+    <nav className="guide-links" aria-label="Guide">
+      <a className="text-link" href="#/contract">Contract</a>
+      <a className="text-link" href="#/status">Status</a>
     </nav>
   );
 }

@@ -2,16 +2,19 @@
 // opens with them at once and a slow node never leaves it empty. The app shows
 // them only until the chain itself answers and says which block they are from
 // (src/live/store.ts, src/ui/EntryStrip.tsx). Run before each build that is published:
-//   VITE_GNO_REALM_V2=gno.land/r/nym-sixseven067/markets/v2 node --experimental-strip-types scripts/snapshot.ts
+//   node --experimental-strip-types scripts/snapshot.ts
+// (testnet: VITE_GNO_NETWORK=onyx VITE_GNO_REALM_V2=gno.land/r/nym-sixseven067/markets/v2)
 // The file is not kept in git: a build without it reads the chain as before.
 import { writeFileSync } from 'node:fs';
 import { fetchStatus, parseSavedRead, qeval } from '../src/live/gno.ts';
 
-const rpcUrl = process.env.VITE_GNO_RPC || 'https://rpc.onyx.testnets.gno.land';
-const realms: { path: string; version: 1 | 2 }[] = [
+// The same switch as the app's: mainnet unless VITE_GNO_NETWORK=onyx.
+const testnet = process.env.VITE_GNO_NETWORK === 'onyx';
+const rpcUrl = process.env.VITE_GNO_RPC || (testnet ? 'https://rpc.onyx.testnets.gno.land' : 'https://rpc.gno.land');
+const realms: { path: string; version: 1 | 2 }[] = testnet ? [
   { path: process.env.VITE_GNO_REALM || 'gno.land/r/nym-sixseven067/markets', version: 1 },
   ...(process.env.VITE_GNO_REALM_V2 ? [{ path: process.env.VITE_GNO_REALM_V2, version: 2 as const }] : []),
-];
+] : [{ path: process.env.VITE_GNO_REALM_V2 || 'gno.land/r/g1hsxx0r86afsrwxkf38kqq5zursfrgjmp35fcvy/sixseven/markets/v2', version: 2 }];
 
 // The public node can take a minute for one list, and now and then drops a query.
 const TIMEOUT_MS = 90_000;

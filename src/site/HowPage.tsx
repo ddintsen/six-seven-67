@@ -1,12 +1,13 @@
 import { useId, useState } from 'react';
 import { formatUgnot, parseGnot, quoteCost, sharesForSpend } from '../live/gno';
-import { CHAIN } from '../live/config';
+import { CHAIN, REAL_MONEY } from '../live/config';
 import { Scene } from '../brand/Scene';
 import type { SceneData } from '../brand/Scene';
 import Parties from '../landing/Parties';
 import { useCompact } from '../ui/compact';
 import { ROBOT_PAUSED_SINCE } from '../live/keeper';
 import { CLAIM_PAYOUT, COLLATERAL_VAULT, ORACLE_RESULT, PRICE_SPLIT, QUESTION_FROZEN, REVIEW_TICKET, SHARE_PAYS, UNITS_SPLIT } from '../brand/scenes';
+import { GuideLinks } from '../ui/TabBar';
 
 const SCALE = 1_000_000n;
 
@@ -83,14 +84,16 @@ const CHAPTERS: Chapter[] = [
   {
     id: 'question', title: 'The question', scene: QUESTION_FROZEN, line: 'Copied word for word from Polymarket, then fixed.',
     body: [
-      'Every testnet question is copied word for word from a Polymarket market, rules included. When it is listed, the realm stores the question, the rules, their hash, the Polymarket condition and both outcome tokens. None of it can be edited later.',
+      'Every question is copied word for word from a Polymarket market, rules included. When it is listed, the realm stores the question, the rules, their hash, the Polymarket condition and both outcome tokens. None of it can be edited later.',
       'Copying the words is not a link to Polymarket’s money: there is no shared order book and no shared liquidity.',
     ],
   },
   {
     id: 'price', title: 'The price', scene: PRICE_SPLIT, line: '67 quotes its own price. A share at 0.42 reads as 42%.',
     body: [
-      'Prices are 67’s own fixed quotes. Several times a day the operator reads Polymarket’s midpoint and publishes a new quote when it moved. Each quote is numbered and kept in the market’s history.'
+      REAL_MONEY
+        ? 'Prices are 67’s own fixed quotes, set by hand from Polymarket’s midpoint and signed on chain. A quote stands for up to seven days, so it can be far behind Polymarket. Each quote is numbered and kept in the market’s history.'
+        : 'Prices are 67’s own fixed quotes. Several times a day the operator reads Polymarket’s midpoint and publishes a new quote when it moved. Each quote is numbered and kept in the market’s history.'
         + (ROBOT_PAUSED_SINCE ? ` This is paused since ${ROBOT_PAUSED_SINCE}.` : ''),
       'Yes and No add up to 1 GNOT, or a little more where a spread applies. It is a price, not a forecast.',
     ],
@@ -125,9 +128,11 @@ const CHAPTERS: Chapter[] = [
     ],
   },
   {
-    id: 'testnet', title: 'Test GNOT', scene: UNITS_SPLIT, line: 'Real transactions with free test money. No selling yet.',
+    id: 'testnet', title: REAL_MONEY ? 'Real GNOT' : 'Test GNOT', scene: UNITS_SPLIT, line: REAL_MONEY ? 'Real money, small limits. No selling yet.' : 'Real transactions with free test money. No selling yet.',
     body: [
-      `Every trade is a real transaction on ${CHAIN.chainName}, signed in Adena and checked by the contract. It is paid with test GNOT, which is free from the faucet and has no market value.`,
+      REAL_MONEY
+        ? `Every trade is a real transaction on ${CHAIN.chainName}, signed in Adena and checked by the contract. It is paid with GNOT, which has real value: a losing position pays nothing. Each market limits how much one purchase and one address can buy.`
+        : `Every trade is a real transaction on ${CHAIN.chainName}, signed in Adena and checked by the contract. It is paid with test GNOT, which is free from the faucet and has no market value.`,
       'There is no selling yet: a position is held until its market is final.',
     ],
   },
@@ -139,6 +144,7 @@ export default function HowPage() {
     <div className="how-page">
       <section className="doc-hero" aria-labelledby="how-title">
         <h1 id="how-title" className="display">A share pays 1 GNOT if it’s right.</h1>
+        {compact && <GuideLinks />}
         <div className="doc-hero-aside">
           <Scene scene={SHARE_PAYS} />
         </div>
@@ -163,7 +169,7 @@ export default function HowPage() {
         <a className="button primary" href="#/markets">Open markets</a>
         <a className="text-link" href="/entry.html">How to check it</a>
         {/* The phone app has no footer, so the guide carries its one notice. */}
-        {compact && <p>Independent project, not affiliated with Polymarket or Gno.land. Test GNOT has no value.</p>}
+        {compact && <p>Independent project, not affiliated with Polymarket or Gno.land. {REAL_MONEY ? 'GNOT is real money.' : 'Test GNOT has no value.'}</p>}
       </div>
     </div>
   );

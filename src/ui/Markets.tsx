@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import EmptyState from './EmptyState';
 import { PLOT_WAITING } from '../brand/scenes';
 import type { Category } from '../domain';
-import { CHAIN } from '../live/config';
+import { CHAIN, COIN } from '../live/config';
 import type { ChainMarket, ChainStatus } from '../live/gno';
 import { refreshMarkets } from '../live/store';
 import type { Load } from '../live/store';
@@ -69,7 +69,7 @@ function VenueNote({ load, count, saved }: { load: Load<ChainMarket[]>; count: n
   const retained = load.status === 'error' && load.data && !saved;
   return (
     <p className="venue-note">
-      {load.status === 'error' && !load.data ? <span>Contract unavailable.</span> : 'data' in load && load.data ? <span>{count} {count === 1 ? 'market' : 'markets'}, priced in test GNOT.</span> : <span>Reading the 67 contract.</span>}
+      {load.status === 'error' && !load.data ? <span>Contract unavailable.</span> : 'data' in load && load.data ? <span>{count} {count === 1 ? 'market' : 'markets'}, priced in {COIN}.</span> : <span>Reading the 67 contract.</span>}
       {retained && load.observedAt && <span className="venue-meta caution">Showing data read {formatDayTime(load.observedAt / 1000)}</span>}
     </p>
   );
