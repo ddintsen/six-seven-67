@@ -1,0 +1,60 @@
+# 67
+
+> A prediction market on Gno.land: frozen terms, collateral held by the realm, and an evidence hash behind every result that you can rebuild from Polygon. Live on Onyx testnet.
+
+67 is a prediction market on Gno.land for people who want to check how a question was settled, not just be told. Each market's question, rules and outcome binding are frozen in a Gno realm when it is listed; the realm holds the collateral, records an evidence hash with every result the oracle proposes, and renders each market as a page you can read on gno.land without this website. Testnet GNOT only.
+
+Gnome Tavern hackathon entry, built on Gno.land (Onyx testnet, chain id onyx-1). Facts checked on 8 December 2026.
+
+## Links
+
+- [Live app](https://the67.click/)
+- [gno.land/r/nym-sixseven067/markets/v2](https://onyx.testnets.gno.land/r/nym-sixseven067/markets/v2)
+- [gno.land/r/nym-sixseven067/markets](https://onyx.testnets.gno.land/r/nym-sixseven067/markets)
+- [gno.land/r/nym-sixseven067/home](https://onyx.testnets.gno.land/r/nym-sixseven067/home)
+- [Repository](https://github.com/ddintsen/six-seven-67)
+- [52-second walkthrough](https://the67.click/media/67-walkthrough.mp4) of the site as it is, recorded 10 December 2026. [Its words as text](https://the67.click/media/67-walkthrough.en.vtt). The film says on screen what each part is: the exchange scenes (market browser, purchase, payout, proposal) run on the chain stand-in of the project's tests with that day's Polymarket games, so no wallet signs on camera; the gno.land page and the contract page show the live realm. Music: "Summer Day" by Kevin MacLeod ([incompetech.com](https://incompetech.com)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- [Entry on DoraHacks](https://dorahacks.io/build/52004)
+- [The same page for people](https://the67.click/entry.html)
+
+## Try it in 60 seconds
+
+1. Open a finished market on gno.land, [Panthers vs. Eagles](https://onyx.testnets.gno.land/r/nym-sixseven067/markets/v2:nfl-car-phi-2026-10-18). The realm shows the rules fixed at listing, the result and the evidence hash.
+2. Follow its money: [bought](https://rpc.onyx.testnets.gno.land/tx?hash=0xA5F90CB7C145443E6C153913967161EF2043C4482FA0C275BC97CC6E29F4C3DA) (block 432,668), [result proposed](https://rpc.onyx.testnets.gno.land/tx?hash=0xFB22504649D26C75A625A518F3E792CCFD50F6FA0249844EC04E5563D304C767) (block 1,442,078), [made final after 24 hours](https://rpc.onyx.testnets.gno.land/tx?hash=0x5D29EB4535C14065BC8AE379023DBC1AADCE97B2AE4B812D2E34ECBA0218C144) (block 1,467,383).
+3. Open [the markets](https://the67.click/#/markets): markets and their results, and Polymarket's open markets mirrored below. No wallet needed to read.
+
+## Where the evidence is
+
+- Technical quality: The realm refuses a changed or expired quote, an inexact payment and an uncovered position; a result must restate the frozen binding. 60 realm tests pass (31, 27 and 2). [Source on gno.land](https://onyx.testnets.gno.land/r/nym-sixseven067/markets/v2$source), [CI](https://github.com/ddintsen/six-seven-67/actions/workflows/tests.yml)
+- User appeal: A question, two sides, one price; the payout is visible before signing. [The exchange](https://the67.click/#/markets), [how it works](https://the67.click/#/how)
+- Creativity: Resolution you can audit: anyone rebuilds the oracle's hash from Polygon. [Evidence guide](https://github.com/ddintsen/six-seven-67/blob/main/docs/ONYX-EVIDENCE.md) with a one-command, read-only check
+- Docs and demo: A one-minute verification path, a contract reference and a walkthrough. [README](https://github.com/ddintsen/six-seven-67#readme), [walkthrough](https://the67.click/media/67-walkthrough.mp4) ([its words as text](https://the67.click/media/67-walkthrough.en.vtt)), [contract reference](https://the67.click/#/contract) held to the Gno source by a unit test, [contract documentation](https://github.com/ddintsen/six-seven-67/blob/main/contracts/README.md)
+
+## What is different
+
+- To resolve a market, the oracle must repeat the condition, rules hash and token IDs frozen at listing and commit a hash of Polygon's settlement record. A guardian has 24 hours to cancel; then anyone can finalize.
+- Every market is a gno.land page drawn by the realm from its own state.
+- A scheduled, deterministic keeper lists matches, renews quotes and finalizes results; on Markets v2 the realm limits what each of its keys may do. It is paused since 9 December 2026: after 19:50 UTC that day, when the last open match closes, nothing can be bought until it runs again.
+- By 8 December 2026, 80 markets on Markets v2 had reached a final result; Markets v1 holds 43 more.
+
+## Honest limits
+
+- Testnet only. Test GNOT has no value, and nothing here is cleared for real money.
+- Usage is test activity: 8 purchases from 2 addresses across both contracts, and 1 claim.
+- The oracle is trusted: the realm checks the binding and stores the hash but cannot read Polygon. All operator roles still belong to the project.
+- Prices are 67's quotes following Polymarket's midpoint (updates paused since 9 December 2026). No order book, no selling before the result.
+- Questions and rules are copied from Polymarket. Not affiliated with Polymarket or Gno.land.
+
+## What comes next
+
+Plans for 2027, in order. None of this is built yet. Quarter by quarter, with the evidence each step must produce: [the roadmap](https://github.com/ddintsen/six-seven-67/blob/main/docs/ROADMAP.md).
+
+- First quarter: a funded Void refund published; evidence collection, duplicate-safe proposals and review-window alerts automated for Polygon-backed markets.
+- Second quarter: a published source policy, and a pilot of an original market and one esports tournament on Onyx.
+- Third quarter: market requests from users, reviewed and then put to a community listing vote; the guardian moved to a party independent of the oracle.
+- Fourth quarter: a review of what may be automated and who can dispute an outcome, and a published decision on mainnet.
+
+## By the same builder, in the same hackathon
+
+- [Budwood](https://budwood.click/): an orchard on Gno.land: take a cutting, or leave one for a stranger with a wish; the realm grows and draws every tree and remembers every hand. [Its page for AI readers](https://budwood.click/llms.txt)
+- [Trade Window](https://tradewindow.xyz/): a trade room for two on Gno.land: both sides approve the same offer and everything swaps in one transaction. [Its page for AI readers](https://tradewindow.xyz/llms.txt)
