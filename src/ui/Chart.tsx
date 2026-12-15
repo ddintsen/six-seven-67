@@ -85,7 +85,7 @@ export function PriceChart({ question, points, unit, until, compact = false, out
       <div className="chart-x" aria-hidden="true"><span>{startLabel}</span><span>{endLabel}</span></div>
       {ref.length > 1 && <p className="chart-legend"><span className="legend-quote">67 quote</span><span className="legend-reference">Polymarket</span></p>}
       <figcaption id={id} className="sr-only">
-        {outcome} price history for {question}. {points.length} {sampled ? 'samples' : dated ? 'published quotes' : 'samples without dates'}, shown as a percentage of the one {unit} payout.
+        {outcome} price history for {question}. {points.length} {(sampled ? 'sample' : dated ? 'published quote' : 'sample') + (points.length === 1 ? '' : 's') + (!sampled && !dated ? ' without dates' : '')}, shown as a percentage of the one {unit} payout.
       </figcaption>
       <div className="sr-only"><table aria-describedby={id}>
         <caption>{outcome} price history</caption>
