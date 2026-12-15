@@ -4,7 +4,7 @@ import { LISTING_COST_UGNOT, pickListings, slotLimits, surplusOf, twoSided, v1Mo
 import { MsgCall } from '@gnolang/gno-js-client';
 import { ResponseDeliverTx, Tx, uint8ArrayToBase64, type ABCIResponse, type AbciQueryParams } from '@gnolang/tm2-js-client';
 import { feeUgnot, gasWanted, simulateGas, simulationJudged, SimulationRefused, ugnotPerGas } from './signer.ts';
-import { JUDGING_WINDOW, reviewedOutcomes, robotSettings, timeOf } from './settings.ts';
+import { JUDGING_WINDOW, reviewedOutcomes, robotSettings, timeOf, v1RealmOf } from './settings.ts';
 
 test('reviewed outcomes parse from the environment and ignore anything else', () => {
   assert.deepEqual([...reviewedOutcomes('mlb-tb-cle-2026-10-16:Yes, x:No ,bad, y:Maybe,:Yes')], [['mlb-tb-cle-2026-10-16', 'Yes'], ['x', 'No']]);
@@ -12,6 +12,13 @@ test('reviewed outcomes parse from the environment and ignore anything else', ()
   assert.equal(robotSettings({}).minLifeSeconds, 2 * 86_400);
   assert.equal(robotSettings({ ROBOT_MIN_LIFE_SECONDS: '21600' }).minLifeSeconds, 21_600);
   assert.equal(robotSettings({ ROBOT_ORACLE_REVIEWED: 'a:Void' }).oracleReviewed.get('a'), 'Void');
+});
+
+test('realm v1 is the testnet one unless the environment says off', () => {
+  assert.equal(v1RealmOf(undefined), 'gno.land/r/nym-sixseven067/markets');
+  assert.equal(v1RealmOf(''), 'gno.land/r/nym-sixseven067/markets');
+  assert.equal(v1RealmOf('off'), undefined);
+  assert.equal(v1RealmOf('gno.land/r/x/markets'), 'gno.land/r/x/markets');
 });
 
 test('a v1 quote is the midpoint to a tenth of a cent, never 0 or 1', () => {

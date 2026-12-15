@@ -28,6 +28,12 @@ export function reviewedOutcomes(value: string | undefined): Map<string, 'Yes' |
   return out;
 }
 
+// ROBOT_V1_REALM: the realm v1 whose prices the robot keeps. Unset means the Onyx testnet's v1; 'off' means none (mainnet has no v1).
+export function v1RealmOf(value: string | undefined): string | undefined {
+  if (value === 'off') return undefined;
+  return value || 'gno.land/r/nym-sixseven067/markets';
+}
+
 export function robotSettings(env: Record<string, string | undefined>) {
   const window: ListingWindow | null = env.ROBOT_WINDOW === 'off' ? null : {
     from: timeOf(env.ROBOT_WINDOW_FROM, JUDGING_WINDOW.from),
