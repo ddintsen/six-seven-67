@@ -6,13 +6,13 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0B0E0D">
 <title>67: what it is and how to check it</title>
-<meta name="description" content="A prediction market on Gno.land: frozen terms, collateral held by the realm, and an evidence hash behind every result that you can rebuild from Polygon. Live on Onyx testnet.">
+<meta name="description" content="A prediction market on Gno.land: frozen terms, collateral held by the realm, and an evidence hash behind every result that you can rebuild from Polygon. Live on Gno.land mainnet.">
 <link rel="canonical" href="https://the67.click/entry.html">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="67">
 <meta property="og:title" content="67 — a prediction market on Gno.land you can check yourself">
-<meta property="og:description" content="A prediction market on Gno.land: frozen terms, collateral held by the realm, and an evidence hash behind every result that you can rebuild from Polygon. Live on Onyx testnet.">
+<meta property="og:description" content="A prediction market on Gno.land: frozen terms, collateral held by the realm, and an evidence hash behind every result that you can rebuild from Polygon. Live on Gno.land mainnet.">
 <meta property="og:url" content="https://the67.click/entry.html">
 <style>
 *{box-sizing:border-box}
@@ -47,9 +47,13 @@ td:last-child{width:auto}
   <a class="back" href="/">Back to 67</a>
   <article>
     <h1>Don't take the result on trust. Recompute it.</h1>
-    <p>67 is a prediction market on Gno.land for people who want to check how a question was settled, not just be told. Each market's question, rules and outcome binding are frozen in a Gno realm when it is listed; the realm holds the collateral, records an evidence hash with every result the oracle proposes, and renders each market as a page you can read on gno.land without this website. Testnet GNOT only.</p>
+    <p>67 is a prediction market on Gno.land for people who want to check how a question was settled, not just be told. Each market's question, rules and outcome binding are frozen in a Gno realm when it is listed; the realm holds the collateral, records an evidence hash with every result the oracle proposes, and renders each market as a page you can read on gno.land without this website. On mainnet, trades use real GNOT.</p>
 
-    <h2>Try it in 60 seconds</h2>
+    <h2>On mainnet</h2>
+    <p>Deployment link: <a href="https://gno.land/r/g1hsxx0r86afsrwxkf38kqq5zursfrgjmp35fcvy/sixseven/markets/v2">https://gno.land/r/g1hsxx0r86afsrwxkf38kqq5zursfrgjmp35fcvy/sixseven/markets/v2</a><br>Realm path: <code>gno.land/r/g1hsxx0r86afsrwxkf38kqq5zursfrgjmp35fcvy/sixseven/markets/v2</code></p>
+    <p>The same source as the testnet realm, byte for byte, with small limits. The finished markets below are on the Onyx testnet.</p>
+
+    <h2>Try it in 60 seconds, on the testnet history</h2>
     <ol>
       <li>Open a finished market on gno.land, <a href="https://onyx.testnets.gno.land/r/nym-sixseven067/markets/v2:nfl-car-phi-2026-10-18">Panthers vs. Eagles</a>. The realm shows the rules fixed at listing, the result and the evidence hash.</li>
       <li>Follow its money: <a href="https://rpc.onyx.testnets.gno.land/tx?hash=0xA5F90CB7C145443E6C153913967161EF2043C4482FA0C275BC97CC6E29F4C3DA">bought</a> (block 432,668), <a href="https://rpc.onyx.testnets.gno.land/tx?hash=0xFB22504649D26C75A625A518F3E792CCFD50F6FA0249844EC04E5563D304C767">result proposed</a> (block 1,442,078), <a href="https://rpc.onyx.testnets.gno.land/tx?hash=0x5D29EB4535C14065BC8AE379023DBC1AADCE97B2AE4B812D2E34ECBA0218C144">made final after 24 hours</a> (block 1,467,383).</li>
@@ -70,16 +74,16 @@ td:last-child{width:auto}
     <ul>
       <li>To resolve a market, the oracle must repeat the condition, rules hash and token IDs frozen at listing and commit a hash of Polygon's settlement record. A guardian has 24 hours to cancel; then anyone can finalize.</li>
       <li>Every market is a gno.land page drawn by the realm from its own state.</li>
-      <li>A scheduled, deterministic keeper lists matches, renews quotes and finalizes results; on Markets v2 the realm limits what each of its keys may do. It is paused since 9 December 2026: after 19:50 UTC that day, when the last open match closes, nothing can be bought until it runs again.</li>
+      <li>On testnet a scheduled, deterministic keeper listed matches, renewed quotes and finalized results until 9 December 2026; on Markets v2 the realm limits what each of its keys may do. On mainnet quotes are signed by hand and a quote stands for up to seven days.</li>
       <li>By 8 December 2026, 80 markets on Markets v2 had reached a final result; Markets v1 holds 43 more.</li>
     </ul>
 
     <h2>Honest limits</h2>
     <ul>
-      <li>Testnet only. Test GNOT has no value, and nothing here is cleared for real money.</li>
-      <li>Usage is test activity: 8 purchases from 2 addresses across both contracts, and 1 claim.</li>
+      <li>Mainnet markets use real GNOT, with small limits: 10 shares a purchase, 20 an address, 100 a side. The code has not had an external audit. Check that prediction markets are lawful where you are.</li>
+      <li>Usage so far is testnet activity: 8 purchases from 2 addresses across both contracts, and 1 claim.</li>
       <li>The oracle is trusted: the realm checks the binding and stores the hash but cannot read Polygon. All operator roles still belong to the project.</li>
-      <li>Prices are 67's quotes following Polymarket's midpoint (updates paused since 9 December 2026). No order book, no selling before the result.</li>
+      <li>Prices are 67's quotes taken from Polymarket's midpoint; on mainnet they are set by hand and can be days behind. No order book, no selling before the result.</li>
       <li>Questions and rules are copied from Polymarket. Not affiliated with Polymarket or Gno.land.</li>
     </ul>
 
@@ -89,13 +93,14 @@ td:last-child{width:auto}
       <li>First quarter: a funded Void refund published; evidence collection, duplicate-safe proposals and review-window alerts automated for Polygon-backed markets.</li>
       <li>Second quarter: a published source policy, and a pilot of an original market and one esports tournament on Onyx.</li>
       <li>Third quarter: market requests from users, reviewed and then put to a community listing vote; the guardian moved to a party independent of the oracle.</li>
-      <li>Fourth quarter: a review of what may be automated and who can dispute an outcome, and a published decision on mainnet.</li>
+      <li>Fourth quarter: a review of what may be automated and who can dispute an outcome, and a published decision on the mainnet limits.</li>
     </ul>
 
     <h2>Links</h2>
     <ul>
       <li><a href="https://the67.click/">Live app</a></li>
-      <li><a href="https://onyx.testnets.gno.land/r/nym-sixseven067/markets/v2">gno.land/r/nym-sixseven067/markets/v2</a></li>
+      <li><a href="https://gno.land/r/g1hsxx0r86afsrwxkf38kqq5zursfrgjmp35fcvy/sixseven/markets/v2">gno.land/r/g1hsxx0r86afsrwxkf38kqq5zursfrgjmp35fcvy/sixseven/markets/v2</a> (mainnet)</li>
+      <li><a href="https://onyx.testnets.gno.land/r/nym-sixseven067/markets/v2">gno.land/r/nym-sixseven067/markets/v2</a> (testnet)</li>
       <li><a href="https://onyx.testnets.gno.land/r/nym-sixseven067/markets">gno.land/r/nym-sixseven067/markets</a></li>
       <li><a href="https://onyx.testnets.gno.land/r/nym-sixseven067/home">gno.land/r/nym-sixseven067/home</a></li>
       <li><a href="https://github.com/ddintsen/six-seven-67">Repository</a></li>

@@ -1,7 +1,7 @@
 {
   "name": "67: take a side",
   "short_name": "67",
-  "description": "A prediction exchange on Gno.land, on the Onyx testnet.",
+  "description": "A prediction exchange on Gno.land.",
   "id": "/",
   "start_url": "/#/",
   "scope": "/",
