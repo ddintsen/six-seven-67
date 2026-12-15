@@ -10,7 +10,7 @@ Keeps 67 in step with Polymarket without anyone at the keyboard. One run reads r
 6. **Results, from Polymarket's own resolution** (from 15 October). A second key, the robot-oracle (`ROBOT_ORACLE_MNEMONIC`, address in v2's listing terms as the oracle), sends `ProposeOutcome` for every v2 market listed with it as the oracle once Polymarket's resolution is recorded on Polygon and agreed by two RPCs (and Polymarket's API does not disagree): the same evidence the status page prepares (`src/live/oracle.ts`). The result is final after the 24-hour window, when the robot sends `Finalize`, unless the guardian cancels it. The robot keeps the robot-oracle's gas topped up (3 GNOT when it falls below 1). Markets listed before the switch keep the oracle they were listed with (the project's account) and wait for it; the robot only pauses them when the result is in. The quoting key cannot be the oracle: the realm refuses an oracle that is the administrator, quoter or lister. A market whose Polymarket question, rules or tokens changed after listing fails the binding check and waits for a person. Once someone has confirmed that the frozen rules still decide it, `ROBOT_ORACLE_REVIEWED` names the market and the outcome they accept, and the robot-oracle proposes that outcome with the frozen binding, only while Polygon's agreed settlement says the same (first use: `mlb-tb-cle-2026-10-16`, Rays, 28 November).
 7. **Listing.** At most six v2 markets trade at once, two new ones per run. Candidates are Polymarket's busiest events plus the events that end around the listing window, filtered by the rules in `src/live/listing.ts` (topics, no war or violence, no side markets of a game, one market per event, price between 0.06 and 0.94, order book live, rules within the realm's limits, unsettled on Polygon through two RPCs). By default it lists **matches only**: markets with a fixed start time, closing ten minutes before kick-off, with the teams as named outcomes. Other markets stay hand-picked (`ops/catalogue`), because their event can happen before Polymarket's end date. **Window** (Gnome Tavern judging, 18–21 December 2026): matches whose trading ends from 21 December 00:00 UTC to 23 December 00:00 UTC are listed as soon as Polymarket has them, the most traded first, up to four, each with an 8 GNOT reserve so several buyers can take a position. **Before the window**, one near-term match that trades at least two days is kept open with a 3 GNOT reserve, so v2 always has a live market. After the window it lists nothing until a new one is set (`ROBOT_WINDOW_FROM`, `ROBOT_WINDOW_TO`).
 
-What it cannot do, by role: propose or change a result (the oracle does that in Adena), resume a paused market, change settings, limits or listing terms, list on other terms than the administrator fixed (oracle, treasury, fee), or move money anywhere except into a market it lists or from a final market to its treasury. The worst a stolen robot key can do is list markets on those terms with its own GNOT and move quotes until the administrator revokes it (`RevokeRole("quoter")`, `RevokeRole("lister")`, or `Pause("")` for everything).
+What it cannot do, by role: propose or change a result (only the robot-oracle key proposes, from Polymarket's own resolution, item 6; a market listed with another oracle waits for that oracle), resume a paused market, change settings, limits or listing terms, list on other terms than the administrator fixed (oracle, treasury, fee), or move money anywhere except into a market it lists or from a final market to its treasury. The worst a stolen robot key can do is list markets on those terms with its own GNOT and move quotes until the administrator revokes it (`RevokeRole("quoter")`, `RevokeRole("lister")`, or `Pause("")` for everything).
 
 ## Money (from 27 November 2026)
 
@@ -79,21 +79,29 @@ ROBOT_MNEMONIC="<throwaway>" node --experimental-strip-types ops/robot/cli.ts --
 
 ## Mainnet (gnoland-1, from 15 December 2026)
 
-The same robot can keep the three markets on gno.land mainnet current. The money there is real, so it is set to do less than on the testnet:
+The same robot runs the markets on gno.land mainnet, with the same code and a smaller appetite, because the money is real. Realm: `gno.land/r/g1hsxx0r86afsrwxkf38kqq5zursfrgjmp35fcvy/sixseven/markets/v2`. It holds the quoter and lister roles; a second key, the robot-oracle, is the oracle written into the listing terms, so every market the robot lists has it as the oracle.
 
 | Variable | Value on mainnet |
 | --- | --- |
 | `ROBOT_RPC` | `https://rpc.gno.land` |
-| `ROBOT_REALM` | `gno.land/r/g1hsxx0r86afsrwxkf38kqq5zursfrgjmp35fcvy/sixseven/markets/v2` |
+| `ROBOT_REALM` | the realm above |
 | `ROBOT_V1_REALM` | `off` (mainnet has no realm v1) |
-| `ROBOT_WINDOW` | `off` |
-| `ROBOT_LIST_PER_RUN` | `0` (it lists nothing on mainnet) |
-| `ROBOT_MIN_BALANCE_UGNOT` | `300000` (the floor under which surplus withdrawals wait) |
+| `ROBOT_WINDOW` | `on`: the judging window of 21 to 23 December 2026 |
+| `ROBOT_WINDOW_MAX` | `2` window markets, each with an 8 GNOT reserve |
+| `ROBOT_LIST_PER_RUN` | `1` listing per run |
+| `ROBOT_LIVE_MAX` | `4` near-term markets (a 3 GNOT reserve each) before the window |
+| `ROBOT_MIN_BALANCE_UGNOT` | `2000000`: listing never takes the balance below 2 GNOT |
+| `ROBOT_ORACLE_MNEMONIC` | the robot-oracle's key, set the same way as the robot's |
 
-What it does there: renews and moves quotes (a quote lives seven days, so the six daily runs keep every price fresh), pauses a market whose result is final on Polygon or whose Polymarket price left the 0.03–0.97 band, makes a proposed result final after the dispute window, and sends what a final market no longer owes to its treasury. A quote costs about 0.006 GNOT of gas, so 3 GNOT last for weeks.
+What it does there, six runs a day:
 
-What it cannot do: propose a result (each market's oracle is fixed when it is listed, and on mainnet it is a separate account that signs by hand), resume a paused market, or change settings, limits or listing terms. If nobody proposes a result, anyone can void the market 60 days after trading ends and every holder takes back what they paid, so no money gets stuck without an operator.
+- Renews and moves quotes. A quote lives seven days and the robot renews it long before that.
+- Lists one match per run when a slot is free: matches closing from 21 December 00:00 UTC to 23 December 00:00 UTC, as soon as Polymarket publishes them (most traded first), and until then near-term matches that still trade for two days. Every candidate is checked first against Polymarket's order book and the Polygon contract. A candidate that fails is skipped and tried again on the next run: `Polygon: unprepared` means Polymarket has not set up the condition on Polygon yet, so listing it would not be safe. The robot never works around that check.
+- Has the robot-oracle propose a result for each market it listed, once Polymarket's own resolution is on Polygon and two RPCs agree, and finalizes it after the 24-hour dispute window, unless the guardian cancels it in that time.
+- Pauses a market whose result is final on Polygon or whose Polymarket price left the 0.03 to 0.97 band, and sends what a final market no longer owes to its treasury.
 
-The administrator gives it the quoter role with `ProposeRole("quoter", <robot address>)`; the robot accepts on its first run. A lost key is handled with `RevokeRole("quoter")`, or `Pause("")` for every market. The key is made on the owner's computer with `ops/robot/keygen.ts` and piped straight into `vercel env add ROBOT_MNEMONIC production --sensitive`; it is never written to a file.
+The three markets opened by hand before the robot (Oscars, Super Bowl, Premier League) keep the oracle they were listed with, a separate account that signs in Adena; the robot only quotes and pauses them. If nobody proposes a result, anyone can void a market 60 days after trading ends and every holder takes back what they paid, so no money gets stuck without an operator.
 
-A dry run against mainnet needs no key: `ROBOT_WINDOW=off node --experimental-strip-types ops/robot/cli.ts --dry --rpc https://rpc.gno.land --realm <realm above> --as <administrator address> --balance 5000000 --list 0`.
+What it cannot do: resume a paused market, change settings, limits or listing terms, list on other terms than the administrator fixed, or move money anywhere except into a market it lists or from a final market to its treasury. A lost robot key is handled with `RevokeRole("quoter")` and `RevokeRole("lister")`, or `Pause("")` for every market. Keys are made on the owner's computer with `ops/robot/keygen.ts` and piped straight into `vercel env add ... --sensitive`; they are never written to a file.
+
+A dry run against mainnet needs no key: `ROBOT_WINDOW=on ROBOT_WINDOW_MAX=2 ROBOT_LIVE_MAX=4 ROBOT_V1_REALM=off node --experimental-strip-types ops/robot/cli.ts --dry --rpc https://rpc.gno.land --realm <realm above> --as <robot address> --balance 40000000 --list 1`.
