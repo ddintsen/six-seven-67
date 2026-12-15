@@ -76,3 +76,24 @@ ROBOT_MNEMONIC="<throwaway>" node --experimental-strip-types ops/robot/cli.ts --
 ```
 
 `--dry` plans without sending; `--all` lists more than matches; `--renew-after <seconds>` forces renewals.
+
+## Mainnet (gnoland-1, from 15 December 2026)
+
+The same robot can keep the three markets on gno.land mainnet current. The money there is real, so it is set to do less than on the testnet:
+
+| Variable | Value on mainnet |
+| --- | --- |
+| `ROBOT_RPC` | `https://rpc.gno.land` |
+| `ROBOT_REALM` | `gno.land/r/g1hsxx0r86afsrwxkf38kqq5zursfrgjmp35fcvy/sixseven/markets/v2` |
+| `ROBOT_V1_REALM` | `off` (mainnet has no realm v1) |
+| `ROBOT_WINDOW` | `off` |
+| `ROBOT_LIST_PER_RUN` | `0` (it lists nothing on mainnet) |
+| `ROBOT_MIN_BALANCE_UGNOT` | `300000` (the floor under which surplus withdrawals wait) |
+
+What it does there: renews and moves quotes (a quote lives seven days, so the six daily runs keep every price fresh), pauses a market whose result is final on Polygon or whose Polymarket price left the 0.03–0.97 band, makes a proposed result final after the dispute window, and sends what a final market no longer owes to its treasury. A quote costs about 0.006 GNOT of gas, so 3 GNOT last for weeks.
+
+What it cannot do: propose a result (each market's oracle is fixed when it is listed, and on mainnet it is a separate account that signs by hand), resume a paused market, or change settings, limits or listing terms. If nobody proposes a result, anyone can void the market 60 days after trading ends and every holder takes back what they paid, so no money gets stuck without an operator.
+
+The administrator gives it the quoter role with `ProposeRole("quoter", <robot address>)`; the robot accepts on its first run. A lost key is handled with `RevokeRole("quoter")`, or `Pause("")` for every market. The key is made on the owner's computer with `ops/robot/keygen.ts` and piped straight into `vercel env add ROBOT_MNEMONIC production --sensitive`; it is never written to a file.
+
+A dry run against mainnet needs no key: `ROBOT_WINDOW=off node --experimental-strip-types ops/robot/cli.ts --dry --rpc https://rpc.gno.land --realm <realm above> --as <administrator address> --balance 5000000 --list 0`.
