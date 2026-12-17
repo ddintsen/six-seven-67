@@ -144,7 +144,7 @@ npm run dev        # http://127.0.0.1:6767
 
 Routes: `#/` (home), `#/how` (how it works, with a purchase calculator), `#/contract` (every realm function and its refusals), `#/markets`, `#/market/<id>`, `#/polymarket/<condition ID>` (a Polymarket market not on 67, read-only), `#/portfolio`, `#/status` (the operator's page). Search and topic filters live in the Markets hash query.
 
-The home page shows a balance in a night voxel forest (three.js, loaded lazily after first paint). Its glass cubes split by the live Yes price, the beam tilts toward the dearer side and each pile's glow follows its price. Devices without a GPU or WebGL keep a still of the same forest (`public/forest-night.webp`); reduced motion draws one still frame; the price is always text. (V6: dark glass, cube mark).
+The home page shows a balance in a night voxel forest (three.js, loaded lazily after first paint). Its glass cubes split by the live Yes price, the beam tilts toward the dearer side and each pile's glow follows its price. Devices without a GPU or WebGL keep a still of the same forest (`public/forest-night.webp`); reduced motion draws one still frame; the price is always text.
 
 Production build and preview:
 
