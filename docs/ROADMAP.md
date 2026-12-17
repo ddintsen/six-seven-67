@@ -17,7 +17,7 @@ Updated 17 December 2026.
 | Deliverable | Evidence |
 | --- | --- |
 | One market from purchase to payout | `Bought`, `OutcomeProposed`, `Finalized` and `Claimed` under one market ID, with the claimed amount equal to the winning shares. Done on 30 November with 76ers vs. Rockets |
-| Markets open for trading during judging, 18–21 December | A fresh wallet buys at the reviewed price on Markets v2 |
+| Markets open for trading during judging, 18–23 December | A fresh wallet buys at the reviewed price on Markets v2 |
 | Automated checks on the submitted revision | Realm and web tests run on every push to the default branch |
 
 ## 2027

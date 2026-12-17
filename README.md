@@ -1,14 +1,18 @@
 # 67 (Six Seven)
 
-**A prediction market on Gno.land for people who want to check how a question was settled, not just be told.** Each market's question, rules and outcome binding are frozen in a Gno realm; the realm holds the collateral, records an evidence hash with every result the oracle proposes, and renders each market as a page on gno.land. It needs Gno because the contract, its source and its record are readable in the same place that holds the funds. It runs on Gno.land mainnet with small limits, and trades there use real GNOT.
+**A prediction market on Gno.land where anyone can check how a question was settled.** On the day a market is listed, a Gno realm freezes the question, its rules and the Polymarket condition that decides it. The same realm holds the collateral, stores an evidence hash with every result the oracle proposes, and draws each market as a page on gno.land that works without our website. It runs on Gno.land mainnet with small limits, and trades there use real GNOT.
+
+![The market browser on mainnet: Will The Odyssey win Best Picture at the 99th Academy Awards, Yes 46%, No 54%, trading closes 21 January 2027, and two more open questions under it](docs/media/mainnet-markets.jpg)
+
+*[the67.click](https://the67.click/#/markets) on 17 December 2026, reading the mainnet realm.*
 
 | At a glance | |
 | --- | --- |
-| Live app | https://the67.click ([how to check it](https://the67.click/entry.html)) |
+| Live app | https://the67.click ([how to check it](https://the67.click/entry.html), [the same facts as plain text](https://the67.click/llms.txt)) |
 | Mainnet deployment link | https://gno.land/r/g1hsxx0r86afsrwxkf38kqq5zursfrgjmp35fcvy/sixseven/markets/v2 |
 | Mainnet realm path | `gno.land/r/g1hsxx0r86afsrwxkf38kqq5zursfrgjmp35fcvy/sixseven/markets/v2` |
 | Testnet history (Onyx) | [`markets/v2`](https://onyx.testnets.gno.land/r/nym-sixseven067/markets/v2), [`markets`](https://onyx.testnets.gno.land/r/nym-sixseven067/markets), [`home`](https://onyx.testnets.gno.land/r/nym-sixseven067/home) |
-| Demo | [52-second walkthrough](https://the67.click/media/67-walkthrough.mp4) of the site as it is, recorded 10 December 2026 ([its words as text](https://the67.click/media/67-walkthrough.en.vtt)). The film says on screen what each part is: the exchange scenes run on the chain stand-in of the project's tests with that day's Polymarket games; the gno.land page and the contract page show the realm on Onyx. Music: "Summer Day" by Kevin MacLeod ([incompetech.com](https://incompetech.com)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Demo | [52-second walkthrough](https://the67.click/media/67-walkthrough.mp4) of the site, recorded 10 December 2026 ([its words as text](https://the67.click/media/67-walkthrough.en.vtt)). The film says on screen what each part is. Music: "Summer Day" by Kevin MacLeod ([incompetech.com](https://incompetech.com)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Realm tests | 60 pass: `cd contracts && gno test . && gno test ./v2 && gno test ./home` |
 | On Onyx testnet, 10 December 2026 (block 1,762,680) | Markets v2: 82 markets, 80 of them final and two waiting for their result. Markets v1: 43 |
 | Robot | On mainnet since 15 December 2026: six runs a day renew and move the quotes, and a quote stands for up to seven days. On Onyx it is paused since 9 December 2026 |
@@ -16,6 +20,44 @@
 [![Tests](https://github.com/ddintsen/six-seven-67/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/ddintsen/six-seven-67/actions/workflows/tests.yml)
 
 [Follow one market on Onyx](https://onyx.testnets.gno.land/r/nym-sixseven067/markets/v2:nfl-car-phi-2026-10-18) · [Open markets](https://the67.click/#/markets) · [52-second walkthrough](https://the67.click/media/67-walkthrough.mp4) · [67 on Gno.land](https://gno.land/r/g1hsxx0r86afsrwxkf38kqq5zursfrgjmp35fcvy/sixseven/markets/v2) · [Gnome Tavern entry](https://dorahacks.io/build/52004)
+
+## Verify it in one minute
+
+On mainnet, with one command. It needs Node 18 or later, installs nothing and only reads:
+
+```bash
+git clone https://github.com/ddintsen/six-seven-67
+cd six-seven-67
+node scripts/check-mainnet.mjs
+```
+
+It compares the contract on mainnet with `contracts/v2`, checks that the collateral is at the contract's address, and hashes the question and rules of each open market, as Polymarket publishes them now, against the hash the realm froze at listing. From its output on 17 December 2026:
+
+```text
+Code of gno.land/r/g1hsxx0r86afsrwxkf38kqq5zursfrgjmp35fcvy/sixseven/markets/v2
+  ok    json.gno, markets.gno, render.gno: the same as contracts/v2
+
+Collateral at g15xgtfkqdk6k9t5zjlkswg0zjfs8hcfgmuc28k6
+  ok    the contract counts 24 GNOT held; its address has 24 GNOT
+
+Will The Odyssey win Best Picture at the 99th Academy Awards?
+        open, trading ends 2027-01-21 12:00 UTC: Yes 0.455, No 0.545 GNOT
+  ok    question and rules hash to the frozen 940564c6937789df…
+  ok    Polymarket publishes the same question and rules, hash for hash
+…
+All 8 checks passed.
+```
+
+No mainnet market has finished yet. To check a finished one, take this market on the Onyx testnet, where the same contract code ran first:
+
+1. Open [Panthers vs. Eagles in Gnoweb](https://onyx.testnets.gno.land/r/nym-sixseven067/markets/v2:nfl-car-phi-2026-10-18). The realm renders the question, the rules hash, the Polymarket condition, the oracle and the record fixed at listing.
+2. Open the [purchase receipt](https://rpc.onyx.testnets.gno.land/tx?hash=0xA5F90CB7C145443E6C153913967161EF2043C4482FA0C275BC97CC6E29F4C3DA), block 432,668: `Bought` 6.208566 shares at 0.635 GNOT, cost 3.942440 plus fee 0.057560 test GNOT.
+3. Open the [proposal receipt](https://rpc.onyx.testnets.gno.land/tx?hash=0xFB22504649D26C75A625A518F3E792CCFD50F6FA0249844EC04E5563D304C767), block 1,442,078: `OutcomeProposed` with evidence hash `f587f7466219…7f1d`. The same transaction also finalized three Markets v1 questions.
+4. Open the [finalization receipt](https://rpc.onyx.testnets.gno.land/tx?hash=0x5D29EB4535C14065BC8AE379023DBC1AADCE97B2AE4B812D2E34ECBA0218C144), block 1,467,383: the 24-hour review passed without a cancellation, and the robot's scheduled run sent `Finalize` on 28 November 2026. `Finalized` repeats the evidence hash; the holder's claim pays 6.208566 test GNOT.
+5. Check it yourself: `node --experimental-strip-types ops/watcher/onyx-evidence.ts market nfl-car-phi-2026-10-18` rebuilds the hash from Polygon, where two RPCs return the payout vector `[1, 0] / 1` for the bound condition, and checks every receipt against its transaction bytes. [docs/ONYX-EVIDENCE.md](docs/ONYX-EVIDENCE.md) explains the output and recomputes the [published evidence records](docs/ONYX-V2-EVIDENCE.json).
+6. See a payout: [76ers vs. Rockets](https://onyx.testnets.gno.land/r/nym-sixseven067/markets/v2:nba-phi-hou-2026-11-28) was bought on both sides on 28 November, proposed by the robot oracle, made final by the robot after the 24-hour review, and its holder claimed 2.43596 test GNOT in [block 1,517,295](https://rpc.onyx.testnets.gno.land/tx?hash=0x05325AF7AB3E66E2D9693DC1A7DBE7C8962F949B7F9ED50643DCEC8AFDFC4EAE). [docs/ONYX-EVIDENCE.md](docs/ONYX-EVIDENCE.md) lists all five receipts.
+
+## The site in pictures
 
 [![A frame of the walkthrough: the market browser with Spurs vs. Celtics at 56% and 44%, 67's quote beside Polymarket's price line, and the film's own note that this part runs on the chain stand-in of the project's tests](docs/media/67-walkthrough.png)](https://the67.click/media/67-walkthrough.mp4)
 
@@ -29,16 +71,7 @@
 
 The screens show the site on 10 December 2026, before the mainnet deployment. The contract page and the finished market read the realm on Onyx. The market browser, the match, the review and the two phone screens run on the chain stand-in of the project's tests, because the robot was paused and the Onyx realm had no open match to show: their games, prices and pictures are Polymarket's open games of that day, and nothing in them was signed or sent to a chain. [`reel/walk/shots.spec.ts`](reel/walk/shots.spec.ts) takes them.
 
-## Verify it in one minute
-
-1. Open [Panthers vs. Eagles in Gnoweb](https://onyx.testnets.gno.land/r/nym-sixseven067/markets/v2:nfl-car-phi-2026-10-18). The realm renders the question, the rules hash, the Polymarket condition, the oracle and the record fixed at listing.
-2. Open the [purchase receipt](https://rpc.onyx.testnets.gno.land/tx?hash=0xA5F90CB7C145443E6C153913967161EF2043C4482FA0C275BC97CC6E29F4C3DA), block 432,668: `Bought` 6.208566 shares at 0.635 GNOT, cost 3.942440 plus fee 0.057560 test GNOT.
-3. Open the [proposal receipt](https://rpc.onyx.testnets.gno.land/tx?hash=0xFB22504649D26C75A625A518F3E792CCFD50F6FA0249844EC04E5563D304C767), block 1,442,078: `OutcomeProposed` with evidence hash `f587f7466219…7f1d`. The same transaction also finalized three Markets v1 questions.
-4. Open the [finalization receipt](https://rpc.onyx.testnets.gno.land/tx?hash=0x5D29EB4535C14065BC8AE379023DBC1AADCE97B2AE4B812D2E34ECBA0218C144), block 1,467,383: the 24-hour review passed without a cancellation, and the robot's scheduled run sent `Finalize` on 28 November 2026. `Finalized` repeats the evidence hash; the holder's claim pays 6.208566 test GNOT.
-5. Check it yourself: `node --experimental-strip-types ops/watcher/onyx-evidence.ts market nfl-car-phi-2026-10-18` rebuilds the hash from Polygon, where two RPCs return the payout vector `[1, 0] / 1` for the bound condition, and checks every receipt against its transaction bytes. [docs/ONYX-EVIDENCE.md](docs/ONYX-EVIDENCE.md) explains the output and recomputes the [published evidence records](docs/ONYX-V2-EVIDENCE.json).
-6. See a payout: [76ers vs. Rockets](https://onyx.testnets.gno.land/r/nym-sixseven067/markets/v2:nba-phi-hou-2026-11-28) was bought on both sides on 28 November, proposed by the robot oracle, made final by the robot after the 24-hour review, and its holder claimed 2.43596 test GNOT in [block 1,517,295](https://rpc.onyx.testnets.gno.land/tx?hash=0x05325AF7AB3E66E2D9693DC1A7DBE7C8962F949B7F9ED50643DCEC8AFDFC4EAE). [docs/ONYX-EVIDENCE.md](docs/ONYX-EVIDENCE.md) lists all five receipts.
-
-The receipts above come from the Onyx realm. The walkthrough is different in its first 36 seconds: the market browser, the purchase, the payout and the oracle's proposal run on the chain stand-in of the project's tests, so that no wallet signs on camera. The games, prices and pictures in those scenes are Polymarket's open games of 10 December 2026, picked by the robot's own rules, and the stand-in ends the film's match early to show a payout; the film says both on screen. Its last scenes show the Onyx realm: a finished market as gno.land renders it, and the contract page with the realm's own figures. [`reel/walk`](reel/walk/README.md) holds the film's source.
+In the first 36 seconds of the walkthrough the market browser, the purchase, the payout and the oracle's proposal run on the chain stand-in of the project's tests, so that no wallet signs on camera. The games, prices and pictures in those scenes are Polymarket's open games of 10 December 2026, picked by the robot's own rules, and the stand-in ends the film's match early to show a payout; the film says both on screen. Its last scenes show the Onyx realm: a finished market as gno.land renders it, and the contract page with the realm's own figures. [`reel/walk`](reel/walk/README.md) holds the film's source.
 
 ## How a market works
 
@@ -111,7 +144,7 @@ npm run dev        # http://127.0.0.1:6767
 
 Routes: `#/` (home), `#/how` (how it works, with a purchase calculator), `#/contract` (every realm function and its refusals), `#/markets`, `#/market/<id>`, `#/polymarket/<condition ID>` (a Polymarket market not on 67, read-only), `#/portfolio`, `#/status` (the operator's page). Search and topic filters live in the Markets hash query.
 
-The home page shows a balance in a night voxel forest (three.js, loaded lazily after first paint). Its glass cubes split by the live Yes price, the beam tilts toward the dearer side and each pile's glow follows its price. Devices without a GPU or WebGL keep a still of the same forest (`public/forest-night.webp`); reduced motion draws one still frame; the price is always text. Design direction: [docs/design/DIRECTION.md](docs/design/DIRECTION.md) (V6: dark glass, cube mark).
+The home page shows a balance in a night voxel forest (three.js, loaded lazily after first paint). Its glass cubes split by the live Yes price, the beam tilts toward the dearer side and each pile's glow follows its price. Devices without a GPU or WebGL keep a still of the same forest (`public/forest-night.webp`); reduced motion draws one still frame; the price is always text. (V6: dark glass, cube mark).
 
 Production build and preview:
 
