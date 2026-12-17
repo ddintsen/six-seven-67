@@ -1,12 +1,13 @@
 # 67 roadmap
 
-Updated 30 November 2026.
+Updated 17 December 2026.
 
-67 offers prediction markets with published quotes, collateral checks and verifiable outcome evidence on Gno.land. The next step is a reproducible live Onyx lifecycle, then a pilot for additional resolution sources and community-proposed markets.
+67 offers prediction markets with published quotes, collateral checks and verifiable outcome evidence on Gno.land. Markets v2 is on Gno.land mainnet with small limits since 14 December 2026. The next step is a full lifecycle there, from purchase to claim, then a pilot for additional resolution sources and community-proposed markets.
 
 ## Where it stands
 
-- Markets v2 is live on Onyx at `gno.land/r/nym-sixseven067/markets/v2`, beside the earlier Markets v1 and 67's own pages in Gno.
+- Markets v2 is on mainnet at `gno.land/r/g1hsxx0r86afsrwxkf38kqq5zursfrgjmp35fcvy/sixseven/markets/v2`. Three markets opened on 15 December 2026, the robot renews their quotes six times a day, and no one has bought yet (17 December 2026).
+- On Onyx testnet Markets v2 is at `gno.land/r/nym-sixseven067/markets/v2`, beside the earlier Markets v1 and 67's own pages in Gno. The receipts below are from Onyx.
 - Panthers vs. Eagles has a verified purchase (block 432,668) and an oracle proposal (block 1,442,078) whose evidence hash recomputes from Polygon. The robot finalized it on 28 November 2026 (block 1,467,383) after the 24-hour review; the holder's claim completes the lifecycle.
 - 76ers vs. Rockets completed the whole cycle on 30 November: two purchases, the robot oracle's proposal, finalization after the review and a claim paying 2.43596 test GNOT. [Receipts](ONYX-EVIDENCE.md).
 - Sabres vs. Maple Leafs finalized with a winner and India vs. West Indies as Void. Neither had trades. [Receipts and the verifier command](ONYX-EVIDENCE.md).
@@ -24,7 +25,7 @@ Updated 30 November 2026.
 | Quarter | Deliverable | Evidence |
 | --- | --- | --- |
 | Q1 | Publish a funded Void refund. Automate evidence collection, duplicate-safe proposal preparation and review-window alerts for Polygon-backed markets. | For Void, link the funded position and the successful refund. Replay the watcher through agreement, disagreement, outages and cancelled proposals. |
-| Q2 | Define a source policy and pilot an original market and one esports tournament on Onyx. Assess official tournament result feeds, permitted licensed data providers and other public settlement networks. | Publish frozen rules and reproducible evidence for one test market. Show how the rules handle postponement, forfeits, format changes, replayed matches and missing results. |
+| Q2 | Define a source policy and pilot an original market and one esports tournament on mainnet, within its limits. Assess official tournament result feeds, permitted licensed data providers and other public settlement networks. | Publish frozen rules and reproducible evidence for one pilot market. Show how the rules handle postponement, forfeits, format changes, replayed matches and missing results. |
 | Q3 | Pilot user-submitted market requests. Add review of the question, evidence sources and outcome rules, followed by a community listing vote. Publish oracle and reserve monitoring. Move the guardian to a party independent of the oracle. | A user submits a draft, reviewers publish a decision, eligible accounts vote and a selected draft is listed with frozen terms. Alert logs show when disagreement or stale data blocked an automated proposal. |
 | Q4 | Review which sources and fallback rules may be automated, who can dispute an outcome, and whether a broader esports or community forecasts pilot can proceed. Publish a decision on raising the mainnet limits, covering collateral, role separation, recovery, data rights and legal clearance. | Release the review against a pinned commit. Record source approval, evidence verification, dispute drills and approval gates before the limits are raised. |
 

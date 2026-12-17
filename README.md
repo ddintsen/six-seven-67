@@ -8,10 +8,10 @@
 | Mainnet deployment link | https://gno.land/r/g1hsxx0r86afsrwxkf38kqq5zursfrgjmp35fcvy/sixseven/markets/v2 |
 | Mainnet realm path | `gno.land/r/g1hsxx0r86afsrwxkf38kqq5zursfrgjmp35fcvy/sixseven/markets/v2` |
 | Testnet history (Onyx) | [`markets/v2`](https://onyx.testnets.gno.land/r/nym-sixseven067/markets/v2), [`markets`](https://onyx.testnets.gno.land/r/nym-sixseven067/markets), [`home`](https://onyx.testnets.gno.land/r/nym-sixseven067/home) |
-| Demo | [52-second walkthrough](https://the67.click/media/67-walkthrough.mp4) of the site as it is, recorded 10 December 2026 ([its words as text](https://the67.click/media/67-walkthrough.en.vtt)). The film says on screen what each part is: the exchange scenes run on the chain stand-in of the project's tests with that day's Polymarket games; the gno.land page and the contract page show the live realm. Music: "Summer Day" by Kevin MacLeod ([incompetech.com](https://incompetech.com)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Demo | [52-second walkthrough](https://the67.click/media/67-walkthrough.mp4) of the site as it is, recorded 10 December 2026 ([its words as text](https://the67.click/media/67-walkthrough.en.vtt)). The film says on screen what each part is: the exchange scenes run on the chain stand-in of the project's tests with that day's Polymarket games; the gno.land page and the contract page show the realm on Onyx. Music: "Summer Day" by Kevin MacLeod ([incompetech.com](https://incompetech.com)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Realm tests | 60 pass: `cd contracts && gno test . && gno test ./v2 && gno test ./home` |
 | On Onyx testnet, 10 December 2026 (block 1,762,680) | Markets v2: 82 markets, 80 of them final and two waiting for their result. Markets v1: 43 |
-| Keeper | Testnet only, paused since 9 December 2026. On mainnet quotes are signed by hand and stand for up to seven days |
+| Robot | On mainnet since 15 December 2026: six runs a day renew and move the quotes, and a quote stands for up to seven days. On Onyx it is paused since 9 December 2026 |
 
 [![Tests](https://github.com/ddintsen/six-seven-67/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/ddintsen/six-seven-67/actions/workflows/tests.yml)
 
@@ -27,7 +27,7 @@
 | --- | --- | --- | --- |
 | ![Contract page, One realm, every rule: realm gno.land/r/nym-sixseven067/markets/v2 on the Onyx testnet, deployed with 82 markets, 31 test groups pass with gno 1.5.0](docs/media/screen-contract.jpg) | ![Bills vs. Patriots, final on 8 Dec 2026: Patriots won, each Patriots share pays 1 GNOT from this market's collateral](docs/media/screen-result.jpg) | ![Markets on a phone: Spurs vs. Celtics with Buy Spurs and Buy Celtics, and a tab bar with Take a side, Markets, Portfolio and Guide](docs/media/screen-phone-markets.jpg) | ![Colts vs. Eagles on a phone: 42% and 58%, the price chart, Buy Colts and Buy Eagles](docs/media/screen-phone-match.jpg) |
 
-The screens are the site on 10 December 2026. The contract page and the finished market read the live realm on Onyx. The market browser, the match, the review and the two phone screens run on the chain stand-in of the project's tests, because the robot is paused and the live realm has no open match to show: their games, prices and pictures are Polymarket's open games of that day, and nothing in them was signed or sent to a chain. [`reel/walk/shots.spec.ts`](reel/walk/shots.spec.ts) takes them.
+The screens show the site on 10 December 2026, before the mainnet deployment. The contract page and the finished market read the realm on Onyx. The market browser, the match, the review and the two phone screens run on the chain stand-in of the project's tests, because the robot was paused and the Onyx realm had no open match to show: their games, prices and pictures are Polymarket's open games of that day, and nothing in them was signed or sent to a chain. [`reel/walk/shots.spec.ts`](reel/walk/shots.spec.ts) takes them.
 
 ## Verify it in one minute
 
@@ -38,11 +38,11 @@ The screens are the site on 10 December 2026. The contract page and the finished
 5. Check it yourself: `node --experimental-strip-types ops/watcher/onyx-evidence.ts market nfl-car-phi-2026-10-18` rebuilds the hash from Polygon, where two RPCs return the payout vector `[1, 0] / 1` for the bound condition, and checks every receipt against its transaction bytes. [docs/ONYX-EVIDENCE.md](docs/ONYX-EVIDENCE.md) explains the output and recomputes the [published evidence records](docs/ONYX-V2-EVIDENCE.json).
 6. See a payout: [76ers vs. Rockets](https://onyx.testnets.gno.land/r/nym-sixseven067/markets/v2:nba-phi-hou-2026-11-28) was bought on both sides on 28 November, proposed by the robot oracle, made final by the robot after the 24-hour review, and its holder claimed 2.43596 test GNOT in [block 1,517,295](https://rpc.onyx.testnets.gno.land/tx?hash=0x05325AF7AB3E66E2D9693DC1A7DBE7C8962F949B7F9ED50643DCEC8AFDFC4EAE). [docs/ONYX-EVIDENCE.md](docs/ONYX-EVIDENCE.md) lists all five receipts.
 
-The receipts above come from the live realm. The walkthrough is different in its first 36 seconds: the market browser, the purchase, the payout and the oracle's proposal run on the chain stand-in of the project's tests, so that no wallet signs on camera. The games, prices and pictures in those scenes are Polymarket's open games of 10 December 2026, picked by the robot's own rules, and the stand-in ends the film's match early to show a payout; the film says both on screen. Its last scenes show the live realm: a finished market as gno.land renders it, and the contract page with the realm's own figures. [`reel/walk`](reel/walk/README.md) holds the film's source.
+The receipts above come from the Onyx realm. The walkthrough is different in its first 36 seconds: the market browser, the purchase, the payout and the oracle's proposal run on the chain stand-in of the project's tests, so that no wallet signs on camera. The games, prices and pictures in those scenes are Polymarket's open games of 10 December 2026, picked by the robot's own rules, and the stand-in ends the film's match early to show a payout; the film says both on screen. Its last scenes show the Onyx realm: a finished market as gno.land renders it, and the contract page with the realm's own figures. [`reel/walk`](reel/walk/README.md) holds the film's source.
 
 ## How a market works
 
-A market fixes its question, rules and outcome binding in Gno. The app shows 67's own quotes alongside Polymarket reference prices. Adena signs the testnet purchase, and the Gno realm verifies the reviewed quote, exact payment and available collateral. After the oracle's proposal survives the 24-hour review, a winning share pays one test GNOT.
+A market fixes its question, rules and outcome binding in Gno. The app shows 67's own quotes alongside Polymarket reference prices. Adena signs the purchase, and the Gno realm verifies the reviewed quote, exact payment and available collateral. After the oracle's proposal survives the 24-hour review, a winning share pays one GNOT.
 
 ```mermaid
 stateDiagram-v2
@@ -75,15 +75,15 @@ Markets v1 is the earlier contract: it has the binding and collateral checks, bu
 
 ## Who holds which role today
 
-On mainnet one project key administers, quotes and guards, and a second one is the oracle. On testnet every role belongs to the project too: a robot key quotes and lists, results come from the project's oracle key or a robot oracle that reads Polygon, and an operator key is the guardian. The robot is paused since 9 December 2026. Roles change hands in two steps on chain ([`ProposeRole`](contracts/v2/markets.gno#L184), then [`AcceptRole`](contracts/v2/markets.gno#L205)), so the guardian can move to an independent party without a redeploy.
+On mainnet one project key administers and guards, a robot key quotes and lists, and a robot oracle that reads Polygon is the oracle of every market the robot lists; the three markets opened by hand before the robot take their result from a second project key. On Onyx every role belongs to the project too: a robot key quotes and lists, results come from the project's oracle key or a robot oracle that reads Polygon, and an operator key is the guardian. The Onyx robot is paused since 9 December 2026. Roles change hands in two steps on chain ([`ProposeRole`](contracts/v2/markets.gno#L184), then [`AcceptRole`](contracts/v2/markets.gno#L205)), so the guardian can move to an independent party without a redeploy.
 
 ## Limits today
 
 - Mainnet markets use real GNOT, with small limits: 10 shares a purchase, 20 an address, 100 a side. The code has not had an external audit. Check that prediction markets are lawful where you are.
-- Usage so far is testnet activity: 8 purchases from 2 addresses across both contracts, and 1 claim (8 December 2026).
+- Usage so far: no purchase on mainnet yet (17 December 2026). On Onyx, 8 purchases from 2 addresses across both contracts, and 1 claim (8 December 2026).
 - The oracle is trusted: the realm checks the binding and stores the evidence hash, but cannot read Polygon.
-- No robot runs on mainnet: a price that nobody renews expires after seven days, and nothing can be bought until it is signed again.
-- Prices are 67's quotes taken from Polymarket's midpoint; on mainnet they are set by hand and can be days behind. There is no order book and no selling before the result.
+- The robot renews the mainnet quotes six times a day. If it stops, a quote expires after seven days and nothing can be bought until a new one is signed.
+- Prices are 67's quotes taken from Polymarket's midpoint; the robot moves a quote when the midpoint drifts a cent or more, with runs four hours apart, so a price can be hours behind. There is no order book and no selling before the result.
 - Questions and rules are copied from Polymarket.
 
 ## Mainnet deployment

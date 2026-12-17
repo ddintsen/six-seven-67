@@ -19,7 +19,7 @@ Gnome Tavern hackathon entry, built on Gno.land. Testnet facts below (Onyx, chai
 - [gno.land/r/nym-sixseven067/markets](https://onyx.testnets.gno.land/r/nym-sixseven067/markets)
 - [gno.land/r/nym-sixseven067/home](https://onyx.testnets.gno.land/r/nym-sixseven067/home)
 - [Repository](https://github.com/ddintsen/six-seven-67)
-- [52-second walkthrough](https://the67.click/media/67-walkthrough.mp4) of the site as it is, recorded 10 December 2026. [Its words as text](https://the67.click/media/67-walkthrough.en.vtt). The film says on screen what each part is: the exchange scenes (market browser, purchase, payout, proposal) run on the chain stand-in of the project's tests with that day's Polymarket games, so no wallet signs on camera; the gno.land page and the contract page show the live realm. Music: "Summer Day" by Kevin MacLeod ([incompetech.com](https://incompetech.com)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- [52-second walkthrough](https://the67.click/media/67-walkthrough.mp4) of the site as it is, recorded 10 December 2026. [Its words as text](https://the67.click/media/67-walkthrough.en.vtt). The film says on screen what each part is: the exchange scenes (market browser, purchase, payout, proposal) run on the chain stand-in of the project's tests with that day's Polymarket games, so no wallet signs on camera; the gno.land page and the contract page show the realm on Onyx. Music: "Summer Day" by Kevin MacLeod ([incompetech.com](https://incompetech.com)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - [Entry on DoraHacks](https://dorahacks.io/build/52004)
 - [The same page for people](https://the67.click/entry.html)
 
@@ -31,7 +31,7 @@ Gnome Tavern hackathon entry, built on Gno.land. Testnet facts below (Onyx, chai
 
 ## Where the evidence is
 
-- Technical quality: The realm refuses a changed or expired quote, an inexact payment and an uncovered position; a result must restate the frozen binding. 60 realm tests pass (31, 27 and 2). [Source on gno.land](https://onyx.testnets.gno.land/r/nym-sixseven067/markets/v2$source), [CI](https://github.com/ddintsen/six-seven-67/actions/workflows/tests.yml)
+- Technical quality: The realm refuses a changed or expired quote, an inexact payment and an uncovered position; a result must restate the frozen binding. 60 realm tests pass (31, 27 and 2). [Source on gno.land](https://gno.land/r/g1hsxx0r86afsrwxkf38kqq5zursfrgjmp35fcvy/sixseven/markets/v2$source), [CI](https://github.com/ddintsen/six-seven-67/actions/workflows/tests.yml)
 - User appeal: A question, two sides, one price; the payout is visible before signing. [The exchange](https://the67.click/#/markets), [how it works](https://the67.click/#/how)
 - Creativity: Resolution you can audit: anyone rebuilds the oracle's hash from Polygon. [Evidence guide](https://github.com/ddintsen/six-seven-67/blob/main/docs/ONYX-EVIDENCE.md) with a one-command, read-only check
 - Docs and demo: A one-minute verification path, a contract reference and a walkthrough. [README](https://github.com/ddintsen/six-seven-67#readme), [walkthrough](https://the67.click/media/67-walkthrough.mp4) ([its words as text](https://the67.click/media/67-walkthrough.en.vtt)), [contract reference](https://the67.click/#/contract) held to the Gno source by a unit test, [contract documentation](https://github.com/ddintsen/six-seven-67/blob/main/contracts/README.md)
@@ -40,15 +40,15 @@ Gnome Tavern hackathon entry, built on Gno.land. Testnet facts below (Onyx, chai
 
 - To resolve a market, the oracle must repeat the condition, rules hash and token IDs frozen at listing and commit a hash of Polygon's settlement record. A guardian has 24 hours to cancel; then anyone can finalize.
 - Every market is a gno.land page drawn by the realm from its own state.
-- On testnet a scheduled, deterministic keeper listed matches, renewed quotes and finalized results until 9 December 2026; on Markets v2 the realm limits what each of its keys may do. On mainnet quotes are signed by hand and a quote stands for up to seven days.
+- On mainnet a scheduled, deterministic robot renews and moves the quotes six times a day since 15 December 2026, and a quote stands for up to seven days; on Markets v2 the realm limits what each of its keys may do. On Onyx the same robot listed matches, renewed quotes and finalized results until 9 December 2026.
 - By 8 December 2026, 80 markets on Markets v2 had reached a final result; Markets v1 holds 43 more.
 
 ## Honest limits
 
 - Mainnet markets use real GNOT, with small limits: 10 shares a purchase, 20 an address, 100 a side. The code has not had an external audit. Check that prediction markets are lawful where you are.
-- Usage so far is testnet activity: 8 purchases from 2 addresses across both contracts, and 1 claim.
+- Usage so far: no purchase on mainnet yet (17 December 2026); on Onyx, 8 purchases from 2 addresses across both contracts, and 1 claim.
 - The oracle is trusted: the realm checks the binding and stores the hash but cannot read Polygon. All operator roles still belong to the project.
-- Prices are 67's quotes taken from Polymarket's midpoint; on mainnet they are set by hand and can be days behind. No order book, no selling before the result.
+- Prices are 67's quotes taken from Polymarket's midpoint; the robot moves a quote when the midpoint drifts a cent or more, with runs four hours apart, so a price can be hours behind. No order book, no selling before the result.
 - Questions and rules are copied from Polymarket. Not affiliated with Polymarket or Gno.land.
 
 ## What comes next
@@ -56,7 +56,7 @@ Gnome Tavern hackathon entry, built on Gno.land. Testnet facts below (Onyx, chai
 Plans for 2027, in order. None of this is built yet. Quarter by quarter, with the evidence each step must produce: [the roadmap](https://github.com/ddintsen/six-seven-67/blob/main/docs/ROADMAP.md).
 
 - First quarter: a funded Void refund published; evidence collection, duplicate-safe proposals and review-window alerts automated for Polygon-backed markets.
-- Second quarter: a published source policy, and a pilot of an original market and one esports tournament on Onyx.
+- Second quarter: a published source policy, and a pilot of an original market and one esports tournament on mainnet, within its limits.
 - Third quarter: market requests from users, reviewed and then put to a community listing vote; the guardian moved to a party independent of the oracle.
 - Fourth quarter: a review of what may be automated and who can dispute an outcome, and a published decision on the mainnet limits.
 
