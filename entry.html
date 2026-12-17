@@ -11,7 +11,7 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="67">
-<meta property="og:title" content="67 — a prediction market on Gno.land you can check yourself">
+<meta property="og:title" content="67: a prediction market on Gno.land you can check yourself">
 <meta property="og:description" content="A prediction market on Gno.land: frozen terms, collateral held by the realm, and an evidence hash behind every result that you can rebuild from Polygon. Live on Gno.land mainnet.">
 <meta property="og:url" content="https://the67.click/entry.html">
 <style>
@@ -34,6 +34,9 @@ tr>:first-child{border-radius:14px 0 0 12px}
 tr>:last-child{border-radius:0 14px 14px 0}
 td{overflow-wrap:anywhere}
 td:last-child{width:36%}
+p,li{overflow-wrap:anywhere}
+pre{margin:0 0 20px;padding:16px;overflow-x:auto;background:#121715;border-radius:12px;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre code{font:inherit;background:none;padding:0;border-radius:0;white-space:inherit}
 @media (max-width:640px){
 table,tbody,tr,th,td{display:block;width:auto}
 tr{background:#121715;border-radius:14px;padding:8px 0;margin:0 0 12px}
@@ -47,18 +50,39 @@ td:last-child{width:auto}
   <a class="back" href="/">Back to 67</a>
   <article>
     <h1>Don't take the result on trust. Recompute it.</h1>
-    <p>67 is a prediction market on Gno.land for people who want to check how a question was settled, not just be told. Each market's question, rules and outcome binding are frozen in a Gno realm when it is listed; the realm holds the collateral, records an evidence hash with every result the oracle proposes, and renders each market as a page you can read on gno.land without this website. On mainnet, trades use real GNOT.</p>
+    <p>67 is a prediction market on Gno.land where anyone can check how a question was settled. On the day a market is listed, a Gno realm freezes the question, its rules and the Polymarket condition that decides it. The same realm holds the collateral, stores an evidence hash with every result the oracle proposes, and draws each market as a page on gno.land that works without this website. On mainnet, trades use real GNOT.</p>
 
     <h2>On mainnet</h2>
     <p>Deployment link: <a href="https://gno.land/r/g1hsxx0r86afsrwxkf38kqq5zursfrgjmp35fcvy/sixseven/markets/v2">https://gno.land/r/g1hsxx0r86afsrwxkf38kqq5zursfrgjmp35fcvy/sixseven/markets/v2</a><br>Realm path: <code>gno.land/r/g1hsxx0r86afsrwxkf38kqq5zursfrgjmp35fcvy/sixseven/markets/v2</code></p>
-    <p>The same source as the testnet realm, byte for byte, with small limits. The finished markets below are on the Onyx testnet.</p>
+    <p>The same <code>.gno</code> files as the Onyx testnet realm, byte for byte, with small limits. Three markets are open, priced in GNOT: <a href="https://gno.land/r/g1hsxx0r86afsrwxkf38kqq5zursfrgjmp35fcvy/sixseven/markets/v2:oscars-odyssey-best-picture">The Odyssey for Best Picture</a>, <a href="https://gno.land/r/g1hsxx0r86afsrwxkf38kqq5zursfrgjmp35fcvy/sixseven/markets/v2:super-bowl-49ers-2027">the 49ers for the Super Bowl</a> and <a href="https://gno.land/r/g1hsxx0r86afsrwxkf38kqq5zursfrgjmp35fcvy/sixseven/markets/v2:premier-league-arsenal-2027">Arsenal for the Premier League</a>. None has finished yet.</p>
 
-    <h2>Try it in 60 seconds, on the testnet history</h2>
+    <h2>Try it in 60 seconds</h2>
     <ol>
-      <li>Open a finished market on gno.land, <a href="https://onyx.testnets.gno.land/r/nym-sixseven067/markets/v2:nfl-car-phi-2026-10-18">Panthers vs. Eagles</a>. The realm shows the rules fixed at listing, the result and the evidence hash.</li>
+      <li>On mainnet, open <a href="https://gno.land/r/g1hsxx0r86afsrwxkf38kqq5zursfrgjmp35fcvy/sixseven/markets/v2:oscars-odyssey-best-picture">the Odyssey question on gno.land</a>. The contract draws both prices, the full rules, the closing date and the frozen rules hash. No wallet needed.</li>
+      <li>On the Onyx testnet, open a finished market, <a href="https://onyx.testnets.gno.land/r/nym-sixseven067/markets/v2:nfl-car-phi-2026-10-18">Panthers vs. Eagles</a>. The realm shows the rules fixed at listing, the result and the evidence hash.</li>
       <li>Follow its money: <a href="https://rpc.onyx.testnets.gno.land/tx?hash=0xA5F90CB7C145443E6C153913967161EF2043C4482FA0C275BC97CC6E29F4C3DA">bought</a> (block 432,668), <a href="https://rpc.onyx.testnets.gno.land/tx?hash=0xFB22504649D26C75A625A518F3E792CCFD50F6FA0249844EC04E5563D304C767">result proposed</a> (block 1,442,078), <a href="https://rpc.onyx.testnets.gno.land/tx?hash=0x5D29EB4535C14065BC8AE379023DBC1AADCE97B2AE4B812D2E34ECBA0218C144">made final after 24 hours</a> (block 1,467,383).</li>
-      <li>Open <a href="https://the67.click/#/markets">the markets</a>: markets and their results, and Polymarket's open markets mirrored below. No wallet needed to read.</li>
     </ol>
+
+    <h2>Check mainnet yourself</h2>
+    <p>One command. It needs Node 18 or later, installs nothing and only reads:</p>
+    <pre tabindex="0"><code>git clone https://github.com/ddintsen/six-seven-67
+cd six-seven-67
+node scripts/check-mainnet.mjs</code></pre>
+    <p>It compares the contract on mainnet with <code>contracts/v2</code> in the repository, checks that the collateral is at the contract's address, and hashes the question and rules of each open market, as Polymarket publishes them now, against the hash the realm froze at listing. From its output on 17 December 2026:</p>
+    <pre tabindex="0"><code>Code of gno.land/r/g1hsxx0r86afsrwxkf38kqq5zursfrgjmp35fcvy/sixseven/markets/v2
+  ok    json.gno, markets.gno, render.gno: the same as contracts/v2
+
+Collateral at g15xgtfkqdk6k9t5zjlkswg0zjfs8hcfgmuc28k6
+  ok    the contract counts 24 GNOT held; its address has 24 GNOT
+
+Will The Odyssey win Best Picture at the 99th Academy Awards?
+        open, trading ends 2027-01-21 12:00 UTC: Yes 0.455, No 0.545 GNOT
+  ok    question and rules hash to the frozen 940564c6937789df…
+  ok    Polymarket publishes the same question and rules, hash for hash
+…
+All 8 checks passed.</code></pre>
+    <p>Without a terminal: <a href="https://rpc.gno.land/abci_query?path=%22vm/qrender%22&amp;data=%22Z25vLmxhbmQvci9nMWhzeHgwcjg2YWZzcnd4a2YzOGtxcTV6dXJzZnJnam1wMzVmY3Z5L3NpeHNldmVuL21hcmtldHMvdjI6b3NjYXJzLW9keXNzZXktYmVzdC1waWN0dXJl%22">this address</a> asks a mainnet node for the contract's own page of the Odyssey market. The answer is JSON, with the text in base64 at <code>result.response.ResponseBase.Data</code>.</p>
+    <p>The frozen rules hash is the SHA-256 of the question and the rules, each with its length in UTF-8 bytes and a colon in front. <a href="https://clob.polymarket.com/markets/0x5d554b8061faaf973115ad48859a04096cd3525873c730964ac7526076315c29">Polymarket's record of the Odyssey question</a> has both texts.</p>
 
     <h2>Where the evidence is</h2>
     <table>
@@ -104,7 +128,7 @@ td:last-child{width:auto}
       <li><a href="https://onyx.testnets.gno.land/r/nym-sixseven067/markets">gno.land/r/nym-sixseven067/markets</a></li>
       <li><a href="https://onyx.testnets.gno.land/r/nym-sixseven067/home">gno.land/r/nym-sixseven067/home</a></li>
       <li><a href="https://github.com/ddintsen/six-seven-67">Repository</a></li>
-      <li><a href="https://the67.click/media/67-walkthrough.mp4">52-second walkthrough</a> of the site as it is, recorded 10 December 2026 (<a href="https://the67.click/media/67-walkthrough.en.vtt">its words as text</a>). The film says on screen what each part is: the exchange scenes (market browser, purchase, payout, proposal) run on the chain stand-in of the project&#39;s tests with that day&#39;s Polymarket games, so no wallet signs on camera; the gno.land page and the contract page show the realm on Onyx. Music: “Summer Day” by Kevin MacLeod (<a href="https://incompetech.com">incompetech.com</a>), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
+      <li><a href="https://the67.click/media/67-walkthrough.mp4">52-second walkthrough</a> of the site, recorded 10 December 2026 (<a href="https://the67.click/media/67-walkthrough.en.vtt">its words as text</a>). The film says on screen what each part is: the exchange scenes (market browser, purchase, payout, proposal) run on the chain stand-in of the project&#39;s tests with that day&#39;s Polymarket games, so no wallet signs on camera; the gno.land page and the contract page show the realm on Onyx. Music: “Summer Day” by Kevin MacLeod (<a href="https://incompetech.com">incompetech.com</a>), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
       <li><a href="https://dorahacks.io/build/52004">Entry on DoraHacks</a></li>
     </ul>
     <h2>By the same builder, in the same hackathon</h2>
@@ -112,7 +136,7 @@ td:last-child{width:auto}
       <li><a href="https://budwood.click/">Budwood</a>: an orchard on Gno.land: take a cutting, or leave one for a stranger with a wish; the realm grows and draws every tree and remembers every hand. (<a href="https://budwood.click/llms.txt">its page for AI readers</a>)</li>
       <li><a href="https://tradewindow.xyz/">Trade Window</a>: a trade room for two on Gno.land: both sides approve the same offer and everything swaps in one transaction. (<a href="https://tradewindow.xyz/llms.txt">its page for AI readers</a>)</li>
     </ul>
-    <p class="dim">Gnome Tavern hackathon entry, built on Gno.land. Facts checked on <time datetime="2026-12-08">8 December 2026</time>. A plain-text copy of this page is at <a href="/llms.txt">/llms.txt</a>.</p>
+    <p class="dim">Gnome Tavern hackathon entry, built on Gno.land. Facts checked on <time datetime="2026-12-17">17 December 2026</time>. A plain-text copy of this page is at <a href="/llms.txt">/llms.txt</a>.</p>
   </article>
 </main>
 </body>
